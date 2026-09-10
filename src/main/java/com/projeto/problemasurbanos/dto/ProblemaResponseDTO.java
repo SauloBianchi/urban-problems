@@ -1,0 +1,31 @@
+package com.projeto.problemasurbanos.dto;
+
+import com.projeto.problemasurbanos.entity.Prioridade;
+import com.projeto.problemasurbanos.entity.Problema;
+import java.time.LocalDate;
+
+public class ProblemaResponseDTO {
+
+    private Long id;
+    private String categoria;
+    private String localizacao;
+    private String descricao;
+    private Prioridade prioridade;
+    private LocalDate dataRegistro;
+
+    public ProblemaResponseDTO(Problema problema) {
+        this.id = problema.getId();
+        this.categoria = problema.getCategoria();
+        this.localizacao = problema.getLocalizacao();
+        this.descricao = problema.getDescricao();
+        this.prioridade = problema.getPrioridade();
+        this.dataRegistro = problema.getDataRegistro();
+    }
+
+    public Long getId() { return id; }
+    public String getCategoria() { return categoria; }
+    public String getLocalizacao() { return localizacao; }
+    public String getDescricao() { return descricao; }
+    public Prioridade getPrioridade() { return prioridade; }
+    public LocalDate getDataRegistro() { return dataRegistro; }
+}
