@@ -2,6 +2,8 @@ package com.projeto.problemasurbanos.controller;
 
 import com.projeto.problemasurbanos.dto.ProblemaRequestDTO;
 import com.projeto.problemasurbanos.dto.ProblemaResponseDTO;
+import com.projeto.problemasurbanos.entity.CategoriaProblema;
+import com.projeto.problemasurbanos.entity.Prioridade;
 import com.projeto.problemasurbanos.entity.Problema;
 import com.projeto.problemasurbanos.service.ProblemaService;
 import jakarta.validation.Valid;
@@ -37,6 +39,20 @@ public class ProblemaController {
     @GetMapping("/busca")
     public ResponseEntity<List<ProblemaResponseDTO>> buscarPorLocalizacao(@RequestParam String localizacao) {
         List<ProblemaResponseDTO> problemas = problemaService.buscarPorLocalizacao(localizacao).stream()
+                .map(ProblemaResponseDTO::new).toList();
+        return ResponseEntity.ok(problemas);
+    }
+
+    @GetMapping("/categoria/{categoria}")
+    public ResponseEntity<List<ProblemaResponseDTO>> listarPorCategoria(@PathVariable CategoriaProblema categoria) {
+        List<ProblemaResponseDTO> problemas = problemaService.listarPorCategoria(categoria).stream()
+                .map(ProblemaResponseDTO::new).toList();
+        return ResponseEntity.ok(problemas);
+    }
+
+    @GetMapping("/prioridade/{prioridade}")
+    public ResponseEntity<List<ProblemaResponseDTO>> listarPorPrioridade(@PathVariable Prioridade prioridade) {
+        List<ProblemaResponseDTO> problemas = problemaService.listarPorPrioridade(prioridade).stream()
                 .map(ProblemaResponseDTO::new).toList();
         return ResponseEntity.ok(problemas);
     }

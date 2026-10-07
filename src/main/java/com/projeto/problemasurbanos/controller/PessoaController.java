@@ -34,6 +34,12 @@ public class PessoaController {
         return ResponseEntity.ok(pessoas);
     }
 
+    // Usado pela tela de login do front-end (login simples por e-mail, sem senha)
+    @GetMapping("/busca")
+    public ResponseEntity<PessoaResponseDTO> buscarPorEmail(@RequestParam String email) {
+        return ResponseEntity.ok(new PessoaResponseDTO(pessoaService.buscarPorEmail(email)));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<PessoaResponseDTO> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(new PessoaResponseDTO(pessoaService.buscarPorId(id)));

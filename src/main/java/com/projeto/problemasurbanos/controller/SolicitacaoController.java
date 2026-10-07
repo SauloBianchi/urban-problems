@@ -4,10 +4,12 @@ import com.projeto.problemasurbanos.dto.SolicitacaoRequestDTO;
 import com.projeto.problemasurbanos.dto.SolicitacaoResponseDTO;
 import com.projeto.problemasurbanos.dto.SolicitacaoStatusUpdateDTO;
 import com.projeto.problemasurbanos.entity.Solicitacao;
+import com.projeto.problemasurbanos.entity.StatusSolicitacao;
 import com.projeto.problemasurbanos.service.SolicitacaoService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,14 +25,14 @@ public class SolicitacaoController {
     }
 
     @PostMapping
-    public ResponseEntity<SolicitacaoResponseDTO> registrar(@Valid @RequestBody SolicitacaoRequestDTO dto) {
-        Solicitacao solicitacao = solicitacaoService.registrar(dto);
+    public ResponseEntity<SolicitacaoResponseDTO> registrar(@Valid @RequestBody SolicitacaoRequestDTO dto,
+                                                            Authentication authentication) {
+        Solicitacao solicitacao = solicitacaoService.registrar(dto, authentication.getName());
         return ResponseEntity.status(HttpStatus.CREATED).body(new SolicitacaoResponseDTO(solicitacao));
     }
 
     @GetMapping
     public ResponseEntity<List<SolicitacaoResponseDTO>> listarTodas() {
-        solicitacaoService.atualizarSolicitacoesAtrasadas(); // RN4
         List<SolicitacaoResponseDTO> solicitacoes = solicitacaoService.listarTodas().stream()
                 .map(SolicitacaoResponseDTO::new).toList();
         return ResponseEntity.ok(solicitacoes);
@@ -57,6 +59,13 @@ public class SolicitacaoController {
     @GetMapping("/problema/{problemaId}")
     public ResponseEntity<List<SolicitacaoResponseDTO>> listarPorProblema(@PathVariable Long problemaId) {
         List<SolicitacaoResponseDTO> solicitacoes = solicitacaoService.listarPorProblema(problemaId).stream()
+                .map(SolicitacaoResponseDTO::new).toList();
+        return ResponseEntity.ok(solicitacoes);
+    }
+
+    @GetMapping("/status/{status}")
+    public ResponseEntity<List<SolicitacaoResponseDTO>> listarPorStatus(@PathVariable StatusSolicitacao status) {
+        List<SolicitacaoResponseDTO> solicitacoes = solicitacaoService.listarPorStatus(status).stream()
                 .map(SolicitacaoResponseDTO::new).toList();
         return ResponseEntity.ok(solicitacoes);
     }

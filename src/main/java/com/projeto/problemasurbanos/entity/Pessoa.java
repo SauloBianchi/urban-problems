@@ -19,8 +19,11 @@ public class Pessoa {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(nullable = false, unique = true)
-    private String cpf;
+    @Column(nullable = false, unique = true, length = 11)
+    private String cpf; // somente digitos (a formatacao e removida no service)
+
+    @Column(nullable = false, length = 11)
+    private String telefone; // somente digitos, DDD + numero
 
     @Column(name = "data_cadastro", nullable = false, updatable = false)
     private LocalDate dataCadastro;
@@ -28,6 +31,13 @@ public class Pessoa {
     // null = pessoa ativa; preenchido = bloqueada ate essa data
     @Column(name = "bloqueada_ate")
     private LocalDate bloqueadaAte;
+
+    // Hash BCrypt da senha (a senha em texto puro nunca e guardada)
+    @Column(length = 100)
+    private String senhaHash;
+
+    // Verificacao em duas etapas: a cada login com senha, um codigo e enviado para o e-mail da pessoa
+    private boolean doisFatoresAtivo = false;
 
     @OneToMany(mappedBy = "pessoa")
     private List<Solicitacao> solicitacoes = new ArrayList<>();
@@ -53,8 +63,17 @@ public class Pessoa {
     public String getCpf() { return cpf; }
     public void setCpf(String cpf) { this.cpf = cpf; }
 
+    public String getTelefone() { return telefone; }
+    public void setTelefone(String telefone) { this.telefone = telefone; }
+
     public LocalDate getDataCadastro() { return dataCadastro; }
     public void setDataCadastro(LocalDate dataCadastro) { this.dataCadastro = dataCadastro; }
+
+    public String getSenhaHash() { return senhaHash; }
+    public void setSenhaHash(String senhaHash) { this.senhaHash = senhaHash; }
+
+    public boolean isDoisFatoresAtivo() { return doisFatoresAtivo; }
+    public void setDoisFatoresAtivo(boolean doisFatoresAtivo) { this.doisFatoresAtivo = doisFatoresAtivo; }
 
     public LocalDate getBloqueadaAte() { return bloqueadaAte; }
     public void setBloqueadaAte(LocalDate bloqueadaAte) { this.bloqueadaAte = bloqueadaAte; }

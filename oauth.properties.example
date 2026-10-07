@@ -1,0 +1,22 @@
+# Login social (opcional). Para ativar: copie este arquivo para "oauth.properties"
+# (na raiz do projeto, ao lado do pom.xml), preencha e reinicie a aplicacao.
+# Sem o arquivo, o login por e-mail/senha + 2FA funciona normalmente e os botoes sociais ficam ocultos.
+#
+# GOOGLE  -> console.cloud.google.com > APIs e servicos > Credenciais > ID do cliente OAuth (Aplicativo da Web)
+#            Na tela de permissao (Externo/Teste), adicione seu e-mail em "Usuarios de teste".
+#            URI de redirecionamento autorizado: http://localhost:8080/login/oauth2/code/google
+# GITHUB  -> github.com > Settings > Developer settings > OAuth Apps > New OAuth App
+#            Authorization callback URL:      http://localhost:8080/login/oauth2/code/github
+#            Homepage URL: http://localhost:8080
+#            Depois clique em "Generate a new client secret".
+#            (o GitHub so informa o e-mail se ele estiver PUBLICO: Settings > Profile > Public email)
+#
+# Use so as linhas dos provedores que voce configurou (nao deixe client-id vazio).
+
+#spring.security.oauth2.client.registration.google.client-id=SEU_CLIENT_ID_GOOGLE
+#spring.security.oauth2.client.registration.google.client-secret=SEU_CLIENT_SECRET_GOOGLE
+#spring.security.oauth2.client.registration.google.scope=openid,profile,email
+
+#spring.security.oauth2.client.registration.github.client-id=SEU_CLIENT_ID_GITHUB
+#spring.security.oauth2.client.registration.github.client-secret=SEU_CLIENT_SECRET_GITHUB
+#spring.security.oauth2.client.registration.github.scope=read:user

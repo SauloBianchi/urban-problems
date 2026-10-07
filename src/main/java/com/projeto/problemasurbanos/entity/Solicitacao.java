@@ -2,6 +2,7 @@ package com.projeto.problemasurbanos.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "solicitacoes")
@@ -20,7 +21,7 @@ public class Solicitacao {
     private Pessoa pessoa;
 
     @Column(name = "data_abertura", nullable = false, updatable = false)
-    private LocalDate dataAbertura;
+    private LocalDateTime dataAbertura;
 
     // Calculado automaticamente no service, conforme a prioridade do problema (RN3)
     @Column(name = "prazo", nullable = false)
@@ -41,7 +42,7 @@ public class Solicitacao {
 
     @PrePersist
     public void prePersist() {
-        this.dataAbertura = LocalDate.now();
+        this.dataAbertura = LocalDateTime.now();
         if (this.status == null) {
             this.status = StatusSolicitacao.ABERTA;
         }
@@ -60,8 +61,8 @@ public class Solicitacao {
     public Pessoa getPessoa() { return pessoa; }
     public void setPessoa(Pessoa pessoa) { this.pessoa = pessoa; }
 
-    public LocalDate getDataAbertura() { return dataAbertura; }
-    public void setDataAbertura(LocalDate dataAbertura) { this.dataAbertura = dataAbertura; }
+    public LocalDateTime getDataAbertura() { return dataAbertura; }
+    public void setDataAbertura(LocalDateTime dataAbertura) { this.dataAbertura = dataAbertura; }
 
     public LocalDate getPrazo() { return prazo; }
     public void setPrazo(LocalDate prazo) { this.prazo = prazo; }

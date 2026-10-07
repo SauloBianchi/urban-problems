@@ -1,0 +1,316 @@
+package com.projeto.problemasurbanos.controller;
+
+import com.projeto.problemasurbanos.dto.PessoaResponseDTO;
+import com.projeto.problemasurbanos.entity.Pessoa;
+import com.projeto.problemasurbanos.exception.AuthenticationFailedException;
+import com.projeto.problemasurbanos.exception.BusinessException;
+import com.projeto.problemasurbanos.repository.PessoaRepository;
+import com.projeto.problemasurbanos.security.CodigoEmailService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.registration.ClientRegistration;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.web.bind.annotation.*;
+
+import java.io.Serializable;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+@RestController
+@RequestMapping("/auth")
+public class AuthController {
+
+    private static final String DESAFIO_LOGIN = "DESAFIO_2FA_LOGIN";
+    private static final String DESAFIO_ATIVACAO = "DESAFIO_2FA_ATIVACAO";
+
+    private static final long CODIGO_VALIDADE_MS = 10 * 60 * 1000;   // cada codigo vale 10 min
+    private static final long DESAFIO_VALIDADE_MS = 30 * 60 * 1000;  // a etapa 2 do login vale 30 min
+    private static final long REENVIO_ESPERA_MS = 30 * 1000;         // espera entre envios
+    private static final int MAX_ENVIOS = 5;                         // envios por desafio
+    private static final int MAX_TENTATIVAS_POR_CODIGO = 5;
+
+    private static final int MAX_FALHAS_LOGIN = 5;
+    private static final long BLOQUEIO_MS = 5 * 60 * 1000;
+
+    private final PessoaRepository pessoaRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final CodigoEmailService codigos;
+    private final ObjectProvider<ClientRegistrationRepository> clientes;
+    private final SecurityContextRepository contextRepository = new HttpSessionSecurityContextRepository();
+
+    // e-mail -> {falhas, bloqueado ate}; conta senha errada e codigo errado. Em memoria (zera ao reiniciar).
+    private final Map<String, long[]> falhas = new ConcurrentHashMap<>();
+
+    public AuthController(PessoaRepository pessoaRepository, PasswordEncoder passwordEncoder,
+                          CodigoEmailService codigos, ObjectProvider<ClientRegistrationRepository> clientes) {
+        this.pessoaRepository = pessoaRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.codigos = codigos;
+        this.clientes = clientes;
+    }
+
+    public record LoginRequest(@NotBlank(message = "O e-mail e obrigatorio") String email,
+                               @NotBlank(message = "A senha e obrigatoria") String senha) {}
+
+    public record CodigoRequest(@NotBlank(message = "O codigo e obrigatorio") String codigo) {}
+
+    public record SenhaRequest(@NotBlank(message = "A senha e obrigatoria") String senha) {}
+
+    // Codigo pendente de confirmacao, guardado na sessao do servidor (so o hash do codigo)
+    public static class Desafio implements Serializable {
+        final Long pessoaId;
+        final long criadoEm = System.currentTimeMillis();
+        String hash;
+        long expiraEm;
+        long ultimoEnvio;
+        int envios;
+        int tentativas;
+
+        Desafio(Long pessoaId) { this.pessoaId = pessoaId; }
+    }
+
+    // ---------------- Login (etapa 1: senha) ----------------
+
+    @PostMapping("/login")
+    public Map<String, Object> login(@Valid @RequestBody LoginRequest req,
+                                     HttpServletRequest request, HttpServletResponse response) {
+        String chave = req.email().trim().toLowerCase();
+        verificarBloqueio(chave);
+
+        Pessoa pessoa = pessoaRepository.findByEmail(req.email().trim()).orElse(null);
+        // mesma mensagem para e-mail inexistente, conta sem senha (so login social) ou senha errada
+        if (pessoa == null || pessoa.getSenhaHash() == null
+                || !passwordEncoder.matches(req.senha(), pessoa.getSenhaHash())) {
+            registrarFalha(chave);
+            throw new AuthenticationFailedException("E-mail ou senha invalidos.");
+        }
+
+        if (pessoa.isDoisFatoresAtivo()) {
+            // As falhas so zeram depois da etapa 2; senao daria para tentar codigos sem limite refazendo o login
+            Desafio desafio = new Desafio(pessoa.getId());
+            boolean enviado = emitirCodigo(desafio, pessoa, "Codigo de acesso");
+            request.getSession(true).setAttribute(DESAFIO_LOGIN, desafio);
+            return respostaEnvio(true, pessoa, enviado);
+        }
+
+        falhas.remove(chave);
+        autenticar(pessoa, request, response);
+        return Map.of("requer2fa", false, "pessoa", new PessoaResponseDTO(pessoa));
+    }
+
+    // ---------------- Login (etapa 2: codigo recebido por e-mail) ----------------
+
+    @PostMapping("/2fa/verify")
+    public Map<String, Object> verificar(@Valid @RequestBody CodigoRequest req,
+                                         HttpServletRequest request, HttpServletResponse response) {
+        HttpSession sessao = request.getSession(false);
+        Desafio desafio = desafioLoginValido(sessao);
+        Pessoa pessoa = pessoaRepository.findById(desafio.pessoaId)
+                .orElseThrow(() -> new AuthenticationFailedException("Sessao de login invalida."));
+        String chave = pessoa.getEmail().toLowerCase();
+        verificarBloqueio(chave);
+
+        String problema = problemaCodigo(desafio, req.codigo().trim());
+        if (problema != null) {
+            registrarFalha(chave);
+            throw new AuthenticationFailedException(problema);
+        }
+
+        sessao.removeAttribute(DESAFIO_LOGIN);
+        falhas.remove(chave);
+        autenticar(pessoa, request, response);
+        return Map.of("requer2fa", false, "pessoa", new PessoaResponseDTO(pessoa));
+    }
+
+    @PostMapping("/2fa/reenviar")
+    public Map<String, Object> reenviar(HttpServletRequest request) {
+        HttpSession sessao = request.getSession(false);
+        Desafio desafio = desafioLoginValido(sessao);
+        Pessoa pessoa = pessoaRepository.findById(desafio.pessoaId)
+                .orElseThrow(() -> new AuthenticationFailedException("Sessao de login invalida."));
+        boolean enviado = emitirCodigo(desafio, pessoa, "Codigo de acesso");
+        return respostaEnvio(true, pessoa, enviado);
+    }
+
+    // ---------------- Sessao ----------------
+
+    @GetMapping("/me")
+    public PessoaResponseDTO me(Authentication authentication) {
+        return new PessoaResponseDTO(pessoaLogada(authentication));
+    }
+
+    @PostMapping("/logout")
+    public Map<String, Object> logout(HttpServletRequest request) {
+        HttpSession sessao = request.getSession(false);
+        if (sessao != null) {
+            sessao.invalidate();
+        }
+        SecurityContextHolder.clearContext();
+        return Map.of("ok", true);
+    }
+
+    // Quais botoes de login social o front pode mostrar (so os que tem credenciais configuradas)
+    @GetMapping("/config")
+    public Map<String, Boolean> config() {
+        Map<String, Boolean> provedores = new HashMap<>();
+        provedores.put("google", false);
+        provedores.put("github", false);
+        ClientRegistrationRepository repo = clientes.getIfAvailable();
+        if (repo instanceof Iterable<?> registros) {
+            for (Object r : registros) {
+                if (r instanceof ClientRegistration cr) {
+                    provedores.put(cr.getRegistrationId(), true);
+                }
+            }
+        }
+        return provedores;
+    }
+
+    // ---------------- Ativar/desativar o 2FA (usuario logado) ----------------
+
+    // 1) envia um codigo para o e-mail da conta
+    @PostMapping("/2fa/ativar/enviar")
+    public Map<String, Object> enviarCodigoAtivacao(Authentication authentication, HttpServletRequest request) {
+        Pessoa pessoa = pessoaLogada(authentication);
+        if (pessoa.isDoisFatoresAtivo()) {
+            throw new BusinessException("A verificacao em duas etapas ja esta ativa.");
+        }
+        HttpSession sessao = request.getSession(true);
+        Desafio desafio = (Desafio) sessao.getAttribute(DESAFIO_ATIVACAO);
+        if (desafio == null || !desafio.pessoaId.equals(pessoa.getId())
+                || System.currentTimeMillis() - desafio.criadoEm > DESAFIO_VALIDADE_MS) {
+            desafio = new Desafio(pessoa.getId());
+        }
+        boolean enviado = emitirCodigo(desafio, pessoa, "Confirme a verificacao em duas etapas");
+        sessao.setAttribute(DESAFIO_ATIVACAO, desafio);
+        return respostaEnvio(false, pessoa, enviado);
+    }
+
+    // 2) confirma o codigo recebido; so entao o 2FA passa a valer
+    @PostMapping("/2fa/ativar")
+    public PessoaResponseDTO ativar(@Valid @RequestBody CodigoRequest req, Authentication authentication,
+                                    HttpServletRequest request) {
+        Pessoa pessoa = pessoaLogada(authentication);
+        HttpSession sessao = request.getSession(false);
+        Desafio desafio = sessao == null ? null : (Desafio) sessao.getAttribute(DESAFIO_ATIVACAO);
+        if (desafio == null || !desafio.pessoaId.equals(pessoa.getId())) {
+            throw new BusinessException("Peca o envio do codigo antes de confirmar.");
+        }
+        String problema = problemaCodigo(desafio, req.codigo().trim());
+        if (problema != null) {
+            throw new BusinessException(problema);
+        }
+        sessao.removeAttribute(DESAFIO_ATIVACAO);
+        pessoa.setDoisFatoresAtivo(true);
+        return new PessoaResponseDTO(pessoaRepository.save(pessoa));
+    }
+
+    // Desativar exige a senha da conta
+    @PostMapping("/2fa/desativar")
+    public PessoaResponseDTO desativar(@Valid @RequestBody SenhaRequest req, Authentication authentication) {
+        Pessoa pessoa = pessoaLogada(authentication);
+        if (!pessoa.isDoisFatoresAtivo()) {
+            throw new BusinessException("A verificacao em duas etapas nao esta ativa.");
+        }
+        if (pessoa.getSenhaHash() != null && !passwordEncoder.matches(req.senha(), pessoa.getSenhaHash())) {
+            throw new BusinessException("Senha incorreta.");
+        }
+        pessoa.setDoisFatoresAtivo(false);
+        return new PessoaResponseDTO(pessoaRepository.save(pessoa));
+    }
+
+    // ---------------- auxiliares ----------------
+
+    private Desafio desafioLoginValido(HttpSession sessao) {
+        Desafio desafio = sessao == null ? null : (Desafio) sessao.getAttribute(DESAFIO_LOGIN);
+        if (desafio == null || System.currentTimeMillis() - desafio.criadoEm > DESAFIO_VALIDADE_MS) {
+            if (sessao != null) sessao.removeAttribute(DESAFIO_LOGIN);
+            throw new AuthenticationFailedException("Sessao de login expirada. Entre novamente com e-mail e senha.");
+        }
+        return desafio;
+    }
+
+    // Gera um codigo novo, envia por e-mail e guarda so o hash. Respeita espera entre envios e limite de envios.
+    private boolean emitirCodigo(Desafio desafio, Pessoa pessoa, String assunto) {
+        long agora = System.currentTimeMillis();
+        if (desafio.envios > 0 && agora - desafio.ultimoEnvio < REENVIO_ESPERA_MS) {
+            throw new BusinessException("Aguarde alguns segundos para pedir um novo codigo.");
+        }
+        if (desafio.envios >= MAX_ENVIOS) {
+            throw new BusinessException("Limite de envios atingido. Volte ao login e tente novamente mais tarde.");
+        }
+        String codigo = codigos.gerarCodigo();
+        boolean enviado = codigos.enviar(pessoa.getEmail(), pessoa.getNome(), codigo, assunto);
+        desafio.hash = codigos.hash(codigo);
+        desafio.expiraEm = agora + CODIGO_VALIDADE_MS;
+        desafio.ultimoEnvio = agora;
+        desafio.envios++;
+        desafio.tentativas = 0;
+        return enviado;
+    }
+
+    // null = codigo correto (e consumido); senao, a mensagem do problema
+    private String problemaCodigo(Desafio desafio, String codigo) {
+        if (desafio.hash == null) return "Solicite o envio de um codigo.";
+        if (System.currentTimeMillis() > desafio.expiraEm) return "Codigo expirado. Peca um novo codigo.";
+        if (desafio.tentativas >= MAX_TENTATIVAS_POR_CODIGO) return "Muitas tentativas incorretas. Peca um novo codigo.";
+        if (!codigos.confere(codigo, desafio.hash)) {
+            desafio.tentativas++;
+            return "Codigo invalido.";
+        }
+        desafio.hash = null; // uso unico
+        return null;
+    }
+
+    private Map<String, Object> respostaEnvio(boolean requer2fa, Pessoa pessoa, boolean enviado) {
+        return Map.of("requer2fa", requer2fa, "emailMascarado", mascarar(pessoa.getEmail()), "emailEnviado", enviado);
+    }
+
+    private String mascarar(String email) {
+        int arroba = email.indexOf('@');
+        return arroba <= 1 ? email : email.charAt(0) + "***" + email.substring(arroba);
+    }
+
+    private Pessoa pessoaLogada(Authentication authentication) {
+        return pessoaRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new AuthenticationFailedException("Sessao invalida. Entre novamente."));
+    }
+
+    private void autenticar(Pessoa pessoa, HttpServletRequest request, HttpServletResponse response) {
+        request.getSession(true);
+        request.changeSessionId(); // evita fixacao de sessao
+        SecurityContext contexto = SecurityContextHolder.createEmptyContext();
+        contexto.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                pessoa.getEmail(), null, List.of(new SimpleGrantedAuthority("ROLE_USER"))));
+        SecurityContextHolder.setContext(contexto);
+        contextRepository.saveContext(contexto, request, response);
+    }
+
+    private void verificarBloqueio(String chave) {
+        long[] f = falhas.get(chave);
+        if (f != null && f[0] >= MAX_FALHAS_LOGIN) {
+            if (System.currentTimeMillis() < f[1]) {
+                throw new AuthenticationFailedException("Muitas tentativas. Tente novamente em alguns minutos.");
+            }
+            falhas.remove(chave);
+        }
+    }
+
+    private void registrarFalha(String chave) {
+        falhas.compute(chave, (k, f) -> new long[]{(f == null ? 0 : f[0]) + 1, System.currentTimeMillis() + BLOQUEIO_MS});
+    }
+}

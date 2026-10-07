@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="pt-BR"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Cidade Ativa - Central de Operações</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"outline":"#869397","on-primary":"#003640","surface-container-lowest":"#090e17","on-secondary-fixed-variant":"#004c69","on-primary-container":"#00424f","on-tertiary-fixed-variant":"#005236","on-secondary-fixed":"#001e2c","primary-container":"#06b6d4","on-surface-variant":"#bcc9cd","on-tertiary":"#003824","on-background":"#dee2ef","on-tertiary-container":"#00452e","outline-variant":"#3d494c","tertiary-fixed-dim":"#4edea3","primary-fixed":"#acedff","on-secondary-container":"#00374d","error":"#ffb4ab","tertiary-container":"#1bbd85","secondary-fixed":"#c4e7ff","surface-container-low":"#161c24","surface":"#0e141c","surface-dim":"#0e141c","background":"#0e141c","inverse-on-surface":"#2b313a","on-primary-fixed-variant":"#004e5c","surface-bright":"#343943","inverse-surface":"#dee2ef","primary":"#4cd7f6","surface-container-high":"#252a33","surface-container-highest":"#30353e","secondary-container":"#00a6e0","surface-container":"#1a2029","on-error":"#690005","tertiary":"#4edea3","on-tertiary-fixed":"#002113","on-primary-fixed":"#001f26","secondary-fixed-dim":"#7bd0ff","surface-tint":"#4cd7f6","on-secondary":"#00354a","primary-fixed-dim":"#4cd7f6","tertiary-fixed":"#6ffbbe","inverse-primary":"#00687a","surface-variant":"#30353e","on-surface":"#dee2ef","secondary":"#7bd0ff","error-container":"#93000a","on-error-container":"#ffdad6"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"margin":"1rem","space-md":"0.75rem","space-sm":"0.5rem","space-lg":"1rem","space-xl":"1.5rem","gutter":"0.75rem","space-xs":"0.25rem"},"fontFamily":{"body-md":["Inter"],"body-lg":["Inter"],"headline-sm":["Space Grotesk"],"headline-lg-mobile":["Space Grotesk"],"label-md":["JetBrains Mono"],"label-sm":["JetBrains Mono"],"display-stat":["JetBrains Mono"],"body-sm":["Inter"],"headline-md":["Space Grotesk"],"headline-lg":["Space Grotesk"],"label-lg":["JetBrains Mono"]},"fontSize":{"body-md":["13px",{"lineHeight":"18px","fontWeight":"400"}],"body-lg":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-sm":["16px",{"lineHeight":"22px","letterSpacing":"0em","fontWeight":"600"}],"headline-lg-mobile":["24px",{"lineHeight":"30px","letterSpacing":"-0.01em","fontWeight":"700"}],"label-md":["11px",{"lineHeight":"14px","letterSpacing":"0.06em","fontWeight":"500"}],"label-sm":["9px",{"lineHeight":"12px","letterSpacing":"0.08em","fontWeight":"600"}],"display-stat":["28px",{"lineHeight":"32px","letterSpacing":"-0.03em","fontWeight":"700"}],"body-sm":["11px",{"lineHeight":"15px","fontWeight":"400"}],"headline-md":["20px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["32px",{"lineHeight":"38px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-lg":["13px",{"lineHeight":"18px","letterSpacing":"0.04em","fontWeight":"500"}]}}}};</script></head><body data-page="painel" class="bg-surface-container-lowest text-on-surface font-body-md antialiased min-h-screen"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low/90 backdrop-blur-xl z-50 flex flex-col justify-between py-4"><div class="flex flex-col gap-4"><div class="flex items-center gap-3 px-4 py-2"><img alt="Cidade Ativa Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1UtOQkKTa1M2Dr1OLCytQ1GeWSsSe4JX_lbQJwBive4JVn_GXso-iGabPRWFFKKhujZqyprJUSuISCnrfhB4ttQ1Jem8iUdjn0BKBJb-NwKPUjpkCkwKLhxN3OVU936G-KbzKyA-9im-fpLAOCnsGjqPeuHKoCOqBibPUSlf7dl7BlWk_oM6mQPWyw77EwPj7Hci_nqHT4GOuEAuscxtgZTLsA7M_TuX4f_IVWteBe_SRQwV4smTfC4yPdr"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm uppercase tracking-wider text-primary font-bold leading-none">Cidade Ativa</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Ops C2 War Room</span></div></div><div class="px-4"><div class="px-3 py-2 rounded bg-surface-container-lowest/80 flex items-center justify-between"><span class="font-label-sm text-label-sm uppercase text-on-surface-variant">Turno Atual</span><span class="font-label-sm text-label-sm uppercase text-tertiary font-bold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-ping"></span>BRAVO-01 (18H-06H)</span></div></div><nav class="flex flex-col gap-1 px-3" data-active-classes="bg-primary-container text-on-primary-container font-bold shadow-[0_0_12px_rgba(6,182,212,0.3)]"><a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="nova-ocorrencia" href="#"><span class="material-symbols-outlined text-[18px]">add_alert</span><span class="font-label-md text-label-md uppercase tracking-wider">Nova Ocorrência</span></a><a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded transition-all bg-primary-container text-on-primary-container font-bold shadow-[0_0_12px_rgba(6,182,212,0.3)]" data-path="admin" href="#"><span class="material-symbols-outlined text-[18px]">admin_panel_settings</span><span class="font-label-md text-label-md uppercase tracking-wider">Triagem &amp; Gestão</span></a></nav></div><div class="px-3 flex flex-col gap-2"><div class="p-3 rounded bg-surface-container-lowest/80 flex flex-col gap-1.5"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Canal Seguro</span><span class="font-label-sm text-label-sm text-primary font-bold">E2EE V4</span></div><div class="w-full bg-surface-container-high h-1 rounded-full overflow-hidden"><div class="bg-primary h-full w-4/5"></div></div><div class="flex items-center justify-between text-on-surface-variant"><span class="font-label-sm text-label-sm">Transmissão</span><span class="font-label-sm text-label-sm text-tertiary">ESTÁVEL</span></div></div><a class="flex items-center justify-center gap-2 px-3 py-2 rounded bg-surface-container-high text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors" data-path="landing" href="#"><span class="material-symbols-outlined text-[16px]">public</span><span class="font-label-sm text-label-sm uppercase">Portal Público</span></a></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface-container-low/85 backdrop-blur-xl z-40 px-gutter flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.4)]"><div class="flex items-center gap-4 flex-1"><div class="flex items-center gap-2 px-3 py-1 rounded bg-surface-container-lowest/90"><span class="w-2 h-2 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-tertiary font-bold tracking-wider">ONLINE 99.98%</span><span class="text-outline-variant font-label-sm">|</span><span class="font-label-sm text-label-sm text-on-surface-variant">LAT: 12ms</span><span class="text-outline-variant font-label-sm">|</span><span class="font-label-sm text-label-sm text-secondary">24°C CHUVA MODERADA</span><span class="text-outline-variant font-label-sm">|</span><span class="font-label-sm text-label-sm text-error font-bold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>DEFESA CIVIL ALERTA #03</span></div><div class="relative max-w-xs w-full"><span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[16px]">search</span><input class="w-full bg-surface-container-lowest text-on-surface placeholder:text-outline placeholder:text-[10px] pl-8 pr-3 py-1.5 rounded font-label-md text-label-md focus:outline-none focus:ring-1 focus:ring-primary" placeholder="BUSCA LOGRADOURO / PROTOCOLO..." type="text"/></div></div><div class="flex items-center gap-4"><button class="relative p-2 rounded bg-surface-container-lowest/80 text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error ring-2 ring-surface-container-lowest animate-pulse"></span></button><div class="flex items-center gap-3 pl-2"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmP2DMJbOJGXB0ONvpu6B24tQ536msH6sbZiwv_jl_nvuQU1zuGKXj001gdDwnDlcJrj-wLeMTRAxoBo744JKxy3cY5fLaoGgj0Yime_oXnmk8e7yl_ojdqqChtPjA99kgblR_emzahHYzCDBXTCBP81GE0iZCjd9XThuXpDiWTRLaWRzyUB4pDqOtedMbxYzvDvaDwr3PPQR4vQBXdmHnsMV0xIpLjvL7_Clfl-IF6S4yMAj6EwNGiQ"/><div class="flex flex-col text-left"><span class="font-label-md text-label-md font-bold text-on-surface leading-tight">CMTE. VASCONCELOS</span><span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Despachante Chefe</span></div></div></div></header><main class="w-full pt-16 bg-surface-container-lowest min-h-screen"><div class="flex flex-col w-full">
+<!-- Subheader Operacional Tático -->
+<div class="px-gutter py-space-sm bg-surface-container-low/95 flex flex-wrap items-center justify-between gap-space-md shadow-md">
+<div class="flex items-center gap-space-md">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary animate-ping"></span>
+<span class="font-headline-sm text-headline-sm uppercase text-on-surface tracking-wider font-bold">Triagem &amp; Despacho Operacional</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-primary tracking-widest uppercase">Setor CCO-SUL / SP-01</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-tertiary">sync</span> Ciclo C2: 3.2s
+      </span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-high text-on-surface hover:bg-surface-container-highest transition-colors font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px] text-secondary">tune</span>
+        Configurar Gatilhos SLA
+      </button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary-container text-on-primary-container font-label-md text-label-md uppercase font-bold hover:brightness-110 transition-all shadow-md">
+<span class="material-symbols-outlined text-[16px]">bolt</span>
+        Despacho Rápido de Emergência
+      </button>
+</div>
+</div>
+<div class="p-gutter flex flex-col gap-space-lg">
+<!-- Topo: 4 Cards de Métricas e KPIs Executivos com displays retroiluminados -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter">
+<!-- Card 1: Total em Aberto -->
+<div class="p-space-lg rounded bg-surface-container-low/90 shadow-md flex flex-col justify-between relative overflow-hidden group hover:bg-surface-container transition-all">
+<div class="absolute -right-6 -bottom-6 w-24 h-24 bg-primary/10 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">inbox</span> Total em Aberto
+          </span>
+<span class="px-2 py-0.5 rounded bg-primary/15 text-primary font-label-sm text-label-sm font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">trending_up</span> +5.2% HOJE
+          </span>
+</div>
+<div class="flex items-baseline justify-between mt-2">
+<span class="font-display-stat text-display-stat text-on-surface tracking-tight font-bold">1.428</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">POOL GERAL CCO</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1.5 rounded-full overflow-hidden mt-3">
+<div class="bg-primary h-full w-[68%]" style="box-shadow: 0 0 8px rgba(76, 215, 246, 0.6);"></div>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm mt-2">
+<span>Capacidade: 2.100 ch/dia</span>
+<span class="text-primary font-bold">68% CARGA</span>
+</div>
+</div>
+<!-- Card 2: Ocorrências Atrasadas (Crítico, borda/pulso visual) -->
+<div class="p-space-lg rounded bg-error-container/20 shadow-xl flex flex-col justify-between relative overflow-hidden group hover:bg-error-container/30 transition-all">
+<div class="absolute -top-10 -right-10 w-28 h-28 bg-error/20 rounded-full blur-2xl pointer-events-none animate-pulse"></div>
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-error font-bold flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-error animate-ping"></span>
+<span class="material-symbols-outlined text-[16px] text-error">alarm_on</span> Atrasadas / Estouro SLA
+          </span>
+<span class="px-2 py-0.5 rounded bg-error text-on-error font-label-sm text-label-sm font-bold animate-pulse">
+            P0-CRÍTICO
+          </span>
+</div>
+<div class="flex items-baseline justify-between mt-2">
+<span class="font-display-stat text-display-stat text-error tracking-tight font-bold">37</span>
+<span class="font-label-sm text-label-sm text-error font-mono">T.M. ESTOURO: 1h 45m</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1.5 rounded-full overflow-hidden mt-3">
+<div class="bg-error h-full w-[84%]" style="box-shadow: 0 0 10px rgba(255, 180, 171, 0.7);"></div>
+</div>
+<div class="flex items-center justify-between text-error font-label-sm text-label-sm mt-2">
+<span>22 Vias Arteriais / 15 Zonas Verdes</span>
+<span class="font-bold underline cursor-pointer hover:text-on-error-container">PRIORIZAR AGORA →</span>
+</div>
+</div>
+<!-- Card 3: Resolvidas no Mês -->
+<div class="p-space-lg rounded bg-surface-container-low/90 shadow-md flex flex-col justify-between relative overflow-hidden group hover:bg-surface-container transition-all">
+<div class="absolute -right-6 -bottom-6 w-24 h-24 bg-tertiary/10 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-tertiary">task_alt</span> Resolvidas no Mês
+          </span>
+<span class="px-2 py-0.5 rounded bg-tertiary/20 text-tertiary font-label-sm text-label-sm font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">check_circle</span> META 94.2%
+          </span>
+</div>
+<div class="flex items-baseline justify-between mt-2">
+<span class="font-display-stat text-display-stat text-tertiary tracking-tight font-bold">4.892</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">+642 vs M-1</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1.5 rounded-full overflow-hidden mt-3">
+<div class="bg-tertiary h-full w-[94%]" style="box-shadow: 0 0 8px rgba(78, 222, 163, 0.6);"></div>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm mt-2">
+<span>Target Mensal: 5.200</span>
+<span class="text-tertiary font-bold">RESTAM 308</span>
+</div>
+</div>
+<!-- Card 4: Equipes em Campo -->
+<div class="p-space-lg rounded bg-surface-container-low/90 shadow-md flex flex-col justify-between relative overflow-hidden group hover:bg-surface-container transition-all">
+<div class="absolute -right-6 -bottom-6 w-24 h-24 bg-secondary/10 rounded-full blur-xl pointer-events-none"></div>
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">commute</span> Equipes em Campo
+          </span>
+<span class="px-2 py-0.5 rounded bg-secondary/15 text-secondary font-label-sm text-label-sm font-bold">
+            EFICIÊNCIA 91%
+          </span>
+</div>
+<div class="flex items-baseline justify-between mt-2">
+<div class="flex items-baseline gap-1">
+<span class="font-display-stat text-display-stat text-on-surface tracking-tight font-bold">28</span>
+<span class="font-headline-sm text-headline-sm text-on-surface-variant">/ 32</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-mono">DESLOC: ~14 MIN</span>
+</div>
+<div class="w-full bg-surface-container-lowest h-1.5 rounded-full overflow-hidden mt-3">
+<div class="bg-secondary h-full w-[87.5%]" style="box-shadow: 0 0 8px rgba(123, 208, 255, 0.6);"></div>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm mt-2">
+<span>4 em Manutenção / Base</span>
+<span class="text-secondary font-bold">20 EM ATENDIMENTO</span>
+</div>
+</div>
+</div>
+<!-- Layout Principal: Dividido em Mini Mapa de Calor (35%) e Tabela Robusta (65%) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- Lado Esquerdo (~35% -> 4 cols em 12 cols desktop/xl) -->
+<div class="lg:col-span-4 flex flex-col gap-space-md">
+<!-- Card do Mini Mapa Tático de Calor e Viatura Status -->
+<div class="rounded bg-surface-container-low/95 shadow-md flex flex-col overflow-hidden">
+<!-- Cabeçalho do Card Mapa -->
+<div class="p-space-md bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">satellite_alt</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface uppercase">Heatmap &amp; Frota GPS</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-label-sm text-label-sm text-tertiary uppercase">28 ATIVAS</span>
+</div>
+</div>
+<!-- Componente do Mapa Cartográfico com Overlay de Radar e Viaturas -->
+<div class="relative w-full h-[320px] bg-surface-container-lowest overflow-hidden" data-location="São Paulo, Brazil" style="">
+<!-- Simulated GIS Wireframe / Heatmap Layer -->
+<div class="absolute inset-0 opacity-40 bg-[radial-gradient(#06b6d4_1px,transparent_1px)] [background-size:16px_16px]"></div>
+<!-- Heatmap Gradient Blobs -->
+<div class="absolute top-1/4 left-1/3 w-36 h-36 rounded-full bg-error/30 blur-2xl pointer-events-none"></div>
+<div class="absolute bottom-1/3 right-1/4 w-40 h-40 rounded-full bg-secondary-container/25 blur-3xl pointer-events-none"></div>
+<div class="absolute top-1/2 left-1/4 w-28 h-28 rounded-full bg-tertiary/20 blur-xl pointer-events-none"></div>
+<!-- Radar Sweep Beam (Inline visual simulation) -->
+<div class="absolute inset-0 pointer-events-none flex items-center justify-center opacity-25">
+<div class="w-[300px] h-[300px] rounded-full border border-primary/40 flex items-center justify-center">
+<div class="w-[200px] h-[200px] rounded-full border border-dashed border-primary/30 flex items-center justify-center">
+<div class="w-[100px] h-[100px] rounded-full border border-primary/20"></div>
+</div>
+</div>
+</div>
+<!-- Map HUD Top Corner Controls -->
+<div class="absolute top-2 left-2 flex flex-col gap-1 z-10">
+<span class="px-2 py-0.5 rounded bg-surface-container-lowest/90 font-label-sm text-label-sm text-primary uppercase font-mono shadow-sm">
+                GRID: LAT -23.5505 / LON -46.6333
+              </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-lowest/90 font-label-sm text-label-sm text-on-surface-variant uppercase font-mono">
+                DENSIDADE: ZONA SUL +42%
+              </span>
+</div>
+<div class="absolute top-2 right-2 flex flex-col gap-1 z-10">
+<button class="p-1 rounded bg-surface-container-lowest/90 text-on-surface hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[16px]">layers</span>
+</button>
+<button class="p-1 rounded bg-surface-container-lowest/90 text-on-surface hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[16px]">my_location</span>
+</button>
+</div>
+<!-- Pin Viatura 04 (No Local - Verde) -->
+<div class="absolute top-[28%] left-[34%] transform -translate-x-1/2 -translate-y-1/2 cursor-pointer group z-20" onclick="highlightVehicle('V-04')">
+<div class="relative flex items-center justify-center">
+<span class="absolute w-6 h-6 rounded-full bg-tertiary/30 animate-ping"></span>
+<span class="w-4 h-4 rounded-full bg-tertiary shadow-[0_0_10px_#4edea3] flex items-center justify-center text-[9px] text-surface-container-lowest font-bold">04</span>
+</div>
+<div class="hidden group-hover:flex absolute left-6 -top-2 bg-surface-container-lowest/95 p-1.5 rounded shadow-xl whitespace-nowrap flex-col z-30">
+<span class="font-label-sm text-label-sm text-on-surface font-bold">V-04 (Pavimentação)</span>
+<span class="font-label-sm text-label-sm text-tertiary">No Local • Av. Paulista, 1200</span>
+</div>
+</div>
+<!-- Pin Viatura 12 (Em Rota - Ciano) -->
+<div class="absolute top-[55%] left-[62%] transform -translate-x-1/2 -translate-y-1/2 cursor-pointer group z-20" onclick="highlightVehicle('V-12')">
+<div class="relative flex items-center justify-center">
+<span class="w-4 h-4 rounded-full bg-primary shadow-[0_0_10px_#4cd7f6] flex items-center justify-center text-[9px] text-surface-container-lowest font-bold">12</span>
+</div>
+<div class="hidden group-hover:flex absolute left-6 -top-2 bg-surface-container-lowest/95 p-1.5 rounded shadow-xl whitespace-nowrap flex-col z-30">
+<span class="font-label-sm text-label-sm text-on-surface font-bold">V-12 (Iluminação)</span>
+<span class="font-label-sm text-label-sm text-primary">Em Rota • ETA: 6 min</span>
+</div>
+</div>
+<!-- Pin Viatura 07 (Livre / Standby - Azul) -->
+<div class="absolute top-[72%] left-[40%] transform -translate-x-1/2 -translate-y-1/2 cursor-pointer group z-20" onclick="highlightVehicle('V-07')">
+<div class="relative flex items-center justify-center">
+<span class="w-4 h-4 rounded-full bg-secondary shadow-[0_0_8px_#7bd0ff] flex items-center justify-center text-[9px] text-surface-container-lowest font-bold">07</span>
+</div>
+<div class="hidden group-hover:flex absolute left-6 -top-2 bg-surface-container-lowest/95 p-1.5 rounded shadow-xl whitespace-nowrap flex-col z-30">
+<span class="font-label-sm text-label-sm text-on-surface font-bold">V-07 (Defesa Civil)</span>
+<span class="font-label-sm text-label-sm text-secondary">Livre / Standby • Base Vila Mariana</span>
+</div>
+</div>
+<!-- Hotspot Crítico (Alerta Vermelho) -->
+<div class="absolute top-[32%] left-[45%] transform -translate-x-1/2 -translate-y-1/2 cursor-pointer z-15">
+<div class="w-8 h-8 rounded-full bg-error/20 flex items-center justify-center animate-pulse">
+<div class="w-3 h-3 rounded-full bg-error shadow-[0_0_12px_#ffb4ab]"></div>
+</div>
+</div>
+<!-- Legenda Inferior do Mapa -->
+<div class="absolute bottom-2 left-2 right-2 bg-surface-container-lowest/90 backdrop-blur-md p-1.5 rounded flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-secondary"></span> 6 Livre</span>
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-primary"></span> 14 Em rota</span>
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-tertiary"></span> 8 No local</span>
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-error"></span> 4 Oficinas</span>
+</div>
+</div>
+<!-- Mini Lista de Status das Viaturas em Destaque -->
+<div class="p-space-sm flex flex-col gap-1 divide-y-0">
+<div class="px-space-sm py-1.5 flex items-center justify-between rounded hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface">V-04 • Pavimentação Pesada</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate max-w-[170px]">R. Vergueiro, 2800 • #URB-9402</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-tertiary/20 text-tertiary font-label-sm text-label-sm font-bold">NO LOCAL</span>
+</div>
+<div class="px-space-sm py-1.5 flex items-center justify-between rounded hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface">V-12 • Iluminação &amp; Redes</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate max-w-[170px]">Av. Santo Amaro, 980 • #URB-9401</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-primary/20 text-primary font-label-sm text-label-sm font-bold">EM ROTA (6m)</span>
+</div>
+<div class="px-space-sm py-1.5 flex items-center justify-between rounded hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface">V-07 • Defesa Civil Tática</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate max-w-[170px]">Base Vila Mariana • Disponível</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-secondary/20 text-secondary font-label-sm text-label-sm font-bold">DISPONÍVEL</span>
+</div>
+<div class="px-space-sm py-1.5 flex items-center justify-between rounded hover:bg-surface-container transition-colors">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-bold text-on-surface">V-19 • Poda &amp; Árvores Risco</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant truncate max-w-[170px]">Al. Santos, 410 • Chamado atrasado</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-bold">ATRASO P0</span>
+</div>
+</div>
+</div>
+<!-- Card de Notificações Táticas de Gabinete -->
+<div class="p-space-md rounded bg-surface-container-low/95 shadow-md flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase font-bold text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-tertiary">campaign</span> Despacho Prioritário
+            </span>
+<span class="font-label-sm text-label-sm text-primary font-mono">CANAL #02-ATIVO</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-tight">
+            Chuva persistente na Subprefeitura Ipiranga e Jabaquara. Viaturas V-02, V-14 e V-22 redirecionadas preventivamente para calhas de córregos.
+          </p>
+<div class="flex items-center gap-2 mt-1">
+<button class="px-2.5 py-1 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm uppercase hover:bg-surface-container-highest transition-colors">
+              Emitir Alerta SMS Munícipe
+            </button>
+<button class="px-2.5 py-1 rounded bg-surface-container-high text-primary font-label-sm text-label-sm uppercase hover:bg-surface-container-highest transition-colors">
+              Log de Rádio
+            </button>
+</div>
+</div>
+</div>
+<!-- Lado Direito (~65% -> 8 cols em 12 cols desktop/xl): Tabela Robusta e Filtrável -->
+<div class="lg:col-span-8 flex flex-col gap-space-md">
+<!-- Barra de Ferramentas e Filtros Táticos -->
+<div class="p-space-md rounded bg-surface-container-low/95 shadow-md flex flex-col gap-space-sm">
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<!-- Busca Rápida com Atalho Ctrl+K -->
+<div class="relative flex-1 min-w-[240px]">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full bg-surface-container-lowest text-on-surface placeholder:text-outline placeholder:text-[11px] pl-9 pr-14 py-2 rounded font-label-md text-label-md focus:outline-none focus:ring-1 focus:ring-primary transition-all" id="search-input" oninput="filterTable()" placeholder="Filtrar por protocolo, logradouro ou viatura..." type="text"/>
+<span class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-surface-container text-outline font-label-sm text-label-sm font-mono">
+                Ctrl+K
+              </span>
+</div>
+<!-- Botão Atualizar Dados / Auto-refresh -->
+<div class="flex items-center gap-2">
+<button class="p-2 rounded bg-surface-container text-on-surface hover:text-primary transition-colors flex items-center justify-center title='Atualizar grade'" onclick="refreshData()">
+<span class="material-symbols-outlined text-[18px]" id="refresh-icon">cached</span>
+</button>
+<button class="flex items-center gap-1 px-3 py-2 rounded bg-surface-container text-on-surface font-label-md text-label-md uppercase hover:bg-surface-container-highest transition-colors">
+<span class="material-symbols-outlined text-[16px] text-primary">download</span>
+                Exportar (CSV/PDF)
+              </button>
+</div>
+</div>
+<!-- Linha de Selects de Filtragem Operacional -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2 pt-1">
+<!-- Categoria -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm uppercase text-outline">Categoria</label>
+<select class="bg-surface-container-lowest text-on-surface text-label-sm font-label-sm px-2.5 py-1.5 rounded focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer" id="filter-cat" onchange="filterTable()">
+<option value="ALL">Todas Categorias</option>
+<option value="ASFALTO">Asfalto / Buraco</option>
+<option value="LUZ">Iluminação Pública</option>
+<option value="ARVORE">Árvore / Poda Risco</option>
+<option value="SEMAFORO">Semáforo / Trânsito</option>
+<option value="AGUA">Alagamento / Drenagem</option>
+</select>
+</div>
+<!-- Prioridade -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm uppercase text-outline">Severidade</label>
+<select class="bg-surface-container-lowest text-on-surface text-label-sm font-label-sm px-2.5 py-1.5 rounded focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer" id="filter-prio" onchange="filterTable()">
+<option value="ALL">Todas Prioridades</option>
+<option value="CRITICA">P0 - Crítica (Urgente)</option>
+<option value="MEDIA">P1 - Média</option>
+<option value="BAIXA">P2 - Normal / Baixa</option>
+</select>
+</div>
+<!-- Subprefeitura / Bairro -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm uppercase text-outline">Subprefeitura</label>
+<select class="bg-surface-container-lowest text-on-surface text-label-sm font-label-sm px-2.5 py-1.5 rounded focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer">
+<option value="ALL">Todas as Regiões</option>
+<option value="CENTRO">Sé / República</option>
+<option value="PINHEIROS">Pinheiros / Jardins</option>
+<option value="VILAMARIANA">Vila Mariana / Saúde</option>
+<option value="SANTOAMARO">Santo Amaro</option>
+<option value="LAPA">Lapa / Perdizes</option>
+</select>
+</div>
+<!-- Status do Ciclo de Atendimento -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm uppercase text-outline">Status Operacional</label>
+<select class="bg-surface-container-lowest text-on-surface text-label-sm font-label-sm px-2.5 py-1.5 rounded focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer" id="filter-status" onchange="filterTable()">
+<option value="ALL">Todos os Status</option>
+<option value="TRIAGEM">Em Triagem</option>
+<option value="DESPACHADO">Despachado</option>
+<option value="EXECUCAO">Em Execução</option>
+<option value="ATRASADO">Apenas Atrasadas</option>
+</select>
+</div>
+</div>
+</div>
+<!-- Tabela Robusta de Triagem e Despacho -->
+<div class="rounded bg-surface-container-low/95 shadow-md overflow-hidden">
+<div class="overflow-x-auto w-full">
+<table class="w-full text-left border-collapse" id="incident-table">
+<thead>
+<tr class="bg-surface-container text-outline font-label-sm text-label-sm uppercase tracking-wider select-none">
+<th class="py-2.5 px-3">Protocolo</th>
+<th class="py-2.5 px-2">Severidade</th>
+<th class="py-2.5 px-3">Tipo / Categoria</th>
+<th class="py-2.5 px-3">Logradouro / Bairro</th>
+<th class="py-2.5 px-3">Tempo / SLA</th>
+<th class="py-2.5 px-3">Equipe Designada</th>
+<th class="py-2.5 px-3 text-right">Ações</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-on-surface font-body-sm text-body-sm">
+<!-- Linha 1: Atrasada P0 Crítica -->
+<tr class="incident-row bg-error-container/15 hover:bg-error-container/25 transition-colors group" data-cat="ASFALTO" data-prio="CRITICA" data-protocol="URB-9402" data-status="ATRASADO">
+<td class="py-2.5 px-3 font-label-md text-label-md font-bold text-primary whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-ping"></span>
+                      #URB-9402
+                    </div>
+</td>
+<td class="py-2.5 px-2 whitespace-nowrap">
+<span class="px-2 py-0.5 rounded bg-error text-on-error font-label-sm text-label-sm font-bold flex items-center gap-1 w-max">
+<span class="material-symbols-outlined text-[12px]">warning</span> P0 CRÍTICA
+                    </span>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">construction</span>
+<span class="font-medium">Cratera em Pista Rápida</span>
+</div>
+</td>
+<td class="py-2.5 px-3">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">Av. 23 de Maio, Km 4.2</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Vila Mariana • Pista Norte</span>
+</div>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-error font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">hourglass_bottom</span> Atrasado +1h 45m
+                      </span>
+<span class="font-label-sm text-label-sm text-outline">SLA Max: 45 min</span>
+</div>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<select class="bg-surface-container-lowest text-on-surface font-label-sm text-label-sm px-2 py-1 rounded focus:ring-1 focus:ring-primary focus:outline-none">
+<option selected="">Viatura 04 (No Local)</option>
+<option>Viatura 12 (Em rota)</option>
+<option>Viatura 07 (Disponível)</option>
+<option>-- Sem Atribuição --</option>
+</select>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" title="Ver no Mapa">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+</button>
+<button class="p-1 rounded bg-error/20 text-error hover:bg-error hover:text-on-error transition-all" title="Despacho Imediato">
+<span class="material-symbols-outlined text-[16px]">bolt</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Mais Opções">
+<span class="material-symbols-outlined text-[16px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Linha 2: Semáforo Apagado (Crítica) -->
+<tr class="incident-row bg-surface-container-low hover:bg-surface-container transition-colors group" data-cat="SEMAFORO" data-prio="CRITICA" data-protocol="URB-9401" data-status="DESPACHADO">
+<td class="py-2.5 px-3 font-label-md text-label-md font-bold text-primary whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                      #URB-9401
+                    </div>
+</td>
+<td class="py-2.5 px-2 whitespace-nowrap">
+<span class="px-2 py-0.5 rounded bg-error text-on-error font-label-sm text-label-sm font-bold flex items-center gap-1 w-max">
+<span class="material-symbols-outlined text-[12px]">traffic</span> P0 CRÍTICA
+                    </span>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">traffic</span>
+<span class="font-medium">Semáforo Apagado Cruzamento</span>
+</div>
+</td>
+<td class="py-2.5 px-3">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">Cruz. R. Augusta x R. Peixoto Gomide</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Cerqueira César</span>
+</div>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-tertiary font-bold">28 min aberto</span>
+<span class="font-label-sm text-label-sm text-outline">SLA Restante: 12 min</span>
+</div>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<select class="bg-surface-container-lowest text-on-surface font-label-sm text-label-sm px-2 py-1 rounded focus:ring-1 focus:ring-primary focus:outline-none">
+<option>Viatura 04 (No Local)</option>
+<option selected="">Viatura 12 (Em Rota - ETA 6m)</option>
+<option>Viatura 07 (Disponível)</option>
+<option>-- Sem Atribuição --</option>
+</select>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" title="Ver no Mapa">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+</button>
+<button class="p-1 rounded bg-primary-container/20 text-primary hover:bg-primary-container hover:text-on-primary-container transition-all" title="Despacho Imediato">
+<span class="material-symbols-outlined text-[16px]">bolt</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[16px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Linha 3: Árvore em Risco (Média) -->
+<tr class="incident-row bg-surface-container-low hover:bg-surface-container transition-colors group" data-cat="ARVORE" data-prio="MEDIA" data-protocol="URB-9398" data-status="TRIAGEM">
+<td class="py-2.5 px-3 font-label-md text-label-md font-bold text-primary whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                      #URB-9398
+                    </div>
+</td>
+<td class="py-2.5 px-2 whitespace-nowrap">
+<span class="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold flex items-center gap-1 w-max">
+<span class="material-symbols-outlined text-[12px]">priority_high</span> P1 MÉDIA
+                    </span>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-tertiary">nature</span>
+<span class="font-medium">Galho sobre Fiação Secundária</span>
+</div>
+</td>
+<td class="py-2.5 px-3">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">Rua Pamplona, 730</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Jardim Paulista</span>
+</div>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-bold">1h 10m aberto</span>
+<span class="font-label-sm text-label-sm text-outline">SLA Restante: 2h 50m</span>
+</div>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<select class="bg-surface-container-lowest text-on-surface-variant font-label-sm text-label-sm px-2 py-1 rounded focus:ring-1 focus:ring-primary focus:outline-none">
+<option selected="">-- Sem Atribuição (Triagem) --</option>
+<option>Viatura 19 (Poda Técnica)</option>
+<option>Viatura 07 (Defesa Civil)</option>
+<option>Viatura 04 (Pavimentação)</option>
+</select>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" title="Ver no Mapa">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+</button>
+<button class="p-1 rounded bg-surface-container text-on-surface hover:bg-primary hover:text-on-primary transition-all" title="Atribuir Viatura">
+<span class="material-symbols-outlined text-[16px]">group_add</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[16px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Linha 4: Iluminação Pública Apagada (Normal / Baixa) -->
+<tr class="incident-row bg-surface-container-low hover:bg-surface-container transition-colors group" data-cat="LUZ" data-prio="BAIXA" data-protocol="URB-9395" data-status="EXECUCAO">
+<td class="py-2.5 px-3 font-label-md text-label-md font-bold text-primary whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                      #URB-9395
+                    </div>
+</td>
+<td class="py-2.5 px-2 whitespace-nowrap">
+<span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-bold flex items-center gap-1 w-max">
+<span class="material-symbols-outlined text-[12px]">schedule</span> P2 NORMAL
+                    </span>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">lightbulb</span>
+<span class="font-medium">Poste Piscando / Luminária Queimada</span>
+</div>
+</td>
+<td class="py-2.5 px-3">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">Av. Brigadeiro Luís Antônio, 2200</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Bela Vista</span>
+</div>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-tertiary font-bold">4h 22m aberto</span>
+<span class="font-label-sm text-label-sm text-outline">SLA Restante: 19h 38m</span>
+</div>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<select class="bg-surface-container-lowest text-on-surface font-label-sm text-label-sm px-2 py-1 rounded focus:ring-1 focus:ring-primary focus:outline-none">
+<option selected="">Viatura 21 (Ilum SP)</option>
+<option>Viatura 12 (Em Rota)</option>
+<option>-- Sem Atribuição --</option>
+</select>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" title="Ver no Mapa">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" title="Concluir Ocorrência">
+<span class="material-symbols-outlined text-[16px]">done_all</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[16px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Linha 5: Atrasada P0 Alagamento -->
+<tr class="incident-row bg-error-container/15 hover:bg-error-container/25 transition-colors group" data-cat="AGUA" data-prio="CRITICA" data-protocol="URB-9390" data-status="ATRASADO">
+<td class="py-2.5 px-3 font-label-md text-label-md font-bold text-primary whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-ping"></span>
+                      #URB-9390
+                    </div>
+</td>
+<td class="py-2.5 px-2 whitespace-nowrap">
+<span class="px-2 py-0.5 rounded bg-error text-on-error font-label-sm text-label-sm font-bold flex items-center gap-1 w-max">
+<span class="material-symbols-outlined text-[12px]">water_drop</span> P0 CRÍTICA
+                    </span>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-error">flood</span>
+<span class="font-medium">Boca de Lobo Entupida c/ Lâmina d'água</span>
+</div>
+</td>
+<td class="py-2.5 px-3">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">Av. do Estado x Rua da Mooca</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Mooca / Ipiranga</span>
+</div>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-error font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">alarm</span> Atrasado +1h 15m
+                      </span>
+<span class="font-label-sm text-label-sm text-outline">SLA Max: 1h 00m</span>
+</div>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<select class="bg-surface-container-lowest text-on-surface font-label-sm text-label-sm px-2 py-1 rounded focus:ring-1 focus:ring-primary focus:outline-none">
+<option>Viatura 07 (Defesa Civil)</option>
+<option selected="">Viatura 02 (Hidrojato Sabesp)</option>
+<option>-- Sem Atribuição --</option>
+</select>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" title="Ver no Mapa">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+</button>
+<button class="p-1 rounded bg-error/20 text-error hover:bg-error hover:text-on-error transition-all" title="Despacho Imediato">
+<span class="material-symbols-outlined text-[16px]">bolt</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[16px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Linha 6: Asfalto Transtorno Médio -->
+<tr class="incident-row bg-surface-container-low hover:bg-surface-container transition-colors group" data-cat="ASFALTO" data-prio="MEDIA" data-protocol="URB-9387" data-status="DESPACHADO">
+<td class="py-2.5 px-3 font-label-md text-label-md font-bold text-primary whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                      #URB-9387
+                    </div>
+</td>
+<td class="py-2.5 px-2 whitespace-nowrap">
+<span class="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold flex items-center gap-1 w-max">
+<span class="material-symbols-outlined text-[12px]">priority_high</span> P1 MÉDIA
+                    </span>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">handyman</span>
+<span class="font-medium">Ondulação e Afundamento de Pista</span>
+</div>
+</td>
+<td class="py-2.5 px-3">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">Rua Domingo de Morais, 1420</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Vila Mariana</span>
+</div>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-bold">2h 45m aberto</span>
+<span class="font-label-sm text-label-sm text-outline">SLA Restante: 3h 15m</span>
+</div>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap">
+<select class="bg-surface-container-lowest text-on-surface font-label-sm text-label-sm px-2 py-1 rounded focus:ring-1 focus:ring-primary focus:outline-none">
+<option selected="">Viatura 14 (Tapa-Buraco)</option>
+<option>Viatura 04 (No Local)</option>
+<option>-- Sem Atribuição --</option>
+</select>
+</td>
+<td class="py-2.5 px-3 whitespace-nowrap text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" title="Ver no Mapa">
+<span class="material-symbols-outlined text-[16px]">location_on</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" title="Editar">
+<span class="material-symbols-outlined text-[16px]">edit_note</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[16px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Paginação Tática no Rodapé -->
+<div class="p-space-sm bg-surface-container flex flex-wrap items-center justify-between gap-space-sm font-label-sm text-label-sm">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span>Mostrando <strong class="text-on-surface">1-6</strong> de <strong class="text-on-surface">1.428</strong> ocorrências ativas</span>
+<span class="text-outline">|</span>
+<span class="text-error font-bold">37 Atrasadas (Exigindo Ação)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="text-outline">Pág. 1 de 96</span>
+<div class="flex items-center gap-1">
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-outline hover:text-on-surface transition-colors disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-[14px]">chevron_left</span>
+</button>
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-bold">1</button>
+<button class="px-2.5 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors">2</button>
+<button class="px-2.5 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors">3</button>
+<span class="text-outline px-1">...</span>
+<button class="px-2.5 py-1 rounded bg-surface-container-lowest text-on-surface hover:bg-surface-container-high transition-colors">96</button>
+<button class="px-2 py-1 rounded bg-surface-container-lowest text-on-surface hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Telemetria Rápida de Desempenho de Viaturas & Atendimentos Diários -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<div class="p-space-sm rounded bg-surface-container-low/80 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">timer</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">T.M. Despacho</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">4 min 12s</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-bold">-18% vs Meta</span>
+</div>
+<div class="p-space-sm rounded bg-surface-container-low/80 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">speed</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">T.M. Resolução P0</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">52 min</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-error font-bold">+14m Desvio</span>
+</div>
+<div class="p-space-sm rounded bg-surface-container-low/80 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[20px]">verified</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Auditoria Cidadã</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">4.8 / 5.0</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-bold">96% Confirmação</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Script Tático: Filtros e Interações da Tabela e Heatmap
+  function filterTable() {
+    const searchVal = (document.getElementById('search-input')?.value || '').toLowerCase();
+    const catVal = document.getElementById('filter-cat')?.value || 'ALL';
+    const prioVal = document.getElementById('filter-prio')?.value || 'ALL';
+    const statusVal = document.getElementById('filter-status')?.value || 'ALL';
+
+    const rows = document.querySelectorAll('.incident-row');
+    rows.forEach(row => {
+      const text = row.innerText.toLowerCase();
+      const cat = row.getAttribute('data-cat');
+      const prio = row.getAttribute('data-prio');
+      const status = row.getAttribute('data-status');
+
+      const matchSearch = !searchVal || text.includes(searchVal);
+      const matchCat = catVal === 'ALL' || cat === catVal;
+      const matchPrio = prioVal === 'ALL' || prio === prioVal;
+      const matchStatus = statusVal === 'ALL' || status === statusVal || (statusVal === 'ATRASADO' && status === 'ATRASADO');
+
+      if (matchSearch && matchCat && matchPrio && matchStatus) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  }
+
+  function highlightVehicle(vehicleId) {
+    const input = document.getElementById('search-input');
+    if (input) {
+      input.value = vehicleId;
+      filterTable();
+    }
+  }
+
+  function refreshData() {
+    const icon = document.getElementById('refresh-icon');
+    if (icon) {
+      icon.classList.add('animate-spin');
+      setTimeout(() => {
+        icon.classList.remove('animate-spin');
+      }, 750);
+    }
+  }
+
+  // Atalho global Ctrl+K / Cmd+K para focar campo de busca
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      const search = document.getElementById('search-input');
+      if (search) {
+        search.focus();
+        search.select();
+      }
+    }
+  });
+</script></main></div><script src="app.js"></script>
+</body></html>

@@ -1,6 +1,8 @@
 package com.projeto.problemasurbanos.service;
 
 import com.projeto.problemasurbanos.dto.ProblemaRequestDTO;
+import com.projeto.problemasurbanos.entity.CategoriaProblema;
+import com.projeto.problemasurbanos.entity.Prioridade;
 import com.projeto.problemasurbanos.entity.Problema;
 import com.projeto.problemasurbanos.exception.BusinessException;
 import com.projeto.problemasurbanos.exception.ResourceNotFoundException;
@@ -24,6 +26,9 @@ public class ProblemaService {
         Problema problema = new Problema();
         problema.setCategoria(dto.getCategoria());
         problema.setLocalizacao(dto.getLocalizacao());
+        problema.setComplemento(dto.getComplemento());
+        problema.setLatitude(dto.getLatitude());
+        problema.setLongitude(dto.getLongitude());
         problema.setDescricao(dto.getDescricao());
         problema.setPrioridade(dto.getPrioridade());
         return problemaRepository.save(problema);
@@ -42,11 +47,22 @@ public class ProblemaService {
         return problemaRepository.findByLocalizacaoContainingIgnoreCase(localizacao);
     }
 
+    public List<Problema> listarPorCategoria(CategoriaProblema categoria) {
+        return problemaRepository.findByCategoria(categoria);
+    }
+
+    public List<Problema> listarPorPrioridade(Prioridade prioridade) {
+        return problemaRepository.findByPrioridade(prioridade);
+    }
+
     @Transactional
     public Problema atualizar(Long id, ProblemaRequestDTO dto) {
         Problema problema = buscarPorId(id);
         problema.setCategoria(dto.getCategoria());
         problema.setLocalizacao(dto.getLocalizacao());
+        problema.setComplemento(dto.getComplemento());
+        problema.setLatitude(dto.getLatitude());
+        problema.setLongitude(dto.getLongitude());
         problema.setDescricao(dto.getDescricao());
         problema.setPrioridade(dto.getPrioridade());
         return problemaRepository.save(problema);

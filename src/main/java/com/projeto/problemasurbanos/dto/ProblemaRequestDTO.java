@@ -1,28 +1,54 @@
 package com.projeto.problemasurbanos.dto;
 
+import com.projeto.problemasurbanos.entity.CategoriaProblema;
 import com.projeto.problemasurbanos.entity.Prioridade;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 public class ProblemaRequestDTO {
 
-    @NotBlank(message = "A categoria e obrigatoria")
-    private String categoria;
+    @NotNull(message = "A categoria e obrigatoria")
+    private CategoriaProblema categoria;
 
     @NotBlank(message = "A localizacao e obrigatoria")
+    @Size(max = 255, message = "A localizacao deve ter no maximo 255 caracteres")
     private String localizacao;
 
+    @Size(max = 255, message = "O complemento deve ter no maximo 255 caracteres")
+    private String complemento;
+
+    @DecimalMin(value = "-90.0", message = "Latitude deve estar entre -90 e 90")
+    @DecimalMax(value = "90.0", message = "Latitude deve estar entre -90 e 90")
+    private Double latitude;
+
+    @DecimalMin(value = "-180.0", message = "Longitude deve estar entre -180 e 180")
+    @DecimalMax(value = "180.0", message = "Longitude deve estar entre -180 e 180")
+    private Double longitude;
+
     @NotBlank(message = "A descricao e obrigatoria")
+    @Size(min = 10, max = 1000, message = "A descricao deve ter entre 10 e 1000 caracteres")
     private String descricao;
 
     @NotNull(message = "A prioridade e obrigatoria")
     private Prioridade prioridade;
 
-    public String getCategoria() { return categoria; }
-    public void setCategoria(String categoria) { this.categoria = categoria; }
+    public CategoriaProblema getCategoria() { return categoria; }
+    public void setCategoria(CategoriaProblema categoria) { this.categoria = categoria; }
 
     public String getLocalizacao() { return localizacao; }
     public void setLocalizacao(String localizacao) { this.localizacao = localizacao; }
+
+    public String getComplemento() { return complemento; }
+    public void setComplemento(String complemento) { this.complemento = complemento; }
+
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
 
     public String getDescricao() { return descricao; }
     public void setDescricao(String descricao) { this.descricao = descricao; }

@@ -13,11 +13,19 @@ public class Problema {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String categoria; // ex: BURACO, ILUMINACAO, LIXO, SEMAFORO, ARVORE_CAIDA
+    private CategoriaProblema categoria;
 
     @Column(nullable = false)
-    private String localizacao;
+    private String localizacao; // endereco / logradouro
+
+    // Ponto de referencia (ex: "Em frente a farmacia") - opcional
+    private String complemento;
+
+    // Coordenadas do mapa (mira cartografica do layout) - opcionais
+    private Double latitude;
+    private Double longitude;
 
     @Column(nullable = false, length = 1000)
     private String descricao;
@@ -44,11 +52,20 @@ public class Problema {
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
-    public String getCategoria() { return categoria; }
-    public void setCategoria(String categoria) { this.categoria = categoria; }
+    public CategoriaProblema getCategoria() { return categoria; }
+    public void setCategoria(CategoriaProblema categoria) { this.categoria = categoria; }
 
     public String getLocalizacao() { return localizacao; }
     public void setLocalizacao(String localizacao) { this.localizacao = localizacao; }
+
+    public String getComplemento() { return complemento; }
+    public void setComplemento(String complemento) { this.complemento = complemento; }
+
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
 
     public String getDescricao() { return descricao; }
     public void setDescricao(String descricao) { this.descricao = descricao; }

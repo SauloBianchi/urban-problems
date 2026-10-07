@@ -1,0 +1,24 @@
+# Envio do codigo de verificacao em duas etapas por e-mail (SMTP).
+# Para ativar: copie este arquivo para "mail.properties" (raiz do projeto, ao lado do pom.xml),
+# preencha e reinicie a aplicacao.
+#
+# SEM este arquivo o sistema funciona em MODO DESENVOLVIMENTO: o codigo nao e enviado por e-mail,
+# ele aparece no console (log) do servidor. Util para testar, mas nao serve para uso real.
+#
+# EXEMPLO COM GMAIL (precisa de "Senha de app"):
+#   1. Conta Google > Seguranca > ative a "Verificacao em duas etapas"
+#   2. Acesse myaccount.google.com/apppasswords, crie uma senha de app (16 letras) e cole abaixo (sem espacos)
+#   Use uma conta de e-mail so para o projeto, nunca a sua principal.
+#
+# Outros provedores (Outlook, Brevo, Mailtrap...) funcionam trocando host/porta/usuario/senha.
+
+#spring.mail.host=smtp.gmail.com
+#spring.mail.port=587
+#spring.mail.username=seu.email@gmail.com
+#spring.mail.password=SENHA_DE_APP_AQUI
+#spring.mail.properties.mail.smtp.auth=true
+#spring.mail.properties.mail.smtp.starttls.enable=true
+#spring.mail.properties.mail.smtp.connectiontimeout=5000
+#spring.mail.properties.mail.smtp.timeout=5000
+#spring.mail.properties.mail.smtp.writetimeout=5000
+#app.mail.from=seu.email@gmail.com

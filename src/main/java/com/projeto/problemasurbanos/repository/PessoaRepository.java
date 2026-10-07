@@ -9,7 +9,14 @@ public interface PessoaRepository extends JpaRepository<Pessoa, Long> {
 
     Optional<Pessoa> findByEmail(String email);
 
+    Optional<Pessoa> findByCpf(String cpf);
+
     boolean existsByEmail(String email);
 
     boolean existsByCpf(String cpf);
+
+    // Usados no PUT: permitem manter o proprio e-mail/CPF sem acusar duplicidade
+    boolean existsByEmailAndIdNot(String email, Long id);
+
+    boolean existsByCpfAndIdNot(String cpf, Long id);
 }

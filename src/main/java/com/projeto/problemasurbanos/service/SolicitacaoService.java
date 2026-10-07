@@ -8,10 +8,12 @@ import com.projeto.problemasurbanos.exception.ResourceNotFoundException;
 import com.projeto.problemasurbanos.repository.PessoaRepository;
 import com.projeto.problemasurbanos.repository.ProblemaRepository;
 import com.projeto.problemasurbanos.repository.SolicitacaoRepository;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -34,13 +36,18 @@ public class SolicitacaoService {
     }
 
     @Transactional
-    public Solicitacao registrar(SolicitacaoRequestDTO dto) {
+    public Solicitacao registrar(SolicitacaoRequestDTO dto, String emailAutenticado) {
         Problema problema = problemaRepository.findById(dto.getProblemaId())
                 .orElseThrow(() -> new ResourceNotFoundException("Problema nao encontrado com id: " + dto.getProblemaId()));
         Pessoa pessoa = pessoaRepository.findById(dto.getPessoaId())
                 .orElseThrow(() -> new ResourceNotFoundException("Pessoa nao encontrada com id: " + dto.getPessoaId()));
 
-        // RN2 - Limites: pessoa nao pode abrir dezenas de solicitacoes iguais em pouco tempo
+        // Ninguem abre solicitacao em nome de outra pessoa
+        if (!pessoa.getEmail().equalsIgnoreCase(emailAutenticado)) {
+            throw new AccessDeniedException("Voce so pode abrir solicitacoes em seu proprio nome.");
+        }
+
+        // RN2 - pessoa nao pode abrir dezenas de solicitacoes iguais em pouco tempo
         validarLimiteDeSolicitacoesIguais(pessoa, problema);
 
         Solicitacao solicitacao = new Solicitacao();
@@ -48,69 +55,95 @@ public class SolicitacaoService {
         solicitacao.setPessoa(pessoa);
         solicitacao.setStatus(StatusSolicitacao.ABERTA);
 
-        // RN3 - Calculos automaticos: prazo calculado a partir da prioridade, nunca recebido via JSON
+        // RN3 - prazo calculado a partir da prioridade, nunca recebido via JSON
         solicitacao.setPrazo(calcularPrazo(LocalDate.now(), problema.getPrioridade()));
 
         return solicitacaoRepository.save(solicitacao);
     }
 
-    // RN2
+    // RN2 - Limite de solicitacoes iguais (mesma pessoa + mesma categoria + mesma localizacao) em 24h
     private void validarLimiteDeSolicitacoesIguais(Pessoa pessoa, Problema problema) {
-        // Janela de tempo em dias, pois o controle de data e feito em LocalDate.
-        // Se quiser granularidade em horas, troque o campo dataAbertura para LocalDateTime.
-        LocalDate desde = LocalDate.now().minusDays(JANELA_HORAS_LIMITE / 24);
+        LocalDateTime desde = LocalDateTime.now().minusHours(JANELA_HORAS_LIMITE);
         long quantidade = solicitacaoRepository
-                .countByPessoaIdAndProblema_CategoriaIgnoreCaseAndProblema_LocalizacaoIgnoreCaseAndDataAberturaGreaterThanEqual(
+                .countByPessoaIdAndProblema_CategoriaAndProblema_LocalizacaoIgnoreCaseAndDataAberturaGreaterThanEqual(
                         pessoa.getId(), problema.getCategoria(), problema.getLocalizacao(), desde);
 
         if (quantidade >= LIMITE_SOLICITACOES_IGUAIS) {
             throw new BusinessException(
-                    "Limite de solicitacoes iguais atingido para esta pessoa nesta regiao nas ultimas " + JANELA_HORAS_LIMITE + "h.");
+                    "Limite de " + LIMITE_SOLICITACOES_IGUAIS + " solicitacoes iguais atingido para esta pessoa "
+                            + "nesta regiao nas ultimas " + JANELA_HORAS_LIMITE + "h.");
         }
     }
 
-    // RN3
-    private LocalDate calcularPrazo(LocalDate dataAbertura, Prioridade prioridade) {
-        // RN1 (regra de disponibilidade/negocio original): prioridade alta = prazo menor
+    // RN3 - prioridade mais alta = prazo menor
+    private LocalDate calcularPrazo(LocalDate dataBase, Prioridade prioridade) {
         return switch (prioridade) {
-            case ALTA -> dataAbertura.plusDays(2);
-            case MEDIA -> dataAbertura.plusDays(5);
-            case BAIXA -> dataAbertura.plusDays(10);
+            case ALTA -> dataBase.plusDays(2);
+            case MEDIA -> dataBase.plusDays(5);
+            case BAIXA -> dataBase.plusDays(10);
         };
     }
 
+    // ---- Consultas: todas passam pela RN4 antes de devolver os dados ----
+
+    @Transactional
     public List<Solicitacao> listarTodas() {
+        atualizarSolicitacoesAtrasadas();
         return solicitacaoRepository.findAll();
     }
 
+    @Transactional
     public Solicitacao buscarPorId(Long id) {
-        return solicitacaoRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Solicitacao nao encontrada com id: " + id));
+        atualizarSolicitacoesAtrasadas();
+        return obterPorId(id);
     }
 
+    @Transactional
     public List<Solicitacao> listarPorPessoa(Long pessoaId) {
+        atualizarSolicitacoesAtrasadas();
         return solicitacaoRepository.findByPessoaId(pessoaId);
     }
 
+    @Transactional
     public List<Solicitacao> listarPorProblema(Long problemaId) {
+        atualizarSolicitacoesAtrasadas();
         return solicitacaoRepository.findByProblemaId(problemaId);
     }
 
     @Transactional
-    public Solicitacao atualizarStatus(Long id, SolicitacaoStatusUpdateDTO dto) {
-        Solicitacao solicitacao = buscarPorId(id);
+    public List<Solicitacao> listarPorStatus(StatusSolicitacao status) {
+        atualizarSolicitacoesAtrasadas();
+        return solicitacaoRepository.findByStatus(status);
+    }
 
-        // RN1 - Disponibilidade/Status: solicitacao encerrada so pode voltar para aberta com justificativa
+    // Busca interna, sem efeitos colaterais (usada ao atualizar)
+    private Solicitacao obterPorId(Long id) {
+        return solicitacaoRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Solicitacao nao encontrada com id: " + id));
+    }
+
+    @Transactional
+    public Solicitacao atualizarStatus(Long id, SolicitacaoStatusUpdateDTO dto) {
+        Solicitacao solicitacao = obterPorId(id);
+        StatusSolicitacao novoStatus = dto.getStatus();
+
+        // RN1 - solicitacao encerrada so pode voltar para ABERTA, e somente com justificativa
         if (solicitacao.getStatus() == StatusSolicitacao.ENCERRADA
-                && dto.getStatus() == StatusSolicitacao.ABERTA) {
+                && novoStatus != StatusSolicitacao.ENCERRADA) {
+            if (novoStatus != StatusSolicitacao.ABERTA) {
+                throw new BusinessException(
+                        "Uma solicitacao encerrada so pode voltar para ABERTA, e somente com justificativa.");
+            }
             if (dto.getJustificativaReabertura() == null || dto.getJustificativaReabertura().isBlank()) {
                 throw new BusinessException(
                         "Uma solicitacao encerrada so pode ser reaberta com uma justificativa.");
             }
             solicitacao.setJustificativaReabertura(dto.getJustificativaReabertura());
+            // Novo prazo a partir da reabertura; senao ela voltaria ja vencida e viraria ATRASADA na hora (RN4)
+            solicitacao.setPrazo(calcularPrazo(LocalDate.now(), solicitacao.getProblema().getPrioridade()));
         }
 
-        solicitacao.setStatus(dto.getStatus());
+        solicitacao.setStatus(novoStatus);
 
         if (dto.getResponsavel() != null) {
             solicitacao.setResponsavel(dto.getResponsavel());
@@ -122,8 +155,7 @@ public class SolicitacaoService {
         return solicitacaoRepository.save(solicitacao);
     }
 
-    // RN4 - Penalidades/Condicionais complexas: solicitacoes com prazo vencido mudam de status
-    // automaticamente para ATRASADA. Chamado ao listar/consultar (poderia tambem virar um @Scheduled).
+    // RN4 - solicitacoes com prazo vencido (e ainda nao encerradas) mudam para ATRASADA automaticamente
     @Transactional
     public void atualizarSolicitacoesAtrasadas() {
         List<Solicitacao> vencidas = solicitacaoRepository.findByStatusInAndPrazoBefore(

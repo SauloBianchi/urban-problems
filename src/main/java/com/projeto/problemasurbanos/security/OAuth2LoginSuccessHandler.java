@@ -1,0 +1,85 @@
+package com.projeto.problemasurbanos.security;
+
+import com.projeto.problemasurbanos.entity.Pessoa;
+import com.projeto.problemasurbanos.repository.PessoaRepository;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Depois do login no Google/GitHub: se o e-mail ja tem cadastro, entra na conta;
+ * se nao tem, manda para o cadastro com nome e e-mail preenchidos (CPF e telefone sao obrigatorios na API).
+ * O app autenticador (2FA) nao e pedido aqui: quem faz a verificacao em duas etapas e o provedor.
+ */
+@Component
+public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
+
+    private final PessoaRepository pessoaRepository;
+    private final SecurityContextRepository contextRepository = new HttpSessionSecurityContextRepository();
+
+    public OAuth2LoginSuccessHandler(PessoaRepository pessoaRepository) {
+        this.pessoaRepository = pessoaRepository;
+    }
+
+    @Override
+    public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
+                                        Authentication authentication) throws IOException {
+        OAuth2User usuario = (OAuth2User) authentication.getPrincipal();
+        String email = usuario.getAttribute("email");
+        Boolean verificado = usuario.getAttribute("email_verified"); // Google informa; GitHub nao
+        String nome = usuario.getAttribute("name");
+        if (nome == null) {
+            nome = usuario.getAttribute("login"); // GitHub sem nome publico
+        }
+
+        // sem e-mail (ex: GitHub com e-mail privado) ou e-mail nao verificado: nao da para identificar a conta
+        if (email == null || Boolean.FALSE.equals(verificado)) {
+            encerrar(request);
+            response.sendRedirect("/login.html?erro=email");
+            return;
+        }
+
+        Optional<Pessoa> pessoa = pessoaRepository.findByEmail(email);
+        if (pessoa.isEmpty()) {
+            encerrar(request);
+            response.sendRedirect("/cadastro.html?oauth=1&nome=" + url(nome == null ? "" : nome) + "&email=" + url(email));
+            return;
+        }
+
+        // Troca a autenticacao do provedor pela do app (principal = e-mail), igual ao login por senha
+        SecurityContext contexto = SecurityContextHolder.createEmptyContext();
+        contexto.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                pessoa.get().getEmail(), null, List.of(new SimpleGrantedAuthority("ROLE_USER"))));
+        SecurityContextHolder.setContext(contexto);
+        contextRepository.saveContext(contexto, request, response);
+        response.sendRedirect("/minhas-solicitacoes.html");
+    }
+
+    private void encerrar(HttpServletRequest request) {
+        SecurityContextHolder.clearContext();
+        HttpSession sessao = request.getSession(false);
+        if (sessao != null) {
+            sessao.invalidate();
+        }
+    }
+
+    private String url(String valor) {
+        return URLEncoder.encode(valor, StandardCharsets.UTF_8);
+    }
+}
