@@ -13,9 +13,9 @@
 #
 # Use so as linhas dos provedores que voce configurou (nao deixe client-id vazio).
 
-#spring.security.oauth2.client.registration.google.client-id=SEU_CLIENT_ID_GOOGLE
-#spring.security.oauth2.client.registration.google.client-secret=SEU_CLIENT_SECRET_GOOGLE
-#spring.security.oauth2.client.registration.google.scope=openid,profile,email
+spring.security.oauth2.client.registration.google.client-id=340460100341-voenst0hrbc1kjc9fv1m01j6kpjenrug.apps.googleusercontent.com
+spring.security.oauth2.client.registration.google.client-secret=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
+spring.security.oauth2.client.registration.google.scope=openid,profile,email
 
 #spring.security.oauth2.client.registration.github.client-id=SEU_CLIENT_ID_GITHUB
 #spring.security.oauth2.client.registration.github.client-secret=SEU_CLIENT_SECRET_GITHUB
