@@ -36,8 +36,8 @@ public class Pessoa {
     @Column(length = 100)
     private String senhaHash;
 
-    // Verificacao em duas etapas: a cada login com senha, um codigo e enviado para o e-mail da pessoa
-    private boolean doisFatoresAtivo = false;
+    // Verificacao em duas etapas (ligada por padrao): a cada login com senha, um codigo e enviado para o e-mail da pessoa
+    private boolean doisFatoresAtivo = true; // ligado por padrao
 
     @OneToMany(mappedBy = "pessoa")
     private List<Solicitacao> solicitacoes = new ArrayList<>();

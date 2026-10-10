@@ -67,6 +67,24 @@ public class PessoaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Nenhuma pessoa cadastrada com este e-mail."));
     }
 
+    // Cadastro de quem entrou pelo Google/GitHub: e-mail ja verificado pelo provedor, sem senha
+    @Transactional
+    public Pessoa cadastrarViaOAuth(String email, String nome, String cpfInformado, String telefoneInformado) {
+        String cpf = somenteDigitos(cpfInformado);
+        if (pessoaRepository.existsByEmail(email)) {
+            throw new BusinessException("Ja existe uma pessoa cadastrada com este e-mail.");
+        }
+        if (pessoaRepository.existsByCpf(cpf)) {
+            throw new BusinessException("Ja existe uma pessoa cadastrada com este CPF.");
+        }
+        Pessoa pessoa = new Pessoa();
+        pessoa.setNome(nome.trim());
+        pessoa.setEmail(email);
+        pessoa.setCpf(cpf);
+        pessoa.setTelefone(somenteDigitos(telefoneInformado));
+        return pessoaRepository.save(pessoa); // senhaHash fica nulo: o acesso e sempre pelo provedor
+    }
+
     @Transactional
     public Pessoa atualizar(Long id, PessoaRequestDTO dto) {
         Pessoa pessoa = buscarPorId(id);

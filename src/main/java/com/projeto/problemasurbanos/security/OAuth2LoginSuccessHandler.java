@@ -24,11 +24,13 @@ import java.util.Optional;
 
 /**
  * Depois do login no Google/GitHub: se o e-mail ja tem cadastro, entra na conta;
- * se nao tem, manda para o cadastro com nome e e-mail preenchidos (CPF e telefone sao obrigatorios na API).
+ * se nao tem, manda para o cadastro (CPF e telefone sao obrigatorios), sem exigir senha.
  * O app autenticador (2FA) nao e pedido aqui: quem faz a verificacao em duas etapas e o provedor.
  */
 @Component
 public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
+
+    public static final String ATTR_PENDENTE = "OAUTH_PENDENTE";
 
     private final PessoaRepository pessoaRepository;
     private final SecurityContextRepository contextRepository = new HttpSessionSecurityContextRepository();
@@ -57,8 +59,12 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
 
         Optional<Pessoa> pessoa = pessoaRepository.findByEmail(email);
         if (pessoa.isEmpty()) {
-            encerrar(request);
-            response.sendRedirect("/cadastro.html?oauth=1&nome=" + url(nome == null ? "" : nome) + "&email=" + url(email));
+            // Sem cadastro ainda: nao fica logado. Guarda o e-mail verificado na sessao e leva para completar o cadastro
+            SecurityContextHolder.clearContext();
+            HttpSession sessao = request.getSession(true);
+            sessao.removeAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
+            sessao.setAttribute(ATTR_PENDENTE, new OAuthPendente(email, nome == null ? "" : nome));
+            response.sendRedirect("/cadastro.html?oauth=1");
             return;
         }
 

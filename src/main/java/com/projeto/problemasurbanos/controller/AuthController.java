@@ -6,11 +6,16 @@ import com.projeto.problemasurbanos.exception.AuthenticationFailedException;
 import com.projeto.problemasurbanos.exception.BusinessException;
 import com.projeto.problemasurbanos.repository.PessoaRepository;
 import com.projeto.problemasurbanos.security.CodigoEmailService;
+import com.projeto.problemasurbanos.security.OAuth2LoginSuccessHandler;
+import com.projeto.problemasurbanos.security.OAuthPendente;
+import com.projeto.problemasurbanos.service.PessoaService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -49,6 +54,7 @@ public class AuthController {
     private final PessoaRepository pessoaRepository;
     private final PasswordEncoder passwordEncoder;
     private final CodigoEmailService codigos;
+    private final PessoaService pessoaService;
     private final ObjectProvider<ClientRegistrationRepository> clientes;
     private final SecurityContextRepository contextRepository = new HttpSessionSecurityContextRepository();
 
@@ -56,10 +62,12 @@ public class AuthController {
     private final Map<String, long[]> falhas = new ConcurrentHashMap<>();
 
     public AuthController(PessoaRepository pessoaRepository, PasswordEncoder passwordEncoder,
-                          CodigoEmailService codigos, ObjectProvider<ClientRegistrationRepository> clientes) {
+                          CodigoEmailService codigos, PessoaService pessoaService,
+                          ObjectProvider<ClientRegistrationRepository> clientes) {
         this.pessoaRepository = pessoaRepository;
         this.passwordEncoder = passwordEncoder;
         this.codigos = codigos;
+        this.pessoaService = pessoaService;
         this.clientes = clientes;
     }
 
@@ -67,6 +75,14 @@ public class AuthController {
                                @NotBlank(message = "A senha e obrigatoria") String senha) {}
 
     public record CodigoRequest(@NotBlank(message = "O codigo e obrigatorio") String codigo) {}
+
+    public record OAuthCadastroRequest(
+            @NotBlank(message = "O nome e obrigatorio")
+            @Size(min = 3, max = 120, message = "O nome deve ter entre 3 e 120 caracteres") String nome,
+            @NotBlank(message = "O CPF e obrigatorio")
+            @Pattern(regexp = "^\\d{3}\\.?\\d{3}\\.?\\d{3}-?\\d{2}$", message = "CPF invalido. Use o formato 000.000.000-00 ou apenas 11 digitos") String cpf,
+            @NotBlank(message = "O telefone e obrigatorio")
+            @Pattern(regexp = "^\\(?\\d{2}\\)?\\s?\\d{4,5}-?\\d{4}$", message = "Telefone invalido. Use o formato (00) 00000-0000") String telefone) {}
 
     public record SenhaRequest(@NotBlank(message = "A senha e obrigatoria") String senha) {}
 
@@ -178,6 +194,36 @@ public class AuthController {
             }
         }
         return provedores;
+    }
+
+    // ---------------- Cadastro com Google/GitHub ----------------
+
+    // O front consulta se ha um login social aguardando o cadastro (e pega nome/e-mail verificados)
+    @GetMapping("/oauth/pendente")
+    public Map<String, Object> oauthPendente(HttpServletRequest request) {
+        OAuthPendente pendente = pendenteDaSessao(request);
+        if (pendente == null) {
+            return Map.of("pendente", false);
+        }
+        return Map.of("pendente", true, "email", pendente.email(), "nome", pendente.nome());
+    }
+
+    // Conclui o cadastro de quem veio do provedor (CPF e telefone) e ja deixa a pessoa logada
+    @PostMapping("/oauth/cadastro")
+    public Map<String, Object> oauthCadastro(@Valid @RequestBody OAuthCadastroRequest req,
+                                             HttpServletRequest request, HttpServletResponse response) {
+        OAuthPendente pendente = pendenteDaSessao(request);
+        if (pendente == null) {
+            throw new AuthenticationFailedException("Sessao do login social expirada. Clique novamente em Google ou GitHub.");
+        }
+        Pessoa pessoa = pessoaService.cadastrarViaOAuth(pendente.email(), req.nome(), req.cpf(), req.telefone());
+        autenticar(pessoa, request, response); // troca de sessao: o atributo pendente some
+        return Map.of("pessoa", new PessoaResponseDTO(pessoa));
+    }
+
+    private OAuthPendente pendenteDaSessao(HttpServletRequest request) {
+        HttpSession sessao = request.getSession(false);
+        return sessao == null ? null : (OAuthPendente) sessao.getAttribute(OAuth2LoginSuccessHandler.ATTR_PENDENTE);
     }
 
     // ---------------- Ativar/desativar o 2FA (usuario logado) ----------------

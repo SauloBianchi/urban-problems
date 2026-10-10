@@ -157,38 +157,82 @@
     try { await api('/auth/2fa/verify', { method: 'POST', body: { codigo: input.value.trim() }, semRedirect: true }); entrou(); }
     catch (err) { toast(err.message, true); input.value = ''; input.focus(); }
   };
+  const ICONE = {
+    google: '<svg viewBox="0 0 48 48" class="w-5 h-5"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
+    github: '<svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>'
+  };
+  // Os dois botoes aparecem sempre. Sem credenciais no servidor, o clique explica como configurar.
   async function botoesSociais(titulo) {
     const box = $('#social'); if (!box) return;
     let cfg = {};
-    try { cfg = await api('/auth/config', { semRedirect: true }); } catch (e) { return; }
-    const lista = [['google', 'Google'], ['github', 'GitHub']].filter(([k]) => cfg[k]);
-    if (!lista.length) return;
+    try { cfg = await api('/auth/config', { semRedirect: true }); } catch (e) { /* mostra os botoes mesmo assim */ }
+    const cls = 'flex items-center justify-center gap-space-sm py-space-sm rounded-lg bg-surface-container-high text-on-surface font-label-md font-bold uppercase tracking-wider hover:bg-surface-container-highest transition-all';
+    const prov = [['google', 'Google'], ['github', 'GitHub']];
     box.innerHTML = `<div class="flex items-center gap-space-sm text-outline font-label-sm uppercase tracking-widest mb-space-sm"><span class="h-px flex-1 bg-surface-container-high"></span>${titulo}<span class="h-px flex-1 bg-surface-container-high"></span></div>
-      <div class="grid grid-cols-${lista.length} gap-space-sm">${lista.map(([k, n]) => `<a href="/oauth2/authorization/${k}" class="py-space-sm rounded-lg bg-surface-container-high text-on-surface text-center font-label-md font-bold uppercase tracking-wider hover:bg-surface-container-highest transition-all">${n}</a>`).join('')}</div>`;
+      <div class="grid grid-cols-2 gap-space-sm">${prov.map(([k, n]) => cfg[k]
+        ? `<a href="/oauth2/authorization/${k}" class="${cls}">${ICONE[k]}${n}</a>`
+        : `<button type="button" data-oauth-off="${n}" class="${cls}">${ICONE[k]}${n}</button>`).join('')}</div>`;
+    $$('[data-oauth-off]', box).forEach(b => b.addEventListener('click', () =>
+      toast(`Login com ${b.dataset.oauthOff} ainda não foi configurado neste servidor. Crie as credenciais e preencha o oauth.properties (veja oauth.properties.example).`, true)));
   }
   function avisosLogin() {
-    const erro = new URLSearchParams(location.search).get('erro');
-    const msg = { oauth: 'Não foi possível entrar com o provedor escolhido. Tente novamente.', email: 'O provedor não informou um e-mail verificado (no GitHub, deixe o e-mail público no perfil).' }[erro];
+    const q = new URLSearchParams(location.search), erro = q.get('erro');
+    const msg = { oauth: 'Não foi possível entrar com o provedor escolhido (' + (q.get('motivo') || 'erro desconhecido') + '). Veja o console do servidor.', email: 'O provedor não informou um e-mail verificado (no GitHub, deixe o e-mail público no perfil).' }[erro];
     if (msg) toast(msg, true);
   }
+  let OAUTH = null; // login social aguardando cadastro
   window.appCadastro = e => {
     e.preventDefault();
     const f = e.target, v = s => (f.querySelector(s)?.value || '').trim();
-    const body = { nome: v('input[placeholder*="ome"]'), email: v('input[type=email]'), cpf: v('input[placeholder*="000.000"]'), telefone: v('input[type=tel]'), senha: f.querySelector('input[type=password]')?.value || '' };
+    const dados = { nome: v('input[placeholder*="ome"]'), cpf: v('input[placeholder*="000.000"]'), telefone: v('input[type=tel]') };
+    if (OAUTH) { // e-mail ja verificado pelo Google/GitHub: sem senha
+      api('/auth/oauth/cadastro', { method: 'POST', body: dados, semRedirect: true })
+        .then(() => { toast('Cadastro concluído!'); setTimeout(entrou, 700); })
+        .catch(err => toast(err.message, true));
+      return false;
+    }
+    const body = { ...dados, email: v('input[type=email]'), senha: f.querySelector('input[type=password]')?.value || '' };
     api('/pessoas', { method: 'POST', body, semRedirect: true })
       .then(() => api('/auth/login', { method: 'POST', body: { email: body.email, senha: body.senha }, semRedirect: true }))
-      .then(() => { toast('Conta criada com sucesso!'); setTimeout(entrou, 800); })
+      .then(r => {
+        toast('Conta criada! Enviamos um código de verificação para o seu e-mail.');
+        // A verificacao em 2 etapas vem ligada por padrao: o primeiro acesso ja pede o codigo
+        sessionStorage.setItem('pre2fa', JSON.stringify(r));
+        setTimeout(() => location.href = 'login.html?etapa=2fa', 900);
+      })
       .catch(err => toast(err.message, true));
     return false;
   };
-  function prefillCadastro() {
-    const q = new URLSearchParams(location.search);
-    if (!q.get('oauth')) return;
+  async function prefillCadastro() {
+    if (!new URLSearchParams(location.search).get('oauth')) return;
+    let r; try { r = await api('/auth/oauth/pendente', { semRedirect: true }); } catch (e) { return; }
+    if (!r.pendente) return;
+    OAUTH = r;
     const f = $('form');
     const nome = f.querySelector('input[placeholder*="ome"]'), email = f.querySelector('input[type=email]');
-    if (nome) nome.value = q.get('nome') || '';
-    if (email) { email.value = q.get('email') || ''; email.readOnly = true; }
-    f.insertAdjacentHTML('afterbegin', '<p class="text-sm text-primary mb-3">E-mail verificado pelo provedor. Complete CPF, telefone e crie uma senha para finalizar.</p>');
+    nome.value = r.nome || ''; email.value = r.email; email.readOnly = true;
+    email.classList.add('opacity-70');
+    f.querySelector('input[type=password]').closest('div.space-y-1\\.5').classList.add('hidden'); // sem senha: entra pelo provedor
+    $('#social')?.classList.add('hidden');
+    f.insertAdjacentHTML('afterbegin', '<p class="text-sm text-primary mb-3">E-mail verificado pelo provedor. Falta só informar CPF e telefone para concluir o cadastro.</p>');
+  }
+  // Forca da senha de verdade (o layout trazia "Forte (98%)" fixo) + botao de mostrar/ocultar
+  function senhaForca() {
+    const inp = $('input[type=password]'); if (!inp) return;
+    const grupo = inp.closest('div.space-y-1\\.5');
+    const rotulo = $('span.text-tertiary', grupo), barras = $$('.grid.grid-cols-4 > div', grupo);
+    const nivel = [['Muito fraca', 'text-error', 'bg-error'], ['Fraca', 'text-error', 'bg-error'], ['Média', 'text-secondary', 'bg-secondary'], ['Boa', 'text-tertiary', 'bg-tertiary'], ['Forte', 'text-tertiary', 'bg-tertiary']];
+    const calc = () => {
+      const v = inp.value;
+      const pts = Math.min(4, (v.length >= 8) + (/[a-z]/.test(v) && /[A-Z]/.test(v)) + /\d/.test(v) + /[^A-Za-z0-9]/.test(v));
+      const [txt, ct, cb] = nivel[v ? pts : 0];
+      barras.forEach((b, i) => { b.className = 'h-1.5 rounded-full ' + (v && i < Math.max(1, pts) ? cb : 'bg-surface-container-high'); });
+      rotulo.lastChild.textContent = ' ' + (v ? txt : 'Mínimo 8 caracteres');
+      rotulo.className = 'font-label-sm text-label-sm flex items-center gap-1 ' + (v ? ct : 'text-on-surface-variant');
+    };
+    inp.addEventListener('input', calc); calc();
+    const olho = $('button[type=button]', inp.parentElement);
+    olho?.addEventListener('click', () => { const ver = inp.type === 'password'; inp.type = ver ? 'text' : 'password'; olho.firstElementChild.textContent = ver ? 'visibility_off' : 'visibility'; });
   }
 
   /* ---------- registro de ocorrencia ---------- */
@@ -422,7 +466,7 @@
   // As telas do Stitch vem com dados de exemplo nos campos; limpa para o usuario digitar os dele
   const limparCampos = () => $$('input[type=text],input[type=email],input[type=tel],input[type=password]').forEach(i => { i.value = ''; });
   function initLogin2fa() {
-    $('#voltar-2fa')?.addEventListener('click', () => location.reload());
+    $('#voltar-2fa')?.addEventListener('click', () => { location.href = 'login.html'; });
     $('#reenviar-2fa')?.addEventListener('click', async e => {
       try { const r = await api('/auth/2fa/reenviar', { method: 'POST', semRedirect: true }); avisoEnvio(r); toast('Novo código enviado.'); esperaReenvio(e.currentTarget); }
       catch (err) { toast(err.message, true); }
@@ -432,8 +476,12 @@
   }
   function extras() {
     if (page === 'login' || page === 'cadastro') limparCampos();
-    if (page === 'login') { botoesSociais('ou entre com'); avisosLogin(); initLogin2fa(); }
-    if (page === 'cadastro') { botoesSociais('ou cadastre-se com'); prefillCadastro(); }
+    if (page === 'login') {
+      botoesSociais('ou entre com'); avisosLogin(); initLogin2fa();
+      const guardado = sessionStorage.getItem('pre2fa'); // veio do cadastro: o codigo ja foi enviado
+      if (guardado && new URLSearchParams(location.search).get('etapa') === '2fa') { sessionStorage.removeItem('pre2fa'); mostrarEtapa2fa(JSON.parse(guardado)); }
+    }
+    if (page === 'cadastro') { botoesSociais('ou cadastre-se com'); prefillCadastro(); senhaForca(); }
   }
 
   /* ---------- inicializacao ---------- */

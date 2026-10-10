@@ -54,6 +54,16 @@ Todas implementadas em `SolicitacaoService`, nunca no Controller.
 
 Erros de validação, enum inválido e JSON mal formado retornam **400** (tratados no `GlobalExceptionHandler`).
 
+## Como rodar
+
+Precisa do **JDK 17 ou superior** (ex.: Temurin 21). Depois de instalar o JDK, feche e abra o terminal/VS Code.
+
+- **VS Code:** instale o "Extension Pack for Java", abra a pasta que contém o `pom.xml` e clique em Run em cima do `main` de `ProblemasUrbanosApiApplication`.
+- **Sem instalar o Maven:** no terminal, dentro da pasta do projeto, rode `.\rodar.bat` (baixa uma cópia local do Maven na primeira vez).
+- **Com Maven instalado:** `mvn spring-boot:run`.
+
+Depois abra http://localhost:8080/.
+
 ## Front-end (layout Stitch "Cidade Ativa")
 
 As telas do layout estão em `src/main/resources/static/` e são servidas pela própria aplicação.
@@ -76,9 +86,9 @@ Telas do layout ainda não ligadas à API: monitoramento com mapa, notificaçõe
 ## Autenticação e segurança
 
 - **Senha:** guardada com hash BCrypt (mínimo 8 caracteres). Sessão por cookie (Spring Security).
-- **2FA por e-mail:** a pessoa ativa em "Meu Perfil" (a API envia um código de 6 dígitos para o e-mail da conta e a ativação só vale depois de digitá-lo). Nos logins seguintes, depois da senha, um novo código é enviado por e-mail (vale 10 min, uso único, só o hash fica na sessão; máx. 5 tentativas por código, 5 envios por login, 30 s entre envios). Desativar exige a senha.
+- **2FA por e-mail (ligado por padrão):** toda conta nova já nasce com a verificação ativa, inclusive no primeiro acesso logo após o cadastro (isso também confirma que o e-mail é da pessoa). Depois da senha, um código de 6 dígitos é enviado por e-mail (vale 10 min, uso único, só o hash fica na sessão; máx. 5 tentativas por código, 5 envios por login, 30 s entre envios). Em "Meu Perfil" dá para desativar (exige a senha) e reativar (confirmando um código).
 - **Envio de e-mail (SMTP):** copie `mail.properties.example` para `mail.properties` (raiz do projeto), preencha e reinicie. **Sem esse arquivo o sistema roda em modo desenvolvimento: o código aparece no console do servidor** em vez de ser enviado.
-- **Login social (Google/GitHub), opcional:** copie `oauth.properties.example` para `oauth.properties` (raiz do projeto), preencha as credenciais e reinicie. Sem o arquivo os botões ficam ocultos. E-mail já cadastrado entra direto; e-mail novo vai para o cadastro pré-preenchido (CPF e telefone são obrigatórios). O 2FA do app não é pedido no login social (o provedor faz a verificação).
+- **Login social (Google/GitHub), opcional:** copie `oauth.properties.example` para `oauth.properties` (raiz do projeto), preencha as credenciais e reinicie. Os botões Google/GitHub aparecem sempre no login e no cadastro; sem credenciais, o clique avisa que falta configurar. E-mail já cadastrado entra direto; e-mail novo vai para o cadastro com nome e e-mail verificados, e só pede CPF e telefone (sem senha). O 2FA do app não é pedido no login social (o provedor faz a verificação).
 - **Bloqueio:** 5 senhas erradas para o mesmo e-mail bloqueiam por 5 minutos (em memória).
 - **API protegida:** só cadastro (`POST /pessoas`), login e as páginas estáticas são públicos. Para testar no Postman, faça `POST /auth/login` com `{"email","senha"}`; o Postman guarda o cookie da sessão.
 
@@ -90,6 +100,8 @@ Telas do layout ainda não ligadas à API: monitoramento com mapa, notificaçõe
 | GET | /auth/me | Pessoa logada |
 | POST | /auth/logout | Encerra a sessão |
 | GET | /auth/config | Provedores sociais habilitados |
+| GET | /auth/oauth/pendente | Login social aguardando cadastro (nome/e-mail verificados) |
+| POST | /auth/oauth/cadastro | Conclui o cadastro de quem veio do Google/GitHub (CPF e telefone) |
 | POST | /auth/2fa/ativar/enviar | Envia o código de ativação para o e-mail da conta |
 | POST | /auth/2fa/ativar | Confirma o código e ativa o 2FA |
 | POST | /auth/2fa/desativar | Desativa (exige a senha) |
