@@ -8,6 +8,7 @@ import com.projeto.problemasurbanos.repository.PessoaRepository;
 import com.projeto.problemasurbanos.security.CodigoEmailService;
 import com.projeto.problemasurbanos.security.OAuth2LoginSuccessHandler;
 import com.projeto.problemasurbanos.security.OAuthPendente;
+import com.projeto.problemasurbanos.security.Papeis;
 import com.projeto.problemasurbanos.service.PessoaService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -55,6 +56,7 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final CodigoEmailService codigos;
     private final PessoaService pessoaService;
+    private final Papeis papeis;
     private final ObjectProvider<ClientRegistrationRepository> clientes;
     private final SecurityContextRepository contextRepository = new HttpSessionSecurityContextRepository();
 
@@ -62,12 +64,13 @@ public class AuthController {
     private final Map<String, long[]> falhas = new ConcurrentHashMap<>();
 
     public AuthController(PessoaRepository pessoaRepository, PasswordEncoder passwordEncoder,
-                          CodigoEmailService codigos, PessoaService pessoaService,
+                          CodigoEmailService codigos, PessoaService pessoaService, Papeis papeis,
                           ObjectProvider<ClientRegistrationRepository> clientes) {
         this.pessoaRepository = pessoaRepository;
         this.passwordEncoder = passwordEncoder;
         this.codigos = codigos;
         this.pessoaService = pessoaService;
+        this.papeis = papeis;
         this.clientes = clientes;
     }
 
@@ -99,6 +102,27 @@ public class AuthController {
         Desafio(Long pessoaId) { this.pessoaId = pessoaId; }
     }
 
+    // ---------------- Disponibilidade (cadastro e login) ----------------
+
+    private final Map<String, long[]> consultas = new ConcurrentHashMap<>(); // ip -> {consultas, inicio da janela}
+
+    // Usado pelos selos "disponivel/indisponivel" dos formularios. Limitado por IP (reduz varredura de e-mails/CPFs).
+    @GetMapping("/disponibilidade")
+    public Map<String, Object> disponibilidade(@RequestParam String campo, @RequestParam String valor, HttpServletRequest request) {
+        long agora = System.currentTimeMillis();
+        long[] janela = consultas.compute(request.getRemoteAddr(),
+                (ip, v) -> (v == null || agora - v[1] > 60_000) ? new long[]{1, agora} : new long[]{v[0] + 1, v[1]});
+        if (janela[0] > 120) {
+            throw new BusinessException("Muitas consultas. Aguarde um minuto.");
+        }
+        boolean existe = switch (campo) {
+            case "email" -> pessoaRepository.existsByEmail(valor.trim().toLowerCase());
+            case "cpf" -> pessoaRepository.existsByCpf(valor.replaceAll("\\D", ""));
+            default -> throw new BusinessException("Campo invalido.");
+        };
+        return Map.of("disponivel", !existe);
+    }
+
     // ---------------- Login (etapa 1: senha) ----------------
 
     @PostMapping("/login")
@@ -107,7 +131,7 @@ public class AuthController {
         String chave = req.email().trim().toLowerCase();
         verificarBloqueio(chave);
 
-        Pessoa pessoa = pessoaRepository.findByEmail(req.email().trim()).orElse(null);
+        Pessoa pessoa = pessoaRepository.findByEmail(chave).orElse(null); // e-mails sao guardados em minusculas
         // mesma mensagem para e-mail inexistente, conta sem senha (so login social) ou senha errada
         if (pessoa == null || pessoa.getSenhaHash() == null
                 || !passwordEncoder.matches(req.senha(), pessoa.getSenhaHash())) {
@@ -118,14 +142,14 @@ public class AuthController {
         if (pessoa.isDoisFatoresAtivo()) {
             // As falhas so zeram depois da etapa 2; senao daria para tentar codigos sem limite refazendo o login
             Desafio desafio = new Desafio(pessoa.getId());
-            boolean enviado = emitirCodigo(desafio, pessoa, "Codigo de acesso");
+            boolean enviado = emitirCodigo(desafio, pessoa, "Código de acesso");
             request.getSession(true).setAttribute(DESAFIO_LOGIN, desafio);
             return respostaEnvio(true, pessoa, enviado);
         }
 
         falhas.remove(chave);
         autenticar(pessoa, request, response);
-        return Map.of("requer2fa", false, "pessoa", new PessoaResponseDTO(pessoa));
+        return Map.of("requer2fa", false, "pessoa", dto(pessoa));
     }
 
     // ---------------- Login (etapa 2: codigo recebido por e-mail) ----------------
@@ -149,7 +173,7 @@ public class AuthController {
         sessao.removeAttribute(DESAFIO_LOGIN);
         falhas.remove(chave);
         autenticar(pessoa, request, response);
-        return Map.of("requer2fa", false, "pessoa", new PessoaResponseDTO(pessoa));
+        return Map.of("requer2fa", false, "pessoa", dto(pessoa));
     }
 
     @PostMapping("/2fa/reenviar")
@@ -158,7 +182,7 @@ public class AuthController {
         Desafio desafio = desafioLoginValido(sessao);
         Pessoa pessoa = pessoaRepository.findById(desafio.pessoaId)
                 .orElseThrow(() -> new AuthenticationFailedException("Sessao de login invalida."));
-        boolean enviado = emitirCodigo(desafio, pessoa, "Codigo de acesso");
+        boolean enviado = emitirCodigo(desafio, pessoa, "Código de acesso");
         return respostaEnvio(true, pessoa, enviado);
     }
 
@@ -166,7 +190,7 @@ public class AuthController {
 
     @GetMapping("/me")
     public PessoaResponseDTO me(Authentication authentication) {
-        return new PessoaResponseDTO(pessoaLogada(authentication));
+        return dto(pessoaLogada(authentication));
     }
 
     @PostMapping("/logout")
@@ -218,7 +242,7 @@ public class AuthController {
         }
         Pessoa pessoa = pessoaService.cadastrarViaOAuth(pendente.email(), req.nome(), req.cpf(), req.telefone());
         autenticar(pessoa, request, response); // troca de sessao: o atributo pendente some
-        return Map.of("pessoa", new PessoaResponseDTO(pessoa));
+        return Map.of("pessoa", dto(pessoa));
     }
 
     private OAuthPendente pendenteDaSessao(HttpServletRequest request) {
@@ -241,7 +265,7 @@ public class AuthController {
                 || System.currentTimeMillis() - desafio.criadoEm > DESAFIO_VALIDADE_MS) {
             desafio = new Desafio(pessoa.getId());
         }
-        boolean enviado = emitirCodigo(desafio, pessoa, "Confirme a verificacao em duas etapas");
+        boolean enviado = emitirCodigo(desafio, pessoa, "Confirme a verificação em duas etapas");
         sessao.setAttribute(DESAFIO_ATIVACAO, desafio);
         return respostaEnvio(false, pessoa, enviado);
     }
@@ -262,7 +286,7 @@ public class AuthController {
         }
         sessao.removeAttribute(DESAFIO_ATIVACAO);
         pessoa.setDoisFatoresAtivo(true);
-        return new PessoaResponseDTO(pessoaRepository.save(pessoa));
+        return dto(pessoaRepository.save(pessoa));
     }
 
     // Desativar exige a senha da conta
@@ -276,7 +300,7 @@ public class AuthController {
             throw new BusinessException("Senha incorreta.");
         }
         pessoa.setDoisFatoresAtivo(false);
-        return new PessoaResponseDTO(pessoaRepository.save(pessoa));
+        return dto(pessoaRepository.save(pessoa));
     }
 
     // ---------------- auxiliares ----------------
@@ -331,6 +355,12 @@ public class AuthController {
         return arroba <= 1 ? email : email.charAt(0) + "***" + email.substring(arroba);
     }
 
+    private PessoaResponseDTO dto(Pessoa pessoa) {
+        PessoaResponseDTO d = new PessoaResponseDTO(pessoa);
+        d.setAdmin(papeis.ehAdmin(pessoa.getEmail()));
+        return d;
+    }
+
     private Pessoa pessoaLogada(Authentication authentication) {
         return pessoaRepository.findByEmail(authentication.getName())
                 .orElseThrow(() -> new AuthenticationFailedException("Sessao invalida. Entre novamente."));
@@ -341,7 +371,7 @@ public class AuthController {
         request.changeSessionId(); // evita fixacao de sessao
         SecurityContext contexto = SecurityContextHolder.createEmptyContext();
         contexto.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
-                pessoa.getEmail(), null, List.of(new SimpleGrantedAuthority("ROLE_USER"))));
+                pessoa.getEmail(), null, papeis.autoridadesDe(pessoa.getEmail())));
         SecurityContextHolder.setContext(contexto);
         contextRepository.saveContext(contexto, request, response);
     }

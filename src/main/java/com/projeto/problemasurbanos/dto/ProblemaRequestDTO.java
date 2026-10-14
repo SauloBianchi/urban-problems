@@ -1,6 +1,5 @@
 package com.projeto.problemasurbanos.dto;
 
-import com.projeto.problemasurbanos.entity.CategoriaProblema;
 import com.projeto.problemasurbanos.entity.Prioridade;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -10,8 +9,9 @@ import jakarta.validation.constraints.Size;
 
 public class ProblemaRequestDTO {
 
-    @NotNull(message = "A categoria e obrigatoria")
-    private CategoriaProblema categoria;
+    @NotBlank(message = "A categoria e obrigatoria")
+    @Size(max = 40, message = "Categoria invalida")
+    private String categoria;
 
     @NotBlank(message = "A localizacao e obrigatoria")
     @Size(max = 255, message = "A localizacao deve ter no maximo 255 caracteres")
@@ -35,8 +35,8 @@ public class ProblemaRequestDTO {
     @NotNull(message = "A prioridade e obrigatoria")
     private Prioridade prioridade;
 
-    public CategoriaProblema getCategoria() { return categoria; }
-    public void setCategoria(CategoriaProblema categoria) { this.categoria = categoria; }
+    public String getCategoria() { return categoria; }
+    public void setCategoria(String categoria) { this.categoria = categoria == null ? null : categoria.trim().toUpperCase(); }
 
     public String getLocalizacao() { return localizacao; }
     public void setLocalizacao(String localizacao) { this.localizacao = localizacao; }

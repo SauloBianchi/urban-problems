@@ -2,7 +2,6 @@ package com.projeto.problemasurbanos.controller;
 
 import com.projeto.problemasurbanos.dto.ProblemaRequestDTO;
 import com.projeto.problemasurbanos.dto.ProblemaResponseDTO;
-import com.projeto.problemasurbanos.entity.CategoriaProblema;
 import com.projeto.problemasurbanos.entity.Prioridade;
 import com.projeto.problemasurbanos.entity.Problema;
 import com.projeto.problemasurbanos.service.ProblemaService;
@@ -44,8 +43,8 @@ public class ProblemaController {
     }
 
     @GetMapping("/categoria/{categoria}")
-    public ResponseEntity<List<ProblemaResponseDTO>> listarPorCategoria(@PathVariable CategoriaProblema categoria) {
-        List<ProblemaResponseDTO> problemas = problemaService.listarPorCategoria(categoria).stream()
+    public ResponseEntity<List<ProblemaResponseDTO>> listarPorCategoria(@PathVariable String categoria) {
+        List<ProblemaResponseDTO> problemas = problemaService.listarPorCategoria(categoria.toUpperCase()).stream()
                 .map(ProblemaResponseDTO::new).toList();
         return ResponseEntity.ok(problemas);
     }

@@ -13,9 +13,9 @@ public class Problema {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private CategoriaProblema categoria;
+    // Codigo da Categoria (ex: "BURACO"); a lista de categorias e editavel pela equipe
+    @Column(nullable = false, length = 40)
+    private String categoria;
 
     @Column(nullable = false)
     private String localizacao; // endereco / logradouro
@@ -52,8 +52,8 @@ public class Problema {
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
-    public CategoriaProblema getCategoria() { return categoria; }
-    public void setCategoria(CategoriaProblema categoria) { this.categoria = categoria; }
+    public String getCategoria() { return categoria; }
+    public void setCategoria(String categoria) { this.categoria = categoria; }
 
     public String getLocalizacao() { return localizacao; }
     public void setLocalizacao(String localizacao) { this.localizacao = localizacao; }

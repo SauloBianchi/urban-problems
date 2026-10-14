@@ -33,10 +33,12 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
     public static final String ATTR_PENDENTE = "OAUTH_PENDENTE";
 
     private final PessoaRepository pessoaRepository;
+    private final Papeis papeis;
     private final SecurityContextRepository contextRepository = new HttpSessionSecurityContextRepository();
 
-    public OAuth2LoginSuccessHandler(PessoaRepository pessoaRepository) {
+    public OAuth2LoginSuccessHandler(PessoaRepository pessoaRepository, Papeis papeis) {
         this.pessoaRepository = pessoaRepository;
+        this.papeis = papeis;
     }
 
     @Override
@@ -57,13 +59,13 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
             return;
         }
 
-        Optional<Pessoa> pessoa = pessoaRepository.findByEmail(email);
+        Optional<Pessoa> pessoa = pessoaRepository.findByEmail(email.toLowerCase());
         if (pessoa.isEmpty()) {
             // Sem cadastro ainda: nao fica logado. Guarda o e-mail verificado na sessao e leva para completar o cadastro
             SecurityContextHolder.clearContext();
             HttpSession sessao = request.getSession(true);
             sessao.removeAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
-            sessao.setAttribute(ATTR_PENDENTE, new OAuthPendente(email, nome == null ? "" : nome));
+            sessao.setAttribute(ATTR_PENDENTE, new OAuthPendente(email.toLowerCase(), nome == null ? "" : nome));
             response.sendRedirect("/cadastro.html?oauth=1");
             return;
         }
@@ -71,7 +73,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         // Troca a autenticacao do provedor pela do app (principal = e-mail), igual ao login por senha
         SecurityContext contexto = SecurityContextHolder.createEmptyContext();
         contexto.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
-                pessoa.get().getEmail(), null, List.of(new SimpleGrantedAuthority("ROLE_USER"))));
+                pessoa.get().getEmail(), null, papeis.autoridadesDe(pessoa.get().getEmail())));
         SecurityContextHolder.setContext(contexto);
         contextRepository.saveContext(contexto, request, response);
         response.sendRedirect("/minhas-solicitacoes.html");

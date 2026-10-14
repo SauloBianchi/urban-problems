@@ -1,7 +1,6 @@
 package com.projeto.problemasurbanos.service;
 
 import com.projeto.problemasurbanos.dto.ProblemaRequestDTO;
-import com.projeto.problemasurbanos.entity.CategoriaProblema;
 import com.projeto.problemasurbanos.entity.Prioridade;
 import com.projeto.problemasurbanos.entity.Problema;
 import com.projeto.problemasurbanos.exception.BusinessException;
@@ -16,15 +15,17 @@ import java.util.List;
 public class ProblemaService {
 
     private final ProblemaRepository problemaRepository;
+    private final CategoriaService categoriaService;
 
-    public ProblemaService(ProblemaRepository problemaRepository) {
+    public ProblemaService(ProblemaRepository problemaRepository, CategoriaService categoriaService) {
         this.problemaRepository = problemaRepository;
+        this.categoriaService = categoriaService;
     }
 
     @Transactional
     public Problema cadastrar(ProblemaRequestDTO dto) {
         Problema problema = new Problema();
-        problema.setCategoria(dto.getCategoria());
+        problema.setCategoria(categoriaService.exigirAtiva(dto.getCategoria()).getCodigo());
         problema.setLocalizacao(dto.getLocalizacao());
         problema.setComplemento(dto.getComplemento());
         problema.setLatitude(dto.getLatitude());
@@ -47,7 +48,7 @@ public class ProblemaService {
         return problemaRepository.findByLocalizacaoContainingIgnoreCase(localizacao);
     }
 
-    public List<Problema> listarPorCategoria(CategoriaProblema categoria) {
+    public List<Problema> listarPorCategoria(String categoria) {
         return problemaRepository.findByCategoria(categoria);
     }
 
@@ -58,7 +59,9 @@ public class ProblemaService {
     @Transactional
     public Problema atualizar(Long id, ProblemaRequestDTO dto) {
         Problema problema = buscarPorId(id);
-        problema.setCategoria(dto.getCategoria());
+        if (!dto.getCategoria().equals(problema.getCategoria())) { // so exige categoria ativa se ela mudou
+            problema.setCategoria(categoriaService.exigirAtiva(dto.getCategoria()).getCodigo());
+        }
         problema.setLocalizacao(dto.getLocalizacao());
         problema.setComplemento(dto.getComplemento());
         problema.setLatitude(dto.getLatitude());

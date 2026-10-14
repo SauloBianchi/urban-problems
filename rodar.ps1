@@ -1,5 +1,6 @@
 # Roda o projeto sem precisar instalar o Maven: baixa uma copia local na primeira vez (pasta .maven).
-# Precisa apenas do JDK 17+ instalado e de internet. Uso:  .\rodar.bat
+# Precisa apenas do JDK 17+ instalado e de internet. Uso:  .\rodar.bat   (sobe a aplicacao)  |  .\testar.bat   (roda os testes)
+param([string]$meta = 'spring-boot:run')
 $ErrorActionPreference = 'Stop'
 $versao = '3.9.9'
 $pasta = Join-Path $PSScriptRoot '.maven'
@@ -21,4 +22,4 @@ if (-not (Test-Path $mvn)) {
 }
 
 Set-Location $PSScriptRoot
-& $mvn spring-boot:run
+& $mvn $meta

@@ -11,6 +11,8 @@ public interface PessoaRepository extends JpaRepository<Pessoa, Long> {
 
     Optional<Pessoa> findByCpf(String cpf);
 
+    java.util.Optional<Pessoa> findFirstByOrderByIdAsc();
+
     boolean existsByEmail(String email);
 
     boolean existsByCpf(String cpf);

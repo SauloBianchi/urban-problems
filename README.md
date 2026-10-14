@@ -31,8 +31,10 @@ Todas implementadas em `SolicitacaoService`, nunca no Controller.
 > Ideias de extensão (não obrigatórias): agrupar problemas duplicados reportados
 > na mesma região, e aplicar penalidade/bloqueio à pessoa em casos de abuso.
 
+## Categorias
+As categorias deixaram de ser um enum e viram a tabela `categorias` (editável pela equipe em "Gerenciar categorias"). Na primeira execução são criadas as 6 originais: `BURACO`, `ILUMINACAO`, `SEMAFORO`, `DESCARTE_IRREGULAR`, `QUEDA_ARVORE`, `ALAGAMENTO`. O `Problema` guarda o **código** da categoria (texto) e a API continua recebendo/devolvendo `"categoria": "BURACO"`.
+
 ## Enums
-- `CategoriaProblema`: `BURACO`, `ILUMINACAO`, `SEMAFORO`, `DESCARTE_IRREGULAR`, `QUEDA_ARVORE`, `ALAGAMENTO` (categorias da tela de registro do layout).
 - `Prioridade`: `ALTA`, `MEDIA`, `BAIXA`.
 - `StatusSolicitacao`: `ABERTA`, `EM_ANDAMENTO`, `ENCERRADA`, `ATRASADA`.
 
@@ -64,24 +66,47 @@ Precisa do **JDK 17 ou superior** (ex.: Temurin 21). Depois de instalar o JDK, f
 
 Depois abra http://localhost:8080/.
 
+## Testes automatizados
+
+```
+.\testar.bat        (Windows, baixa o Maven local se precisar)
+mvn test           (com Maven instalado)
+```
+
+Ficam em `src/test/java` e usam um banco H2 em memória só para os testes (perfil `test`, administrador `admin@teste.com`), sem mexer em `./data`, e **capturam o código do 2FA em vez de enviar e-mail**.
+
+| Classe | O que cobre |
+|---|---|
+| `RegrasDeNegocioTest` | RN1 (reabertura com justificativa), RN2 (limite de 3 em 24h), RN3 (prazo por prioridade), RN4 (atraso automático, inclusive ao buscar por id), registro sem "problema órfão", bloqueio de conta, exclusão de pessoa sem erro de chave estrangeira, apoio |
+| `AutenticacaoTest` | Login por senha, 2FA por e-mail (código de uso único), mensagem igual para e-mail inexistente e senha errada, bloqueio após 5 tentativas, ativar/desativar o 2FA, logout |
+| `ApiPermissoesTest` | Validação do cadastro, disponibilidade de e-mail/CPF, quem acessa o quê (munícipe x administrador), registro completo, categorias, comentários, fotos (confere o conteúdo real do arquivo), notificações, comunidade sem dados pessoais, estatísticas públicas |
+| `CodigoEmailServiceTest` | Código de 6 dígitos e hash do código |
+
+Não há testes automatizados das telas (JavaScript).
+
 ## Front-end (layout Stitch "Cidade Ativa")
 
-As telas do layout estão em `src/main/resources/static/` e são servidas pela própria aplicação.
-Com a API no ar, abra **http://localhost:8080/** (não precisa de Node nem de servidor separado).
+As telas ficam em `src/main/resources/static/` e são servidas pela própria aplicação. Com a API no ar, abra **http://localhost:8080/**.
 
-| Tela | Arquivo | O que faz na API |
+Dois perfis: **munícipe** (registra e acompanha as próprias ocorrências) e **equipe da prefeitura / administrador** (triagem e gestão de todas). Admin = e-mails em `app.admins` (`application.properties`); se vazio, o **primeiro cadastro** vira administrador.
+
+| Tela | Quem | O que faz |
 |---|---|---|
-| Portal público | `index.html` | Entrada; leva para registrar ocorrência e painel |
-| Cadastro | `cadastro.html` | `POST /pessoas` (com senha) e login automático |
-| Login | `login.html` | `POST /auth/login` (+ `POST /auth/2fa/verify` se tiver 2FA) e botões Google/GitHub |
-| Registro de ocorrência | `registro.html` | `POST /problemas` + `POST /solicitacoes` |
-| Confirmação | `sucesso.html` | `GET /solicitacoes/{id}` (protocolo e prazo) |
-| Minhas solicitações | `minhas-solicitacoes.html` | `GET /solicitacoes/pessoa/{id}` (estado vazio em `-vazio.html`) |
-| Painel de triagem | `painel.html` | `GET /solicitacoes`, `PATCH /solicitacoes/{id}/status` |
-| Detalhe e gestão | `detalhe.html?id=` | `GET /solicitacoes/{id}`, `PATCH .../status` (RN1 e demais regras valem aqui) |
-| Meu perfil | `perfil.html` | `GET /pessoas/{id}`; cartão "Verificação em duas etapas" ativa/desativa o 2FA |
+| Portal (`index.html`) | todos | Números reais da cidade (`GET /publico/estatisticas`), por categoria e como funciona |
+| Cadastro / Login | todos | Senha + 2FA por e-mail, Google/GitHub (veja abaixo) |
+| Nova ocorrência (`registro.html`) | munícipe | **Mapa real** (OpenStreetMap): mira no centro, busca de endereço, "usar minha localização" e endereço preenchido automaticamente |
+| Confirmação (`sucesso.html`) | munícipe | Protocolo, categoria, local e prazo |
+| Minhas solicitações | munícipe | Lista das suas ocorrências, busca/filtros e link para o detalhe; sem ocorrências, mostra uma mensagem na própria página (sem redirecionar) |
+| Detalhe (`detalhe.html?id=`) | dono ou admin | Dados, mapa, prazo, **linha do tempo** (abertura, mudanças de status, RN4) e **comentários**; admin atualiza status/responsável |
+| Painel de triagem (`painel.html`) | admin | Contadores, **mapa com pinos por status**, filtros, atribuir responsável e iniciar atendimento |
+| Comunidade (`comunidade.html`) | todos | Ocorrências em aberto na cidade (mapa + lista, sem dados de quem registrou) e botão **Apoiar** ("eu também vejo esse problema") |
+| Gerenciar pessoas (`pessoas.html`) | admin | Lista de cadastros, **bloquear** (por 1, 7, 30 ou 90 dias, a pessoa não abre novas solicitações) e excluir contas sem ocorrências |
+| Gerenciar categorias (`categorias.html`) | admin | Criar, renomear, trocar o ícone, **ativar/desativar** e excluir categorias (só sem ocorrências). Os chips do registro e os filtros usam essa lista |
+| Meu perfil | munícipe | Dados cadastrais (editar nome/telefone) e ativar/desativar o 2FA |
 
-Telas do layout ainda não ligadas à API: monitoramento com mapa, notificações, gerenciar categorias e gerenciar pessoas.
+Também: **sino de notificações** no cabeçalho (nova solicitação, mudança de status, comentário, prazo vencido) e **fotos** nas ocorrências (até 3 ao registrar, até 5 por solicitação, JPG/PNG/WEBP de até 5 MB; só o dono e a equipe veem).
+
+O mapa usa Leaflet e OpenStreetMap/Nominatim (precisa de internet). O centro inicial é `CENTRO_PADRAO` no topo da seção de mapa do `app.js`.
 
 ## Autenticação e segurança
 
@@ -94,10 +119,11 @@ Telas do layout ainda não ligadas à API: monitoramento com mapa, notificaçõe
 
 | Método | Rota | Descrição |
 |---|---|---|
+| GET | /auth/disponibilidade?campo=email\|cpf&valor= | Se o e-mail/CPF já está cadastrado (selos do formulário; limitado a 120 consultas/min por IP) |
 | POST | /auth/login | E-mail e senha; retorna `requer2fa` |
 | POST | /auth/2fa/verify | Código recebido por e-mail (etapa 2 do login) |
 | POST | /auth/2fa/reenviar | Reenvia o código da etapa 2 |
-| GET | /auth/me | Pessoa logada |
+| GET | /auth/me | Pessoa logada (inclui `admin`) |
 | POST | /auth/logout | Encerra a sessão |
 | GET | /auth/config | Provedores sociais habilitados |
 | GET | /auth/oauth/pendente | Login social aguardando cadastro (nome/e-mail verificados) |
@@ -105,6 +131,30 @@ Telas do layout ainda não ligadas à API: monitoramento com mapa, notificaçõe
 | POST | /auth/2fa/ativar/enviar | Envia o código de ativação para o e-mail da conta |
 | POST | /auth/2fa/ativar | Confirma o código e ativa o 2FA |
 | POST | /auth/2fa/desativar | Desativa (exige a senha) |
+
+## Dados e arquivos
+
+O banco H2 agora é em **arquivo** (`./data/cidadeativa2`; o arquivo antigo `cidadeativa` não é mais usado e pode ser apagado): os dados continuam depois de reiniciar. As fotos ficam em `./uploads`. Para começar do zero, pare a aplicação e apague as pastas `data` e `uploads`. Para voltar ao banco em memória, troque `spring.datasource.url` no `application.properties` (há um comentário no arquivo). Não rode duas instâncias ao mesmo tempo (o arquivo do banco fica travado).
+
+## Formulários (cadastro e login)
+
+- Cada campo limita a quantidade de caracteres e só aceita o que é permitido: **CPF** e **telefone** só dígitos (com máscara `000.000.000-00` e `(00) 00000-0000`, telefone com 10 ou 11 dígitos), **nome** só letras, espaços, apóstrofo, ponto e hífen, **e-mail** sem espaços e sempre em minúsculas, **senha** de 8 a 72 caracteres.
+- Os selos verde/vermelho só aparecem **depois que a pessoa para de digitar** (ou sai do campo). No cadastro, e-mail e CPF são consultados no servidor: "Disponível" (verde) ou "Indisponível" (vermelho). No login, o e-mail aparece como "Conta encontrada" ou "E-mail não cadastrado", e a senha errada aparece em vermelho.
+- O CPF é conferido só pela quantidade de dígitos (não pelos dígitos verificadores).
+
+## Permissões
+
+- Munícipe: vê e comenta só as próprias solicitações; edita só a própria conta (`PUT /pessoas/me`).
+- Administrador: `GET /solicitacoes`, `PATCH /solicitacoes/{id}/status`, `GET /pessoas`, `PUT/DELETE /problemas/{id}` e acesso a qualquer solicitação.
+- Público: `GET /publico/estatisticas`, cadastro e login.
+- Linha do tempo: `GET/POST /solicitacoes/{id}/atualizacoes` (dono ou admin).
+- Fotos: `POST/GET /solicitacoes/{id}/anexos`, `GET /anexos/{id}` (dono ou admin; o servidor confere o conteúdo real do arquivo).
+- Comunidade: `GET /comunidade`, `POST /solicitacoes/{id}/apoio` (alterna o apoio; não vale na própria ocorrência).
+- Notificações: `GET /notificacoes`, `POST /notificacoes/lidas`, `POST /notificacoes/{id}/lida` (só as suas).
+- Categorias: `GET /categorias` (aberto); `POST /categorias`, `PUT/DELETE /categorias/{id}` (admin). O código é gerado do nome e nunca muda.
+- Registro: o munícipe usa `POST /solicitacoes/completo` (corpo igual ao de `POST /problemas`; cria problema e solicitação numa única transação). `POST /problemas` solto ficou só para administrador.
+- Console do H2 (`/h2-console`): desligado por padrão (`spring.h2.console.enabled`); se ligado, só administrador acessa.
+- Admin: `PATCH /pessoas/{id}/bloqueio` (`{"dias":7}`; 0 desbloqueia).
 
 ## Tecnologias
 - Java 17
@@ -119,8 +169,8 @@ mvn spring-boot:run
 ```
 
 A API sobe em `http://localhost:8080`.
-Console do H2 disponível em `http://localhost:8080/h2-console`
-(JDBC URL: `jdbc:h2:mem:problemasurbanosdb`, usuário `sa`, senha em branco).
+Console do H2 (desligado por padrão; ligue `spring.h2.console.enabled=true` e entre como administrador): `http://localhost:8080/h2-console`
+(JDBC URL: `jdbc:h2:file:./data/cidadeativa2`, usuário `sa`, senha em branco).
 
 ## Endpoints
 

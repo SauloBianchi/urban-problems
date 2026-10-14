@@ -1,345 +1,225 @@
 <!DOCTYPE html>
 
-<html class="dark" lang="pt-BR"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Cidade Ativa - Central de Operações</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"outline":"#869397","on-primary":"#003640","surface-container-lowest":"#090e17","on-secondary-fixed-variant":"#004c69","on-primary-container":"#00424f","on-tertiary-fixed-variant":"#005236","on-secondary-fixed":"#001e2c","primary-container":"#06b6d4","on-surface-variant":"#bcc9cd","on-tertiary":"#003824","on-background":"#dee2ef","on-tertiary-container":"#00452e","outline-variant":"#3d494c","tertiary-fixed-dim":"#4edea3","primary-fixed":"#acedff","on-secondary-container":"#00374d","error":"#ffb4ab","tertiary-container":"#1bbd85","secondary-fixed":"#c4e7ff","surface-container-low":"#161c24","surface":"#0e141c","surface-dim":"#0e141c","background":"#0e141c","inverse-on-surface":"#2b313a","on-primary-fixed-variant":"#004e5c","surface-bright":"#343943","inverse-surface":"#dee2ef","primary":"#4cd7f6","surface-container-high":"#252a33","surface-container-highest":"#30353e","secondary-container":"#00a6e0","surface-container":"#1a2029","on-error":"#690005","tertiary":"#4edea3","on-tertiary-fixed":"#002113","on-primary-fixed":"#001f26","secondary-fixed-dim":"#7bd0ff","surface-tint":"#4cd7f6","on-secondary":"#00354a","primary-fixed-dim":"#4cd7f6","tertiary-fixed":"#6ffbbe","inverse-primary":"#00687a","surface-variant":"#30353e","on-surface":"#dee2ef","secondary":"#7bd0ff","error-container":"#93000a","on-error-container":"#ffdad6"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"margin":"1rem","space-md":"0.75rem","space-sm":"0.5rem","space-lg":"1rem","space-xl":"1.5rem","gutter":"0.75rem","space-xs":"0.25rem"},"fontFamily":{"body-md":["Inter"],"body-lg":["Inter"],"headline-sm":["Space Grotesk"],"headline-lg-mobile":["Space Grotesk"],"label-md":["JetBrains Mono"],"label-sm":["JetBrains Mono"],"display-stat":["JetBrains Mono"],"body-sm":["Inter"],"headline-md":["Space Grotesk"],"headline-lg":["Space Grotesk"],"label-lg":["JetBrains Mono"]},"fontSize":{"body-md":["13px",{"lineHeight":"18px","fontWeight":"400"}],"body-lg":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-sm":["16px",{"lineHeight":"22px","letterSpacing":"0em","fontWeight":"600"}],"headline-lg-mobile":["24px",{"lineHeight":"30px","letterSpacing":"-0.01em","fontWeight":"700"}],"label-md":["11px",{"lineHeight":"14px","letterSpacing":"0.06em","fontWeight":"500"}],"label-sm":["9px",{"lineHeight":"12px","letterSpacing":"0.08em","fontWeight":"600"}],"display-stat":["28px",{"lineHeight":"32px","letterSpacing":"-0.03em","fontWeight":"700"}],"body-sm":["11px",{"lineHeight":"15px","fontWeight":"400"}],"headline-md":["20px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["32px",{"lineHeight":"38px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-lg":["13px",{"lineHeight":"18px","letterSpacing":"0.04em","fontWeight":"500"}]}}}};</script></head><body data-page="detalhe" class="bg-surface-container-lowest text-on-surface font-body-md antialiased min-h-screen"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low/90 backdrop-blur-xl z-50 flex flex-col justify-between py-4"><div class="flex flex-col gap-4"><div class="flex items-center gap-3 px-4 py-2"><img alt="Cidade Ativa Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1UtOQkKTa1M2Dr1OLCytQ1GeWSsSe4JX_lbQJwBive4JVn_GXso-iGabPRWFFKKhujZqyprJUSuISCnrfhB4ttQ1Jem8iUdjn0BKBJb-NwKPUjpkCkwKLhxN3OVU936G-KbzKyA-9im-fpLAOCnsGjqPeuHKoCOqBibPUSlf7dl7BlWk_oM6mQPWyw77EwPj7Hci_nqHT4GOuEAuscxtgZTLsA7M_TuX4f_IVWteBe_SRQwV4smTfC4yPdr"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm uppercase tracking-wider text-primary font-bold leading-none">Cidade Ativa</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Ops C2 War Room</span></div></div><div class="px-4"><div class="px-3 py-2 rounded bg-surface-container-lowest/80 flex items-center justify-between"><span class="font-label-sm text-label-sm uppercase text-on-surface-variant">Turno Atual</span><span class="font-label-sm text-label-sm uppercase text-tertiary font-bold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-ping"></span>BRAVO-01 (18H-06H)</span></div></div><nav class="flex flex-col gap-1 px-3" data-active-classes="bg-primary-container text-on-primary-container font-bold shadow-[0_0_12px_rgba(6,182,212,0.3)]"><a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="nova-ocorrencia" href="#"><span class="material-symbols-outlined text-[18px]">add_alert</span><span class="font-label-md text-label-md uppercase tracking-wider">Nova Ocorrência</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="admin" href="#"><span class="material-symbols-outlined text-[18px]">admin_panel_settings</span><span class="font-label-md text-label-md uppercase tracking-wider">Triagem &amp; Gestão</span></a></nav></div><div class="px-3 flex flex-col gap-2"><div class="p-3 rounded bg-surface-container-lowest/80 flex flex-col gap-1.5"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Canal Seguro</span><span class="font-label-sm text-label-sm text-primary font-bold">E2EE V4</span></div><div class="w-full bg-surface-container-high h-1 rounded-full overflow-hidden"><div class="bg-primary h-full w-4/5"></div></div><div class="flex items-center justify-between text-on-surface-variant"><span class="font-label-sm text-label-sm">Transmissão</span><span class="font-label-sm text-label-sm text-tertiary">ESTÁVEL</span></div></div><a class="flex items-center justify-center gap-2 px-3 py-2 rounded bg-surface-container-high text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors" data-path="landing" href="#"><span class="material-symbols-outlined text-[16px]">public</span><span class="font-label-sm text-label-sm uppercase">Portal Público</span></a></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface-container-low/85 backdrop-blur-xl z-40 px-gutter flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.4)]"><div class="flex items-center gap-4 flex-1"><div class="flex items-center gap-2 px-3 py-1 rounded bg-surface-container-lowest/90"><span class="w-2 h-2 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-tertiary font-bold tracking-wider">ONLINE 99.98%</span><span class="text-outline-variant font-label-sm">|</span><span class="font-label-sm text-label-sm text-on-surface-variant">LAT: 12ms</span><span class="text-outline-variant font-label-sm">|</span><span class="font-label-sm text-label-sm text-secondary">24°C CHUVA MODERADA</span><span class="text-outline-variant font-label-sm">|</span><span class="font-label-sm text-label-sm text-error font-bold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>DEFESA CIVIL ALERTA #03</span></div><div class="relative max-w-xs w-full"><span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[16px]">search</span><input class="w-full bg-surface-container-lowest text-on-surface placeholder:text-outline placeholder:text-[10px] pl-8 pr-3 py-1.5 rounded font-label-md text-label-md focus:outline-none focus:ring-1 focus:ring-primary" placeholder="BUSCA LOGRADOURO / PROTOCOLO..." type="text"/></div></div><div class="flex items-center gap-4"><button class="relative p-2 rounded bg-surface-container-lowest/80 text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error ring-2 ring-surface-container-lowest animate-pulse"></span></button><div class="flex items-center gap-3 pl-2"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmP2DMJbOJGXB0ONvpu6B24tQ536msH6sbZiwv_jl_nvuQU1zuGKXj001gdDwnDlcJrj-wLeMTRAxoBo744JKxy3cY5fLaoGgj0Yime_oXnmk8e7yl_ojdqqChtPjA99kgblR_emzahHYzCDBXTCBP81GE0iZCjd9XThuXpDiWTRLaWRzyUB4pDqOtedMbxYzvDvaDwr3PPQR4vQBXdmHnsMV0xIpLjvL7_Clfl-IF6S4yMAj6EwNGiQ"/><div class="flex flex-col text-left"><span class="font-label-md text-label-md font-bold text-on-surface leading-tight">CMTE. VASCONCELOS</span><span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Despachante Chefe</span></div></div></div></header><main class="w-full pt-16 bg-surface-container-lowest min-h-screen"><div class="flex flex-col w-full">
-<div class="relative w-full h-[calc(100vh-4rem)] overflow-hidden flex flex-row">
-<!-- MAPA TÁTICO SUBJACENTE (UNDERLAY C2 GIS) -->
-<div class="relative flex-1 h-full overflow-hidden bg-surface-container-lowest">
-<!-- Camada Cartográfica Estilizada de Centro Urbano Noturno -->
-<div class="absolute inset-0 opacity-40 mix-blend-luminosity filter brightness-75 contrast-125" data-location="Av. Ipiranga x Av. São João, São Paulo, Brasil" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAcxGnwG3UTRD0Pz_lVdRKCY08k9jMmtIHrXPnYWu5xrJrP6mpbxvl9VgX2aG3ZovzD3sQM-lsHQS0otHYQrlQFNN6-jVQo0-9uOfQ8pQmI93hsc4O3wl_lzS6T3LHwsxG9ePIP4aASrvAx-Q8jX3C8fabuCF9GaQ4Qz1ZXZnfSWS1-4Of842SbgxR-eceap3X-6b_QzcWtxYdV2RHc4gVCkHOXszgOo3u0XztdMnlEd-896tZsqjoYOw')"></div>
-<!-- Scrim escurecido com vinheta tática -->
-<div class="absolute inset-0 bg-gradient-to-r from-surface-container-lowest/90 via-surface-container-lowest/70 to-surface-container-lowest/95 backdrop-blur-[2px]"></div>
-<!-- Grid Reticular HUD -->
-<div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(76,215,246,0.06)_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none"></div>
-<!-- Anéis de Telemetria e Foco no Pin #URB-9402 -->
-<div class="absolute top-[42%] left-[45%] -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-<div class="absolute -inset-24 rounded-full border border-primary/20 animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite]"></div>
-<div class="absolute -inset-16 rounded-full border border-error/30 animate-[ping_2s_cubic-bezier(0,0,0.2,1)_infinite]"></div>
-<div class="absolute -inset-8 rounded-full bg-error/10 blur-xl"></div>
-<!-- Ponto focal e retículo -->
-<div class="relative flex items-center justify-center w-12 h-12">
-<div class="absolute w-full h-[1px] bg-primary/40"></div>
-<div class="absolute h-full w-[1px] bg-primary/40"></div>
-<div class="w-7 h-7 rounded-full bg-error flex items-center justify-center shadow-[0_0_24px_rgba(255,180,171,0.8)] animate-pulse">
-<span class="material-symbols-outlined text-surface-container-lowest text-[16px]" style="font-variation-settings: 'FILL' 1;">traffic</span>
-</div>
-</div>
-<!-- Tag Flutuante do Alvo -->
-<div class="absolute left-10 -top-8 px-3 py-1.5 rounded bg-surface-container-low/95 backdrop-blur-md shadow-xl whitespace-nowrap">
-<div class="flex items-center gap-2">
-<span class="w-2 h-2 rounded-full bg-error animate-ping"></span>
-<span class="font-label-md text-label-md text-error font-bold uppercase tracking-widest">ALVO #URB-9402</span>
-</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant block">Cruzamento Ipiranga x S. João</span>
-</div>
-</div>
-<!-- Outros Marcadores de Apoio no Mapa (Contexto Urbano) -->
-<div class="absolute top-[28%] left-[22%] opacity-60">
-<div class="flex items-center gap-1.5 px-2 py-1 rounded bg-surface-container-high/80">
-<span class="material-symbols-outlined text-tertiary text-[14px]">local_shipping</span>
-<span class="font-label-sm text-label-sm text-tertiary font-bold">UMS-04 [ETA 8m]</span>
-</div>
-</div>
-<div class="absolute bottom-[20%] left-[30%] opacity-40">
-<div class="flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high/60">
-<span class="material-symbols-outlined text-secondary text-[12px]">videocam</span>
-<span class="font-label-sm text-label-sm text-secondary">CAM-IPR-102</span>
-</div>
-</div>
-<!-- HUD Telemetria Flutuante no Mapa (Canto Inferior Esquerdo) -->
-<div class="absolute bottom-6 left-6 flex items-center gap-3 p-3 rounded bg-surface-container-low/85 backdrop-blur-md shadow-2xl">
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Modo de Visão</span>
-<span class="font-headline-sm text-headline-sm text-primary uppercase">GIS MULTICAMADAS</span>
-</div>
-<div class="h-6 w-[1px] bg-outline-variant"></div>
-<div class="flex items-center gap-2">
-<button class="px-2.5 py-1 rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold uppercase hover:opacity-90 transition-opacity">Malha Viária</button>
-<button class="px-2.5 py-1 rounded bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm uppercase hover:text-on-surface transition-colors">Sensores IoT</button>
-<button class="px-2.5 py-1 rounded bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm uppercase hover:text-on-surface transition-colors">Câmeras</button>
-</div>
-</div>
-</div>
-<!-- DRAWER LATERAL TÁTICO EXPANDIDO (LARGURA: 500px) -->
-<aside class="relative w-full max-w-[500px] h-full flex flex-col justify-between bg-surface-container-low/95 backdrop-blur-2xl shadow-2xl z-20 overflow-hidden">
-<!-- Faixa de realce superior neon -->
-<div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-error via-primary to-secondary"></div>
-<!-- CABEÇALHO DO DRAWER -->
-<div class="p-5 pb-3 flex flex-col gap-3 bg-surface-container/70 shadow-sm">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-bold tracking-wider uppercase flex items-center gap-1.5">
-<span class="w-1.5 h-1.5 rounded-full bg-error animate-ping"></span>
-              INCIDENTE CRÍTICO
-            </span>
-<div class="flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-lowest">
-<span class="font-label-sm text-label-sm text-primary font-bold">#URB-9402</span>
-<button class="text-on-surface-variant hover:text-primary transition-colors flex items-center" id="btnCopyProtocol" title="Copiar protocolo">
-<span class="material-symbols-outlined text-[14px]">content_copy</span>
-</button>
-</div>
-</div>
-<div class="flex items-center gap-2">
-<button class="p-1 rounded bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors" title="Expandir Tela Cheia">
-<span class="material-symbols-outlined text-[18px]">open_in_full</span>
-</button>
-<button class="p-1 rounded bg-surface-container-highest text-on-surface-variant hover:text-error transition-colors" title="Fechar Drawer">
-<span class="material-symbols-outlined text-[18px]">close</span>
-</button>
-</div>
-</div>
-<!-- Categoria e Título -->
-<div class="flex items-start gap-3 pt-1">
-<div class="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center shrink-0 shadow-inner">
-<span class="material-symbols-outlined text-primary text-[24px]" style="font-variation-settings: 'FILL' 1;">traffic</span>
-</div>
-<div class="flex flex-col min-w-0">
-<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold">Mobilidade &amp; Sinalização</span>
-<h2 class="font-headline-md text-headline-md text-on-surface font-bold leading-tight">Conjunto Semafórico em Pane Intermitente</h2>
-</div>
-</div>
-<!-- Badges de Severidade e SLA -->
-<div class="flex flex-wrap items-center gap-2 pt-1">
-<span class="px-2.5 py-1 rounded bg-error/15 text-error font-label-sm text-label-sm font-bold tracking-wider uppercase flex items-center gap-1.5 shadow-[0_0_12px_rgba(255,180,171,0.25)]">
-<span class="w-2 h-2 rounded-full bg-error animate-pulse"></span>
-            ALTA PRIORIDADE • ATRASADO
-          </span>
-<span class="px-2.5 py-1 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-bold tracking-wider uppercase flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">timer_off</span>
-            SLA ESTOURADO: +1H 15MIN
-          </span>
-</div>
-<!-- Barra Visual de SLA Decorrido -->
-<div class="p-2.5 rounded bg-surface-container-lowest flex flex-col gap-1.5">
-<div class="flex justify-between items-center text-on-surface-variant font-label-sm text-label-sm">
-<span>SLA PADRÃO: 04H 00MIN</span>
-<span class="text-error font-bold font-label-md text-label-md">05H 15MIN DECORRIDOS (131%)</span>
-</div>
-<div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden flex">
-<div class="bg-primary h-full w-[76%]"></div>
-<div class="bg-error h-full w-[24%] animate-pulse"></div>
-</div>
-<div class="flex justify-between items-center text-[10px] text-outline font-label-sm">
-<span>0h (Abertura 14:10)</span>
-<span class="text-error font-bold">Limite (18:10)</span>
-<span class="text-on-surface">Agora (19:25)</span>
-</div>
-</div>
-</div>
-<!-- CORPO ROLÁVEL COM CONTEÚDO MINUCIOSO -->
-<div class="flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-4">
-<!-- Localização Geográfica Precisa -->
-<div class="p-3 rounded bg-surface-container flex flex-col gap-2 shadow-sm">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-1.5 text-primary">
-<span class="material-symbols-outlined text-[16px]">location_on</span>
-<span class="font-label-sm text-label-sm uppercase font-bold tracking-wider">Geolocalização Validada</span>
-</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">SUBPREFEITURA SÉ</span>
-</div>
-<div class="flex flex-col">
-<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Cruzamento Av. Ipiranga x Av. São João</span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Centro Histórico • São Paulo - SP</span>
-</div>
-<!-- Mini visualizador satélite/street level -->
-<div class="relative w-full h-28 rounded overflow-hidden shadow-inner mt-1">
-<div class="w-full h-full bg-cover bg-center" data-location="Av. Ipiranga, São Paulo, Brasil" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAcxGnwG3UTRD0Pz_lVdRKCY08k9jMmtIHrXPnYWu5xrJrP6mpbxvl9VgX2aG3ZovzD3sQM-lsHQS0otHYQrlQFNN6-jVQo0-9uOfQ8pQmI93hsc4O3wl_lzS6T3LHwsxG9ePIP4aASrvAx-Q8jX3C8fabuCF9GaQ4Qz1ZXZnfSWS1-4Of842SbgxR-eceap3X-6b_QzcWtxYdV2RHc4gVCkHOXszgOo3u0XztdMnlEd-896tZsqjoYOw')"></div>
-<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-transparent"></div>
-<div class="absolute bottom-2 left-2 flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-container-lowest/80 backdrop-blur-sm">
-<span class="material-symbols-outlined text-primary text-[12px]">my_location</span>
-<span class="font-label-sm text-label-sm text-on-surface font-mono">23.5431° S, 46.6402° W</span>
-</div>
-<a class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-label-sm text-label-sm font-bold uppercase hover:opacity-90 transition-opacity flex items-center gap-1" href="#">
-<span>Street View</span>
-<span class="material-symbols-outlined text-[12px]">open_in_new</span>
-</a>
-</div>
-</div>
-<!-- Descrição Completa do Cidadão & Múltiplos Chamados -->
-<div class="p-3 rounded bg-surface-container flex flex-col gap-2">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-1.5 text-secondary">
-<span class="material-symbols-outlined text-[16px]">record_voice_over</span>
-<span class="font-label-sm text-label-sm uppercase font-bold tracking-wider">Relato dos Cidadãos</span>
-</div>
-<span class="px-2 py-0.5 rounded bg-secondary/10 text-secondary font-label-sm text-label-sm font-bold">14 RECLAMAÇÕES VINCULADAS</span>
-</div>
-<p class="font-body-md text-body-md text-on-surface leading-relaxed p-2.5 rounded bg-surface-container-lowest">
-            “Semáforos apagados em ambos os sentidos gerando travamento generalizado de ônibus e risco iminente de atropelamento. Cruzamento sem agentes da CET no momento.”
-          </p>
-<div class="flex items-center justify-between text-outline font-label-sm text-label-sm">
-<span>Última atualização: há 4 min</span>
-<span class="text-tertiary flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">verified</span>
-              Consistência de relatos: 98%
-            </span>
-</div>
-</div>
-<!-- Fotos Anexadas com Timestamp e Validação por IA -->
-<div class="flex flex-col gap-2">
-<div class="flex items-center justify-between">
-<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Evidências Visuais (2 Registros)</span>
-<span class="font-label-sm text-label-sm text-tertiary flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">smart_toy</span>
-              IA: PANE CONFIRMADA
-            </span>
-</div>
-<div class="grid grid-cols-2 gap-2">
-<!-- Imagem 1 -->
-<div class="relative group rounded overflow-hidden bg-surface-container-lowest h-28 cursor-pointer">
-<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Visual noturno em ângulo frontal de um cruzamento denso do centro de São Paulo, mostrando os semáforos com as luzes totalmente apagadas, reflexos molhados de chuva nas faixas de pedestres e ônibus estagnados com lanternas acesas em clima tático e hiper-realista." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBWnouy08jHUBQbUGa-Fr51yDVuCvXFyplIuAlYegejf36LcyVNGvw8HTU9nkeauL1F546zfnJWJh1OPx-kSuaNnIUgFz2tPNXFU9N74WvcMwQKEZgzBonoFyKMclOTRqHSMqu0T-40Zh5iDATY1HFp5uABVcK-v5UDp6ZVREesI1Jzg1jiKbM07emdDB2aOW4RvuvkISQT8PYoSl8IRheD3pZL_UU31ZlJTg1CJYCQ9clAAAPCiV7oTQ"/>
-<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-transparent opacity-80"></div>
-<div class="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between text-[10px] font-label-sm">
-<span class="px-1.5 py-0.5 rounded bg-surface-container-lowest/90 text-primary">FOTO #01</span>
-<span class="text-on-surface-variant font-mono">14:12:04</span>
-</div>
-</div>
-<!-- Imagem 2 -->
-<div class="relative group rounded overflow-hidden bg-surface-container-lowest h-28 cursor-pointer">
-<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Vista aproximada do poste semafórico com a caixa controladora aberta expondo cabeamentos em um dia chuvoso no centro urbano, com cones laranjas e foco na luz âmbar piscando debilmente, iluminação noturna fria com tons ciano e cinza." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfOHgGrEdAGjejQEnJ9fiFJzJTQ8jXRITbkFc3VfKuCqi2-1yuzWf8UWWe--gFgoP3-ijLCC5D0Wzu6CLYKGjN3hx_0qiJjIdmLvNb2GfQ81BpC4tG76B29GMolyClFw9JBq0fLv7_cmaLyb1skcoouFIFMoUXo07M0rNRBlTXdjLSoOvvrhVOMJM6LMjx9gq56uVZPMVbdZgRdoSykf1nf1nvruBIWJR0Bkvwl4CLJB2ye7xLRKuK1g"/>
-<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-transparent opacity-80"></div>
-<div class="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between text-[10px] font-label-sm">
-<span class="px-1.5 py-0.5 rounded bg-surface-container-lowest/90 text-primary">FOTO #02</span>
-<span class="text-on-surface-variant font-mono">14:18:22</span>
-</div>
-</div>
-</div>
-</div>
-<!-- Equipe & Responsável Designado -->
-<div class="p-3 rounded bg-surface-container flex flex-col gap-2.5">
-<div class="flex items-center justify-between">
-<span class="font-label-sm text-label-sm uppercase font-bold text-primary tracking-wider">Despacho de Campo</span>
-<span class="px-2 py-0.5 rounded bg-tertiary-container/20 text-tertiary font-label-sm text-label-sm font-bold flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>
-              EM TRÂNSITO (ETA 8 MIN)
-            </span>
-</div>
-<div class="flex items-center gap-3 p-2.5 rounded bg-surface-container-lowest">
-<div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-primary text-[20px]">engineering</span>
-</div>
-<div class="flex flex-col min-w-0 flex-1">
-<span class="font-headline-sm text-headline-sm text-on-surface font-semibold truncate">Unidade de Manutenção Semafórica #04</span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Téc. Resp.: Eng. Marcos Valério (ID: OP-449)</span>
-</div>
-<button class="px-3 py-1.5 rounded bg-primary text-on-primary font-label-sm text-label-sm font-bold uppercase hover:bg-primary-container transition-colors shrink-0 flex items-center gap-1 shadow-sm">
-<span class="material-symbols-outlined text-[14px]">near_me</span>
-<span>Rastrear</span>
-</button>
-</div>
-</div>
-<!-- Timeline Vertical de Rastreabilidade Compacta & Precisa -->
-<div class="p-3 rounded bg-surface-container flex flex-col gap-3">
-<div class="flex items-center justify-between">
-<span class="font-label-sm text-label-sm uppercase font-bold text-outline tracking-wider">Cadeia de Custódia &amp; Eventos</span>
-<span class="font-label-sm text-label-sm text-on-surface-variant">5 PASSOS</span>
-</div>
-<div class="relative pl-5 flex flex-col gap-4">
-<!-- Linha vertical de conexão -->
-<div class="absolute left-2 top-2 bottom-3 w-[2px] bg-surface-container-highest"></div>
-<!-- Passo 1: Aberta -->
-<div class="relative flex items-start gap-3">
-<div class="absolute -left-5 top-0.5 w-4 h-4 rounded-full bg-tertiary flex items-center justify-center shadow-[0_0_8px_rgba(78,222,163,0.5)]">
-<span class="material-symbols-outlined text-on-tertiary text-[10px]">check</span>
-</div>
-<div class="flex flex-col">
-<div class="flex items-center gap-2">
-<span class="font-label-sm text-label-sm text-tertiary font-bold font-mono">14:10</span>
-<span class="font-body-md text-body-md text-on-surface font-medium">Aberta pelo Morador</span>
-</div>
-<span class="font-label-sm text-label-sm text-outline">Via App Cidadão Ativo • Hash: 8f92-ac01</span>
-</div>
-</div>
-<!-- Passo 2: Triada -->
-<div class="relative flex items-start gap-3">
-<div class="absolute -left-5 top-0.5 w-4 h-4 rounded-full bg-tertiary flex items-center justify-center shadow-[0_0_8px_rgba(78,222,163,0.5)]">
-<span class="material-symbols-outlined text-on-tertiary text-[10px]">check</span>
-</div>
-<div class="flex flex-col">
-<div class="flex items-center gap-2">
-<span class="font-label-sm text-label-sm text-tertiary font-bold font-mono">14:22</span>
-<span class="font-body-md text-body-md text-on-surface font-medium">Triada pela Central IA</span>
-</div>
-<span class="font-label-sm text-label-sm text-outline">Classificada como Severidade 1 (Risco Viário Máximo)</span>
-</div>
-</div>
-<!-- Passo 3: Despachada -->
-<div class="relative flex items-start gap-3">
-<div class="absolute -left-5 top-0.5 w-4 h-4 rounded-full bg-tertiary flex items-center justify-center shadow-[0_0_8px_rgba(78,222,163,0.5)]">
-<span class="material-symbols-outlined text-on-tertiary text-[10px]">check</span>
-</div>
-<div class="flex flex-col">
-<div class="flex items-center gap-2">
-<span class="font-label-sm text-label-sm text-tertiary font-bold font-mono">14:40</span>
-<span class="font-body-md text-body-md text-on-surface font-medium">Despachada para Equipe Móvel 04</span>
-</div>
-<span class="font-label-sm text-label-sm text-outline">Viatura UMS-04 aceitou ordem de serviço</span>
-</div>
-</div>
-<!-- Passo 4: Atual (Em Deslocamento) -->
-<div class="relative flex items-start gap-3">
-<div class="absolute -left-5 top-0.5 w-4 h-4 rounded-full bg-primary flex items-center justify-center shadow-[0_0_12px_rgba(76,215,246,0.8)] animate-ping">
-</div>
-<div class="absolute -left-5 top-0.5 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
-<span class="w-1.5 h-1.5 rounded-full bg-on-primary"></span>
-</div>
-<div class="flex flex-col">
-<div class="flex items-center gap-2">
-<span class="font-label-sm text-label-sm text-primary font-bold font-mono">15:15 - ATUAL</span>
-<span class="font-body-md text-body-md text-primary font-bold">Em Deslocamento / No Local</span>
-</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">Posicionamento GPS a 650m do cruzamento</span>
-</div>
-</div>
-<!-- Passo 5: Pendente -->
-<div class="relative flex items-start gap-3 opacity-50">
-<div class="absolute -left-5 top-0.5 w-4 h-4 rounded-full bg-surface-container-highest flex items-center justify-center">
-<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
-</div>
-<div class="flex flex-col">
-<div class="flex items-center gap-2">
-<span class="font-label-sm text-label-sm text-outline font-mono">PENDENTE</span>
-<span class="font-body-md text-body-md text-outline font-medium">Encerramento &amp; Teste de Conexão</span>
-</div>
-<span class="font-label-sm text-label-sm text-outline">Validação remota via telemetria do controlador</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-<!-- RODAPÉ FIXO COM AÇÕES TÁTICAS -->
-<div class="p-4 bg-surface-container-low flex flex-col gap-2.5 shadow-2xl">
-<div class="grid grid-cols-2 gap-2">
-<button class="px-3 py-2 rounded bg-surface-container-highest text-on-surface font-label-sm text-label-sm font-bold uppercase tracking-wider hover:bg-surface-bright transition-colors flex items-center justify-center gap-1.5">
-<span class="material-symbols-outlined text-[16px] text-error">priority_high</span>
-<span>Reatribuir Prioridade</span>
-</button>
-<button class="px-3 py-2 rounded bg-surface-container-highest text-on-surface font-label-sm text-label-sm font-bold uppercase tracking-wider hover:bg-surface-bright transition-colors flex items-center justify-center gap-1.5">
-<span class="material-symbols-outlined text-[16px] text-secondary">local_police</span>
-<span>Apoio CET / Trânsito</span>
-</button>
-</div>
-<button class="w-full py-3 px-4 rounded bg-primary text-on-primary font-label-md text-label-md font-bold uppercase tracking-widest hover:bg-primary-container shadow-[0_0_20px_rgba(76,215,246,0.3)] transition-all flex items-center justify-center gap-2">
-<span class="material-symbols-outlined text-[18px]">sync_alt</span>
-<span>Atualizar Status do Chamado</span>
-</button>
-</div>
-</aside>
-</div>
-</div>
-<script>
-  // Copiar número de protocolo tático para clipboard
-  const btnCopy = document.getElementById('btnCopyProtocol');
-  if (btnCopy) {
-    btnCopy.addEventListener('click', () => {
-      navigator.clipboard.writeText('#URB-9402').then(() => {
-        const original = btnCopy.innerHTML;
-        btnCopy.innerHTML = '<span class="material-symbols-outlined text-[14px] text-tertiary">check</span>';
-        setTimeout(() => {
-          btnCopy.innerHTML = original;
-        }, 1500);
-      });
-    });
-  }
-</script></main></div><script src="app.js"></script>
+<html class="dark" lang="pt-BR"><head><style>body{transition:opacity .2s ease}</style><style id="app-carregando">body{opacity:0}</style><script>setTimeout(function(){var e=document.getElementById("app-carregando");if(e)e.remove()},4000)</script><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "tertiary-fixed-dim": "#4edea3",
+          "on-primary": "#003640",
+          "tertiary-fixed": "#6ffbbe",
+          "secondary-fixed-dim": "#7bd0ff",
+          "surface-variant": "#30353e",
+          "tertiary": "#4edea3",
+          "on-primary-container": "#00424f",
+          "surface-dim": "#0e141c",
+          "on-primary-fixed-variant": "#004e5c",
+          "surface-container": "#1a2029",
+          "surface-container-lowest": "#090e17",
+          "on-tertiary": "#003824",
+          "surface-container-low": "#161c24",
+          "secondary-fixed": "#c4e7ff",
+          "on-secondary-fixed-variant": "#004c69",
+          "surface": "#0e141c",
+          "secondary": "#7bd0ff",
+          "primary": "#4cd7f6",
+          "secondary-container": "#00a6e0",
+          "on-secondary-fixed": "#001e2c",
+          "inverse-primary": "#00687a",
+          "surface-bright": "#343943",
+          "on-error-container": "#ffdad6",
+          "tertiary-container": "#1bbd85",
+          "on-error": "#690005",
+          "surface-container-high": "#252a33",
+          "on-secondary": "#00354a",
+          "on-secondary-container": "#00374d",
+          "surface-container-highest": "#30353e",
+          "on-surface": "#dee2ef",
+          "on-background": "#dee2ef",
+          "on-primary-fixed": "#001f26",
+          "on-tertiary-container": "#00452e",
+          "on-surface-variant": "#bcc9cd",
+          "error": "#ffb4ab",
+          "primary-container": "#06b6d4",
+          "on-tertiary-fixed": "#002113",
+          "outline-variant": "#3d494c",
+          "primary-fixed": "#acedff",
+          "background": "#0e141c",
+          "primary-fixed-dim": "#4cd7f6",
+          "inverse-on-surface": "#2b313a",
+          "surface-tint": "#4cd7f6",
+          "error-container": "#93000a",
+          "inverse-surface": "#dee2ef",
+          "on-tertiary-fixed-variant": "#005236",
+          "outline": "#869397"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.125rem",
+          "lg": "0.25rem",
+          "xl": "0.5rem",
+          "full": "0.75rem"
+        },
+        "spacing": {
+          "space-lg": "1rem",
+          "space-xl": "1.5rem",
+          "space-md": "0.75rem",
+          "space-sm": "0.5rem",
+          "margin": "1rem",
+          "space-xs": "0.25rem",
+          "gutter": "0.75rem"
+        },
+        "fontFamily": {
+          "headline-lg": [
+            "Space Grotesk"
+          ],
+          "headline-lg-mobile": [
+            "Space Grotesk"
+          ],
+          "body-lg": [
+            "Inter"
+          ],
+          "headline-sm": [
+            "Space Grotesk"
+          ],
+          "body-sm": [
+            "Inter"
+          ],
+          "display-stat": [
+            "JetBrains Mono"
+          ],
+          "body-md": [
+            "Inter"
+          ],
+          "label-md": [
+            "JetBrains Mono"
+          ],
+          "headline-md": [
+            "Space Grotesk"
+          ],
+          "label-lg": [
+            "JetBrains Mono"
+          ],
+          "label-sm": [
+            "JetBrains Mono"
+          ]
+        },
+        "fontSize": {
+          "headline-lg": [
+            "32px",
+            {
+              "lineHeight": "38px",
+              "letterSpacing": "-0.02em",
+              "fontWeight": "700"
+            }
+          ],
+          "headline-lg-mobile": [
+            "24px",
+            {
+              "lineHeight": "30px",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "700"
+            }
+          ],
+          "body-lg": [
+            "14px",
+            {
+              "lineHeight": "20px",
+              "fontWeight": "400"
+            }
+          ],
+          "headline-sm": [
+            "16px",
+            {
+              "lineHeight": "22px",
+              "letterSpacing": "0em",
+              "fontWeight": "600"
+            }
+          ],
+          "body-sm": [
+            "11px",
+            {
+              "lineHeight": "15px",
+              "fontWeight": "400"
+            }
+          ],
+          "display-stat": [
+            "28px",
+            {
+              "lineHeight": "32px",
+              "letterSpacing": "-0.03em",
+              "fontWeight": "700"
+            }
+          ],
+          "body-md": [
+            "13px",
+            {
+              "lineHeight": "18px",
+              "fontWeight": "400"
+            }
+          ],
+          "label-md": [
+            "11px",
+            {
+              "lineHeight": "14px",
+              "letterSpacing": "0.06em",
+              "fontWeight": "500"
+            }
+          ],
+          "headline-md": [
+            "20px",
+            {
+              "lineHeight": "26px",
+              "letterSpacing": "-0.01em",
+              "fontWeight": "600"
+            }
+          ],
+          "label-lg": [
+            "13px",
+            {
+              "lineHeight": "18px",
+              "letterSpacing": "0.04em",
+              "fontWeight": "500"
+            }
+          ],
+          "label-sm": [
+            "9px",
+            {
+              "lineHeight": "12px",
+              "letterSpacing": "0.08em",
+              "fontWeight": "600"
+            }
+          ]
+        }
+      }
+    }
+  }</script></head><body data-page="detalhe" class="bg-surface-container-lowest font-body-md text-on-surface antialiased min-h-screen"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between"><div class="flex flex-col"><div class="h-16 px-space-md flex items-center gap-space-sm bg-surface-container-lowest/80 backdrop-blur-xl"><div class="flex items-center gap-space-xs"><img alt="Brand logo. - Primary color: #06b6d4
+- Font: spaceGrotesk
+- Mode: dark
+- Roundness: rounded-sm
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1UtOQkKTa1M2Dr1OLCytQ1GeWSsSe4JX_lbQJwBive4JVn_GXso-iGabPRWFFKKhujZqyprJUSuISCnrfhB4ttQ1Jem8iUdjn0BKBJb-NwKPUjpkCkwKLhxN3OVU936G-KbzKyA-9im-fpLAOCnsGjqPeuHKoCOqBibPUSlf7dl7BlWk_oM6mQPWyw77EwPj7Hci_nqHT4GOuEAuscxtgZTLsA7M_TuX4f_IVWteBe_SRQwV4smTfC4yPdr"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm uppercase tracking-wider text-primary">Cidade Ativa</span><span class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant">C2 WAR ROOM · CCO</span></div></div></div><div class="px-space-md py-space-sm"><div class="font-label-sm text-label-sm uppercase tracking-widest text-outline mb-space-xs px-space-xs">Módulos Operacionais</div><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-bold shadow-[0_0_12px_rgba(6,182,212,0.35)]"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="ocorrencia-ativa" href="#"><span class="material-symbols-outlined text-error group-hover:scale-110 transition-transform">fmd_bad</span><span class="font-label-md text-label-md uppercase tracking-wider">Nova Ocorrência</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="triagem-e-gestao" href="#"><span class="material-symbols-outlined text-tertiary group-hover:scale-110 transition-transform">rule</span><span class="font-label-md text-label-md uppercase tracking-wider">Triagem &amp; Gestão</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="minhas-solicitacoes" href="#"><span class="material-symbols-outlined text-on-surface-variant group-hover:scale-110 transition-transform">assignment</span><span class="font-label-md text-label-md uppercase tracking-wider">Minhas Solicitações</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-space-sm rounded transition-all group bg-primary-container text-on-primary-container font-bold shadow-[0_0_12px_rgba(6,182,212,0.35)]" data-path="meu-perfil" href="#"><span class="material-symbols-outlined text-on-surface-variant group-hover:scale-110 transition-transform">badge</span><span class="font-label-md text-label-md uppercase tracking-wider">Meu Perfil</span></a></nav><div class="font-label-sm text-label-sm uppercase tracking-widest text-outline mt-space-md mb-space-xs px-space-xs">Governança &amp; Administração</div><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-bold"></nav></div></div><div class="p-space-md bg-surface-container-lowest/60 flex flex-col gap-space-sm"><div class="bg-surface-container-high p-space-sm rounded flex flex-col gap-space-xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-tertiary font-bold flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-tertiary animate-ping"></span>E2EE V4 ACTIVE</span><span class="material-symbols-outlined text-xs text-tertiary">lock</span></div><div class="font-label-sm text-label-sm text-on-surface-variant truncate">CANAL SEGURO · TRANSMISSÃO ESTÁVEL</div><div class="w-full bg-surface-container h-1 rounded-full overflow-hidden"><div class="bg-tertiary h-full w-4/5"></div></div></div><a class="w-full py-space-xs px-space-sm bg-surface-container text-primary hover:bg-primary hover:text-on-primary font-label-md text-label-md uppercase tracking-wider text-center rounded transition-colors flex items-center justify-center gap-space-xs" data-path="portal-publico" href="#"><span class="material-symbols-outlined text-sm">public</span>Portal Público</a></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-md"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-error-container/40 px-space-sm py-space-xs rounded animate-pulse"><span class="w-2 h-2 rounded-full bg-error"></span><span class="font-label-sm text-label-sm font-bold text-error uppercase">LIVE CCO</span></div><div class="hidden xl:flex items-center gap-space-md text-on-surface-variant"><div class="flex items-center gap-space-xs bg-surface-container px-space-sm py-space-xs rounded"><span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-on-surface">ONLINE 99.98%</span></div><div class="font-label-sm text-label-sm bg-surface-container px-space-sm py-space-xs rounded text-secondary">LAT: 12ms</div><div class="flex items-center gap-space-xs bg-surface-container px-space-sm py-space-xs rounded"><span class="material-symbols-outlined text-sm text-secondary-fixed-dim">rainy</span><span class="font-label-sm text-label-sm text-on-surface">24°C CHUVA MODERADA</span></div><div class="flex items-center gap-space-xs bg-error-container px-space-sm py-space-xs rounded text-on-error-container"><span class="material-symbols-outlined text-sm text-error">warning</span><span class="font-label-sm text-label-sm font-bold uppercase tracking-wider">DEFESA CIVIL ALERTA #03</span></div></div></div><div class="flex items-center gap-space-md"><div class="relative hidden md:block w-72 lg:w-96"><span class="material-symbols-outlined absolute left-space-sm top-1/2 -translate-y-1/2 text-outline text-sm">search</span><input class="w-full bg-surface-container-high text-on-surface font-label-sm text-label-sm pl-8 pr-space-sm py-space-xs rounded outline-none placeholder:text-outline focus:ring-1 focus:ring-primary" placeholder="BUSCA LOGRADOURO / PROTOCOLO... [Ctrl+K]" type="text"/></div><div class="relative flex items-center justify-center p-space-xs rounded hover:bg-surface-container cursor-pointer"><span class="material-symbols-outlined text-on-surface">notifications</span><span class="absolute top-1 right-1 w-2.5 h-2.5 bg-error rounded-full animate-ping"></span><span class="absolute top-1 right-1 w-2.5 h-2.5 bg-error rounded-full"></span></div><div class="flex items-center gap-space-sm pl-space-sm bg-surface-container-low/70 py-space-xs px-space-sm rounded"><div class="flex flex-col text-right"><span class="font-label-sm text-label-sm font-bold text-on-surface tracking-wider">CMTE. VASCONCELOS</span><span class="font-label-sm text-label-sm text-primary tracking-widest text-[9px]">DESPACHANTE CHEFE</span></div><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-primary" src="https://lh3.googleusercontent.com/aida/AEtjO1WolsnG1whDP-F8EgsjbL-r5inecqsZF0d7da_E5A73896vrKM4H3iV995eZbsTWxpD9fC12-rUux7KTK-55tnSXCvOFtEj2LAXfkHwV9wRaa8khBsLcrcHuSIQWVf1nDqG4GiDtzOREARcDKeyEQdbr1bxSDAd0Xt96vK2hq2JpUJ6e6D9WOLTTHR44rQgW77G5S9GIa830Gc92uKV0L0sNQNIUOElUh_UzswCjzCjRVuG_wUiRSWx_BA2"/></div></div></header><main class="w-full pt-16 min-h-screen bg-surface-container-lowest p-space-md"><div class="flex flex-col w-full gap-space-md max-w-6xl">
+<a id="dt-voltar" href="minhas-solicitacoes.html" class="inline-flex items-center gap-1 text-primary font-label-md text-label-md w-max"><span class="material-symbols-outlined text-sm">arrow_back</span>Voltar</a>
+<div class="flex flex-wrap items-center gap-space-sm"><h1 id="dt-titulo" class="font-headline-md text-headline-md text-on-surface">Carregando…</h1></div>
+<div id="dt-chips" class="flex flex-wrap items-center gap-space-xs"></div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md">
+  <div class="lg:col-span-2 flex flex-col gap-space-md">
+    <section class="rounded-xl bg-surface-container p-space-md lg:p-space-lg shadow-lg flex flex-col gap-space-md"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary"><span class="material-symbols-outlined text-lg">report</span></div><h2 class="font-headline-md text-headline-md text-on-surface uppercase tracking-wide">Ocorrência</h2></div><div id="dt-dados" class="grid grid-cols-1 sm:grid-cols-2 gap-space-md"></div></section>
+    <section id="dt-fotos-card" class="rounded-xl bg-surface-container p-space-md lg:p-space-lg shadow-lg flex flex-col gap-space-md"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary"><span class="material-symbols-outlined text-lg">photo_library</span></div><h2 class="font-headline-md text-headline-md text-on-surface uppercase tracking-wide">Fotos</h2></div>
+      <div id="dt-fotos" class="grid grid-cols-2 sm:grid-cols-3 gap-space-sm"></div>
+      <div><label class="flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded bg-surface-container-high text-on-surface font-label-md text-label-md font-bold uppercase tracking-wider hover:bg-surface-container-highest transition-all cursor-pointer w-max"><span class="material-symbols-outlined text-sm">add_a_photo</span>Adicionar foto<input id="dt-foto-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden"></label></div></section>
+    <section id="dt-mapa-card" class="rounded-xl bg-surface-container p-space-md lg:p-space-lg shadow-lg flex flex-col gap-space-md hidden"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary"><span class="material-symbols-outlined text-lg">location_on</span></div><h2 class="font-headline-md text-headline-md text-on-surface uppercase tracking-wide">Localização</h2></div><div id="dt-mapa" class="w-full h-[260px] rounded-lg overflow-hidden bg-surface-container-lowest"></div></section>
+    <section class="rounded-xl bg-surface-container p-space-md lg:p-space-lg shadow-lg flex flex-col gap-space-md"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary"><span class="material-symbols-outlined text-lg">forum</span></div><h2 class="font-headline-md text-headline-md text-on-surface uppercase tracking-wide">Histórico e comentários</h2></div>
+      <ol id="dt-timeline" class="flex flex-col gap-space-sm"></ol>
+      <div class="flex flex-col gap-space-xs"><textarea id="dt-comentario" rows="3" maxlength="1000" placeholder="Escreva um comentário ou informação adicional…" class="bg-surface-container-lowest text-on-surface font-body-sm text-body-sm p-space-sm rounded focus:outline-none focus:ring-1 focus:ring-primary"></textarea>
+      <div class="flex justify-end"><button id="dt-enviar" class="flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded bg-primary text-on-primary font-label-md text-label-md font-bold uppercase tracking-wider shadow-lg hover:bg-primary-fixed-dim transition-all active:scale-95"><span class="material-symbols-outlined text-sm">send</span>Comentar</button></div></div>
+    </section>
+  </div>
+  <div class="flex flex-col gap-space-md">
+    <section class="rounded-xl bg-surface-container p-space-md lg:p-space-lg shadow-lg flex flex-col gap-space-md"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary"><span class="material-symbols-outlined text-lg">schedule</span></div><h2 class="font-headline-md text-headline-md text-on-surface uppercase tracking-wide">Prazo de atendimento</h2></div><div id="dt-prazo" class="flex flex-col gap-space-xs"></div></section>
+    <section id="dt-acoes" class="rounded-xl bg-surface-container p-space-md lg:p-space-lg shadow-lg flex flex-col gap-space-md hidden"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary"><span class="material-symbols-outlined text-lg">manage_accounts</span></div><h2 class="font-headline-md text-headline-md text-on-surface uppercase tracking-wide">Gestão (equipe)</h2></div>
+      <p class="font-body-sm text-body-sm text-on-surface-variant">Atualize a situação, atribua um responsável ou encerre a solicitação.</p>
+      <button id="dt-status" class="flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded bg-primary text-on-primary font-label-md text-label-md font-bold uppercase tracking-wider shadow-lg hover:bg-primary-fixed-dim transition-all active:scale-95"><span class="material-symbols-outlined text-sm">sync_alt</span>Atualizar status</button></section>
+  </div>
+</div></div>
+</main></div><script src="app.js"></script>
 </body></html>

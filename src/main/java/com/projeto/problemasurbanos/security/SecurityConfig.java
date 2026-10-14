@@ -40,7 +40,8 @@ public class SecurityConfig {
                     }
                 }
             } else {
-                log.info("Login social DESATIVADO: oauth.properties nao encontrado (ele precisa ficar na pasta de onde a aplicacao e iniciada, ao lado do pom.xml).");
+                log.info("Login social DESATIVADO: nenhuma credencial carregada. Coloque o arquivo oauth.properties em: {}{}oauth.properties (preencha client-id e client-secret sem '#' na frente e reinicie).",
+                        System.getProperty("user.dir"), java.io.File.separator);
             }
         };
     }
@@ -60,9 +61,23 @@ public class SecurityConfig {
             .headers(h -> h.frameOptions(f -> f.sameOrigin())) // console do H2 usa frames
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/", "/*.html", "/*.js", "/*.css", "/favicon.ico", "/error").permitAll()
-                .requestMatchers("/auth/login", "/auth/2fa/verify", "/auth/2fa/reenviar", "/auth/oauth/**", "/auth/config", "/auth/logout").permitAll()
+                .requestMatchers("/auth/login", "/auth/2fa/verify", "/auth/2fa/reenviar", "/auth/oauth/**", "/auth/disponibilidade", "/auth/config", "/auth/logout").permitAll()
                 .requestMatchers(HttpMethod.POST, "/pessoas").permitAll() // cadastro
                 .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
+                .requestMatchers("/publico/**").permitAll()
+                .requestMatchers("/h2-console/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/categorias").permitAll()
+                .requestMatchers(HttpMethod.POST, "/categorias").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/categorias/*").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/categorias/*").hasRole("ADMIN")
+                // equipe da prefeitura (administradores)
+                .requestMatchers(HttpMethod.GET, "/solicitacoes", "/solicitacoes/status/*", "/solicitacoes/problema/*").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/solicitacoes/*/status").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/pessoas").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/pessoas/*/bloqueio").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/problemas").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/problemas/*").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/problemas/*").hasRole("ADMIN")
                 .anyRequest().authenticated())
             // API: sem sessao responde 401 em JSON/status, nunca redireciona para tela de login
             .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));

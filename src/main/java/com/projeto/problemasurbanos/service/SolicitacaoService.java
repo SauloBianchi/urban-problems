@@ -1,10 +1,12 @@
 package com.projeto.problemasurbanos.service;
 
+import com.projeto.problemasurbanos.dto.ProblemaRequestDTO;
 import com.projeto.problemasurbanos.dto.SolicitacaoRequestDTO;
 import com.projeto.problemasurbanos.dto.SolicitacaoStatusUpdateDTO;
 import com.projeto.problemasurbanos.entity.*;
 import com.projeto.problemasurbanos.exception.BusinessException;
 import com.projeto.problemasurbanos.exception.ResourceNotFoundException;
+import com.projeto.problemasurbanos.repository.AtualizacaoRepository;
 import com.projeto.problemasurbanos.repository.PessoaRepository;
 import com.projeto.problemasurbanos.repository.ProblemaRepository;
 import com.projeto.problemasurbanos.repository.SolicitacaoRepository;
@@ -14,7 +16,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class SolicitacaoService {
@@ -22,17 +29,29 @@ public class SolicitacaoService {
     // RN2 - limite de solicitacoes iguais por pessoa dentro dessa janela de tempo
     private static final int LIMITE_SOLICITACOES_IGUAIS = 3;
     private static final int JANELA_HORAS_LIMITE = 24;
+    private static final DateTimeFormatter DIA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final SolicitacaoRepository solicitacaoRepository;
     private final ProblemaRepository problemaRepository;
     private final PessoaRepository pessoaRepository;
+    private final AtualizacaoRepository atualizacaoRepository;
+    private final NotificacaoService notificacoes;
+    private final CategoriaService categoriaService;
+    private final ProblemaService problemaService;
 
     public SolicitacaoService(SolicitacaoRepository solicitacaoRepository,
                                ProblemaRepository problemaRepository,
-                               PessoaRepository pessoaRepository) {
+                               PessoaRepository pessoaRepository,
+                               AtualizacaoRepository atualizacaoRepository,
+                               NotificacaoService notificacoes, CategoriaService categoriaService,
+                               ProblemaService problemaService) {
         this.solicitacaoRepository = solicitacaoRepository;
         this.problemaRepository = problemaRepository;
         this.pessoaRepository = pessoaRepository;
+        this.atualizacaoRepository = atualizacaoRepository;
+        this.notificacoes = notificacoes;
+        this.categoriaService = categoriaService;
+        this.problemaService = problemaService;
     }
 
     @Transactional
@@ -47,6 +66,12 @@ public class SolicitacaoService {
             throw new AccessDeniedException("Voce so pode abrir solicitacoes em seu proprio nome.");
         }
 
+        // Conta bloqueada pela equipe (abuso): nao abre novas solicitacoes ate a data informada
+        if (pessoa.getBloqueadaAte() != null && !pessoa.getBloqueadaAte().isBefore(LocalDate.now())) {
+            throw new BusinessException("Sua conta está bloqueada para novas solicitações até "
+                    + pessoa.getBloqueadaAte().format(DIA) + ".");
+        }
+
         // RN2 - pessoa nao pode abrir dezenas de solicitacoes iguais em pouco tempo
         validarLimiteDeSolicitacoesIguais(pessoa, problema);
 
@@ -58,7 +83,25 @@ public class SolicitacaoService {
         // RN3 - prazo calculado a partir da prioridade, nunca recebido via JSON
         solicitacao.setPrazo(calcularPrazo(LocalDate.now(), problema.getPrioridade()));
 
-        return solicitacaoRepository.save(solicitacao);
+        Solicitacao salva = solicitacaoRepository.save(solicitacao);
+        registrarAtualizacao(salva, TipoAtualizacao.ABERTURA,
+                "Solicitação aberta. Prazo de atendimento: " + salva.getPrazo().format(DIA) + ".", pessoa.getNome());
+        notificacoes.notificarAdmins("Nova solicitação " + protocolo(salva) + ": " + categoriaService.nome(problema.getCategoria())
+                + " em " + problema.getLocalizacao(), salva.getId(), pessoa.getId());
+        return salva;
+    }
+
+    // Registro pelo munícipe: cria o problema E a solicitacao numa unica transacao.
+    // Se qualquer regra falhar (RN2, conta bloqueada, categoria invalida), nada fica gravado (sem problema "orfao").
+    @Transactional
+    public Solicitacao registrarCompleto(ProblemaRequestDTO dto, String emailAutenticado) {
+        Pessoa pessoa = pessoaRepository.findByEmail(emailAutenticado)
+                .orElseThrow(() -> new ResourceNotFoundException("Pessoa nao encontrada."));
+        Problema problema = problemaService.cadastrar(dto);
+        SolicitacaoRequestDTO req = new SolicitacaoRequestDTO();
+        req.setProblemaId(problema.getId());
+        req.setPessoaId(pessoa.getId());
+        return registrar(req, emailAutenticado);
     }
 
     // RN2 - Limite de solicitacoes iguais (mesma pessoa + mesma categoria + mesma localizacao) em 24h
@@ -92,10 +135,11 @@ public class SolicitacaoService {
         return solicitacaoRepository.findAll();
     }
 
+    // Municipe so ve as proprias; administrador ve qualquer uma
     @Transactional
-    public Solicitacao buscarPorId(Long id) {
+    public Solicitacao buscarPorId(Long id, String email, boolean admin) {
         atualizarSolicitacoesAtrasadas();
-        return obterPorId(id);
+        return comAcesso(id, email, admin);
     }
 
     @Transactional
@@ -116,20 +160,29 @@ public class SolicitacaoService {
         return solicitacaoRepository.findByStatus(status);
     }
 
-    // Busca interna, sem efeitos colaterais (usada ao atualizar)
+    // Busca interna, sem efeitos colaterais
     private Solicitacao obterPorId(Long id) {
         return solicitacaoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Solicitacao nao encontrada com id: " + id));
     }
 
+    private Solicitacao comAcesso(Long id, String email, boolean admin) {
+        Solicitacao s = obterPorId(id);
+        if (!admin && !s.getPessoa().getEmail().equalsIgnoreCase(email)) {
+            throw new AccessDeniedException("Voce nao tem acesso a esta solicitacao.");
+        }
+        return s;
+    }
+
     @Transactional
-    public Solicitacao atualizarStatus(Long id, SolicitacaoStatusUpdateDTO dto) {
+    public Solicitacao atualizarStatus(Long id, SolicitacaoStatusUpdateDTO dto, String emailAutor) {
         Solicitacao solicitacao = obterPorId(id);
+        StatusSolicitacao statusAnterior = solicitacao.getStatus();
+        String responsavelAnterior = solicitacao.getResponsavel();
         StatusSolicitacao novoStatus = dto.getStatus();
 
         // RN1 - solicitacao encerrada so pode voltar para ABERTA, e somente com justificativa
-        if (solicitacao.getStatus() == StatusSolicitacao.ENCERRADA
-                && novoStatus != StatusSolicitacao.ENCERRADA) {
+        if (statusAnterior == StatusSolicitacao.ENCERRADA && novoStatus != StatusSolicitacao.ENCERRADA) {
             if (novoStatus != StatusSolicitacao.ABERTA) {
                 throw new BusinessException(
                         "Uma solicitacao encerrada so pode voltar para ABERTA, e somente com justificativa.");
@@ -151,8 +204,31 @@ public class SolicitacaoService {
         if (dto.getResolucao() != null) {
             solicitacao.setResolucao(dto.getResolucao());
         }
+        Solicitacao salva = solicitacaoRepository.save(solicitacao);
 
-        return solicitacaoRepository.save(solicitacao);
+        // Linha do tempo: registra o que mudou
+        List<String> partes = new ArrayList<>();
+        if (statusAnterior != novoStatus) {
+            partes.add("Status: " + rotulo(statusAnterior) + " → " + rotulo(novoStatus));
+        }
+        if (dto.getResponsavel() != null && !dto.getResponsavel().isBlank()
+                && !dto.getResponsavel().equals(responsavelAnterior)) {
+            partes.add("Responsável: " + dto.getResponsavel());
+        }
+        if (novoStatus == StatusSolicitacao.ENCERRADA && dto.getResolucao() != null && !dto.getResolucao().isBlank()) {
+            partes.add("Resolução: " + dto.getResolucao());
+        }
+        if (statusAnterior == StatusSolicitacao.ENCERRADA && novoStatus == StatusSolicitacao.ABERTA) {
+            partes.add("Reaberta (" + dto.getJustificativaReabertura() + "). Novo prazo: " + salva.getPrazo().format(DIA));
+        }
+        if (!partes.isEmpty()) {
+            registrarAtualizacao(salva, TipoAtualizacao.STATUS, String.join(" · ", partes), nomeDe(emailAutor));
+            if (!salva.getPessoa().getEmail().equalsIgnoreCase(emailAutor)) {
+                notificacoes.notificar(salva.getPessoa(), "Sua solicitação " + protocolo(salva) + " foi atualizada: "
+                        + String.join(" · ", partes), salva.getId());
+            }
+        }
+        return salva;
     }
 
     // RN4 - solicitacoes com prazo vencido (e ainda nao encerradas) mudam para ATRASADA automaticamente
@@ -162,8 +238,85 @@ public class SolicitacaoService {
                 List.of(StatusSolicitacao.ABERTA, StatusSolicitacao.EM_ANDAMENTO), LocalDate.now());
 
         for (Solicitacao solicitacao : vencidas) {
+            StatusSolicitacao anterior = solicitacao.getStatus();
             solicitacao.setStatus(StatusSolicitacao.ATRASADA);
+            registrarAtualizacao(solicitacao, TipoAtualizacao.STATUS,
+                    "Prazo de " + solicitacao.getPrazo().format(DIA) + " vencido. Status: "
+                            + rotulo(anterior) + " → " + rotulo(StatusSolicitacao.ATRASADA), "Sistema");
+            String aviso = "A solicitação " + protocolo(solicitacao) + " passou do prazo e está atrasada.";
+            notificacoes.notificar(solicitacao.getPessoa(), aviso, solicitacao.getId());
+            notificacoes.notificarAdmins(aviso, solicitacao.getId(), solicitacao.getPessoa().getId());
         }
         solicitacaoRepository.saveAll(vencidas);
+    }
+
+    // ---- Linha do tempo e comentarios ----
+
+    @Transactional(readOnly = true)
+    public List<Atualizacao> listarAtualizacoes(Long solicitacaoId, String email, boolean admin) {
+        comAcesso(solicitacaoId, email, admin);
+        return atualizacaoRepository.findBySolicitacaoIdOrderByDataAscIdAsc(solicitacaoId);
+    }
+
+    @Transactional
+    public Atualizacao comentar(Long solicitacaoId, String texto, String email, boolean admin) {
+        Solicitacao s = comAcesso(solicitacaoId, email, admin);
+        Atualizacao a = registrarAtualizacao(s, TipoAtualizacao.COMENTARIO, texto.trim(), nomeDe(email));
+        String aviso = "Novo comentário de " + nomeDe(email) + " em " + protocolo(s) + ".";
+        if (s.getPessoa().getEmail().equalsIgnoreCase(email)) {
+            notificacoes.notificarAdmins(aviso, s.getId(), s.getPessoa().getId());
+        } else {
+            notificacoes.notificar(s.getPessoa(), aviso, s.getId());
+        }
+        return a;
+    }
+
+    private String protocolo(Solicitacao s) {
+        return String.format("#URB-%04d", s.getId());
+    }
+
+
+    private Atualizacao registrarAtualizacao(Solicitacao s, TipoAtualizacao tipo, String texto, String autor) {
+        Atualizacao a = new Atualizacao();
+        a.setSolicitacao(s);
+        a.setTipo(tipo);
+        a.setTexto(texto.length() > 1200 ? texto.substring(0, 1200) : texto);
+        a.setAutor(autor);
+        return atualizacaoRepository.save(a);
+    }
+
+    public boolean pessoaTemEmail(Long pessoaId, String email) {
+        return pessoaRepository.findById(pessoaId).map(p -> p.getEmail().equalsIgnoreCase(email)).orElse(false);
+    }
+
+    private String nomeDe(String email) {
+        return pessoaRepository.findByEmail(email).map(Pessoa::getNome).orElse(email);
+    }
+
+    private String rotulo(StatusSolicitacao s) {
+        return switch (s) {
+            case ABERTA -> "Aberta";
+            case EM_ANDAMENTO -> "Em andamento";
+            case ATRASADA -> "Atrasada";
+            case ENCERRADA -> "Encerrada";
+        };
+    }
+
+    // ---- Estatisticas (portal publico e painel) ----
+
+    @Transactional
+    public Map<String, Object> estatisticas() {
+        atualizarSolicitacoesAtrasadas();
+        List<Solicitacao> todas = solicitacaoRepository.findAll();
+        Map<String, Object> r = new LinkedHashMap<>();
+        r.put("total", todas.size());
+        for (StatusSolicitacao st : StatusSolicitacao.values()) {
+            r.put(st.name(), todas.stream().filter(s -> s.getStatus() == st).count());
+        }
+        r.put("porCategoria", todas.stream().collect(Collectors.groupingBy(
+                s -> s.getProblema().getCategoria(), LinkedHashMap::new, Collectors.counting())));
+        long encerradas = todas.stream().filter(s -> s.getStatus() == StatusSolicitacao.ENCERRADA).count();
+        r.put("percentualResolvido", todas.isEmpty() ? 0 : Math.round(encerradas * 100.0 / todas.size()));
+        return r;
     }
 }

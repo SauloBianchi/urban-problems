@@ -1,6 +1,5 @@
 package com.projeto.problemasurbanos.dto;
 
-import com.projeto.problemasurbanos.entity.CategoriaProblema;
 import com.projeto.problemasurbanos.entity.Prioridade;
 import com.projeto.problemasurbanos.entity.Problema;
 import java.time.LocalDate;
@@ -8,7 +7,7 @@ import java.time.LocalDate;
 public class ProblemaResponseDTO {
 
     private Long id;
-    private CategoriaProblema categoria;
+    private String categoria;
     private String localizacao;
     private String complemento;
     private Double latitude;
@@ -30,7 +29,7 @@ public class ProblemaResponseDTO {
     }
 
     public Long getId() { return id; }
-    public CategoriaProblema getCategoria() { return categoria; }
+    public String getCategoria() { return categoria; }
     public String getLocalizacao() { return localizacao; }
     public String getComplemento() { return complemento; }
     public Double getLatitude() { return latitude; }

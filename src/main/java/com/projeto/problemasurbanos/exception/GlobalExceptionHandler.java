@@ -9,6 +9,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
@@ -68,6 +70,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex) {
         ErrorResponse erro = new ErrorResponse(HttpStatus.FORBIDDEN.value(), "Acesso negado", ex.getMessage());
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(erro);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleUploadGrande(MaxUploadSizeExceededException ex) {
+        ErrorResponse erro = new ErrorResponse(HttpStatus.BAD_REQUEST.value(), "Arquivo muito grande", "A imagem deve ter no maximo 5 MB.");
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ErrorResponse> handleSemArquivo(MissingServletRequestPartException ex) {
+        ErrorResponse erro = new ErrorResponse(HttpStatus.BAD_REQUEST.value(), "Requisicao invalida", "Envie o arquivo no campo 'arquivo'.");
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
     }
 
     // Rota que nao existe (ex: abrir http://localhost:8080/ no navegador) -> 404, nao 500

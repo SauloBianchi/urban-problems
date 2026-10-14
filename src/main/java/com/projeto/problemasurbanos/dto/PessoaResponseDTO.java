@@ -13,6 +13,7 @@ public class PessoaResponseDTO {
     private LocalDate dataCadastro;
     private LocalDate bloqueadaAte;
     private boolean doisFatoresAtivo;
+    private boolean admin;
 
     public PessoaResponseDTO(Pessoa pessoa) {
         this.id = pessoa.getId();
@@ -33,4 +34,6 @@ public class PessoaResponseDTO {
     public LocalDate getDataCadastro() { return dataCadastro; }
     public LocalDate getBloqueadaAte() { return bloqueadaAte; }
     public boolean isDoisFatoresAtivo() { return doisFatoresAtivo; }
+    public boolean isAdmin() { return admin; }
+    public void setAdmin(boolean admin) { this.admin = admin; }
 }

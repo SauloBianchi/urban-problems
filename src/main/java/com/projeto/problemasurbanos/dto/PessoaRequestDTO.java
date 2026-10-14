@@ -40,7 +40,8 @@ public class PessoaRequestDTO {
     public void setNome(String nome) { this.nome = nome; }
 
     public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
+    // e-mail sempre em minusculas e sem espacos
+    public void setEmail(String email) { this.email = email == null ? null : email.trim().toLowerCase(); }
 
     public String getCpf() { return cpf; }
     public void setCpf(String cpf) { this.cpf = cpf; }
