@@ -5,6 +5,8 @@ import com.projeto.problemasurbanos.entity.Solicitacao;
 import com.projeto.problemasurbanos.entity.StatusSolicitacao;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class SolicitacaoResponseDTO {
 
@@ -25,6 +27,14 @@ public class SolicitacaoResponseDTO {
     private String responsavel;
     private String resolucao;
     private String justificativaReabertura;
+    private Long equipeId;
+    private String equipeNome;
+    private LocalDate previsaoAtendimento;
+    private LocalDateTime iniciadoEm;
+    private LocalDateTime concluidoEm;
+    private String bairro;
+    private Long bairroId;
+    private List<String> transicoesPermitidas;
 
     public SolicitacaoResponseDTO(Solicitacao solicitacao) {
         this.id = solicitacao.getId();
@@ -44,6 +54,14 @@ public class SolicitacaoResponseDTO {
         this.responsavel = solicitacao.getResponsavel();
         this.resolucao = solicitacao.getResolucao();
         this.justificativaReabertura = solicitacao.getJustificativaReabertura();
+        this.equipeId = solicitacao.getEquipe() != null ? solicitacao.getEquipe().getId() : null;
+        this.equipeNome = solicitacao.getEquipe() != null ? solicitacao.getEquipe().getNome() : null;
+        this.previsaoAtendimento = solicitacao.getPrevisaoAtendimento();
+        this.iniciadoEm = solicitacao.getIniciadoEm();
+        this.concluidoEm = solicitacao.getConcluidoEm();
+        this.bairro = solicitacao.getProblema().getBairro();
+        this.bairroId = solicitacao.getProblema().getBairroOficial() != null ? solicitacao.getProblema().getBairroOficial().getId() : null;
+        this.transicoesPermitidas = solicitacao.getStatus().getDestinosPermitidos().stream().map(Enum::name).collect(Collectors.toList());
     }
 
     public Long getId() { return id; }
@@ -63,4 +81,13 @@ public class SolicitacaoResponseDTO {
     public String getResponsavel() { return responsavel; }
     public String getResolucao() { return resolucao; }
     public String getJustificativaReabertura() { return justificativaReabertura; }
+    public Long getEquipeId() { return equipeId; }
+    public String getEquipeNome() { return equipeNome; }
+    public LocalDate getPrevisaoAtendimento() { return previsaoAtendimento; }
+    public LocalDateTime getIniciadoEm() { return iniciadoEm; }
+    public LocalDateTime getConcluidoEm() { return concluidoEm; }
+    public String getBairro() { return bairro; }
+    public Long getBairroId() { return bairroId; }
+
+    public List<String> getTransicoesPermitidas() { return transicoesPermitidas; }
 }

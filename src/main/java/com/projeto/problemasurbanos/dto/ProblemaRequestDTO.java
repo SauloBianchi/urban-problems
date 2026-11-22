@@ -4,10 +4,15 @@ import com.projeto.problemasurbanos.entity.Prioridade;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public class ProblemaRequestDTO {
+
+    // Opcional: se vier vazio o sistema gera. Quando informado, precisa ser unico.
+    @Pattern(regexp = "^[A-Za-z0-9\\-]{3,30}$", message = "O codigo deve ter de 3 a 30 caracteres (letras, numeros e hifen)")
+    private String codigo;
 
     @NotBlank(message = "A categoria e obrigatoria")
     @Size(max = 40, message = "Categoria invalida")
@@ -24,6 +29,9 @@ public class ProblemaRequestDTO {
     @DecimalMax(value = "90.0", message = "Latitude deve estar entre -90 e 90")
     private Double latitude;
 
+    @jakarta.validation.constraints.Size(max = 80, message = "Bairro deve ter no maximo 80 caracteres")
+    private String bairro;
+
     @DecimalMin(value = "-180.0", message = "Longitude deve estar entre -180 e 180")
     @DecimalMax(value = "180.0", message = "Longitude deve estar entre -180 e 180")
     private Double longitude;
@@ -35,6 +43,10 @@ public class ProblemaRequestDTO {
     @NotNull(message = "A prioridade e obrigatoria")
     private Prioridade prioridade;
 
+    public String getCodigo() { return codigo; }
+    public void setCodigo(String codigo) {
+        this.codigo = (codigo == null || codigo.isBlank()) ? null : codigo.trim().toUpperCase();
+    }
     public String getCategoria() { return categoria; }
     public void setCategoria(String categoria) { this.categoria = categoria == null ? null : categoria.trim().toUpperCase(); }
 
@@ -44,6 +56,8 @@ public class ProblemaRequestDTO {
     public String getComplemento() { return complemento; }
     public void setComplemento(String complemento) { this.complemento = complemento; }
 
+    public String getBairro() { return bairro; }
+    public void setBairro(String bairro) { this.bairro = (bairro == null || bairro.isBlank()) ? null : bairro.trim(); }
     public Double getLatitude() { return latitude; }
     public void setLatitude(Double latitude) { this.latitude = latitude; }
 

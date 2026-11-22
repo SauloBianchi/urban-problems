@@ -20,6 +20,7 @@ public class PessoaRequestDTO {
     @NotBlank(message = "O CPF e obrigatorio")
     @Pattern(regexp = "^\\d{3}\\.?\\d{3}\\.?\\d{3}-?\\d{2}$",
              message = "CPF invalido. Use o formato 000.000.000-00 ou apenas 11 digitos")
+    @com.projeto.problemasurbanos.validation.Cpf
     private String cpf;
 
     // Aceita (00) 00000-0000, (00) 0000-0000 ou apenas digitos
@@ -32,6 +33,13 @@ public class PessoaRequestDTO {
     // Limite de 72: o BCrypt so considera os primeiros 72 bytes.
     @Size(min = 8, max = 72, message = "A senha deve ter entre 8 e 72 caracteres")
     private String senha;
+
+    // Obrigatoria so para TROCAR a senha (PUT /pessoas/{id}): precisa bater com a senha atual
+    @Size(max = 72, message = "Senha atual invalida")
+    private String senhaAtual;
+
+    public String getSenhaAtual() { return senhaAtual; }
+    public void setSenhaAtual(String senhaAtual) { this.senhaAtual = (senhaAtual == null || senhaAtual.isBlank()) ? null : senhaAtual; }
 
     public String getSenha() { return senha; }
     public void setSenha(String senha) { this.senha = (senha == null || senha.isBlank()) ? null : senha; }

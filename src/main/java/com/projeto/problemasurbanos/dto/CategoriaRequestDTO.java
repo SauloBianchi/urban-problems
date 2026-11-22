@@ -17,10 +17,16 @@ public class CategoriaRequestDTO {
 
     private Boolean ativa;
 
+    // Opcional. Ausente = nao muda; texto vazio = remove o grupo
+    @Size(max = 60, message = "O grupo deve ter no maximo 60 caracteres")
+    private String grupo;
+
     public String getNome() { return nome; }
     public void setNome(String nome) { this.nome = nome; }
     public String getIcone() { return icone; }
     public void setIcone(String icone) { this.icone = icone; }
+    public String getGrupo() { return grupo; }
+    public void setGrupo(String grupo) { this.grupo = grupo; }
     public Boolean getAtiva() { return ativa; }
     public void setAtiva(Boolean ativa) { this.ativa = ativa; }
 }
