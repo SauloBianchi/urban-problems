@@ -1,0 +1,650 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------< com.projeto:problemas-urbanos-api >------------------
+[INFO] Building problemas-urbanos-api 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:3.5.6:run (default-cli) > test-compile @ problemas-urbanos-api >>>
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ problemas-urbanos-api ---
+[INFO] Copying 3 resources from src\main\resources to target\classes
+[INFO] Copying 39 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.0:compile (default-compile) @ problemas-urbanos-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ problemas-urbanos-api ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.14.0:testCompile (default-testCompile) @ problemas-urbanos-api ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] <<< spring-boot:3.5.6:run (default-cli) < test-compile @ problemas-urbanos-api <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:3.5.6:run (default-cli) @ problemas-urbanos-api ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.6)
+
+2026-11-19T18:21:27.730-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : Starting ProblemasUrbanosApiApplication using Java 21.0.12.1 with PID 53836 (C:\Users\Saulo Bianchi\Downloads\urban-problems-main2-parte6b\urban-problems-main2\target\classes started by Saulo Bianchi in C:\Users\Saulo Bianchi\Downloads\urban-problems-main2-parte6b\urban-problems-main2)
+2026-11-19T18:21:27.733-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-11-19T18:21:27.834-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-11-19T18:21:27.834-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .e.DevToolsPropertyDefaultsPostProcessor : For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-11-19T18:21:30.759-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-19T18:21:31.063-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 286 ms. Found 28 JPA repository interfaces.
+2026-11-19T18:21:32.632-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-11-19T18:21:32.668-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-19T18:21:32.670-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.46]
+2026-11-19T18:21:33.014-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-11-19T18:21:33.016-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 5180 ms
+2026-11-19T18:21:33.517-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-11-19T18:21:33.659-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.29.Final
+2026-11-19T18:21:33.728-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-11-19T18:21:34.314-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-19T18:21:34.405-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-11-19T18:21:35.030-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:cidadeativa user=SA
+2026-11-19T18:21:35.036-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-11-19T18:21:35.120-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-11-19T18:21:35.193-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-19T18:21:39.117-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-19T18:21:39.451-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-19T18:21:40.075-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-11-19T18:21:43.425-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.problemasurbanos.security.Papeis     : Administradores definidos em app.admins: 1 e-mail(s). Cadastre essas contas antes de abrir o sistema ao publico: o cadastro por senha nao confirma a posse do e-mail.
+2026-11-19T18:21:45.693-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-11-19T18:21:46.140-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-11-19T18:21:47.113-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:cidadeativa'
+2026-11-19T18:21:48.247-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.d.a.OptionalLiveReloadServer       : Unable to start LiveReload server
+2026-11-19T18:21:48.282-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+2026-11-19T18:21:48.304-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : Started ProblemasUrbanosApiApplication in 22.084 seconds (process running for 23.096)
+2026-11-19T18:21:48.882-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.CatalogoCategoriasSeeder   : Catalogo de categorias: 54 categoria(s) nova(s) adicionada(s).
+2026-11-19T18:21:50.582-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoSeeder            : Dados de DEMONSTRACAO carregados (5 pessoas, 10 ocorrencias) com senhas conhecidas. Nao use em producao: ative o perfil prod (app.seed.ativo=false). Equipe: admin@cidadeativa.com / morador: maria@exemplo.com / senha dos moradores: Demo@1234
+2026-11-19T18:21:51.807-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 13: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:21:52.535-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 35: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:21:52.731-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 44: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:21:52.734-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 45: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:21:52.829-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 50: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:21:53.024-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 58: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:21:53.266-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Seed de volume concluído: pessoasExtras=6, ocorrencias=54 (encerradas=18, emAndamento=12, abertas=0, atrasadas=24), avaliacoes=5, apoios=131, avisos=3
+2026-11-19T18:21:53.287-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.ServicoPublicoSeeder       : Catalogo de servicos publicos: 9 servico(s) novo(s) adicionado(s).
+2026-11-19T18:21:53.288-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.security.SecurityConfig            : Login social ATIVO: github. URI de redirecionamento a cadastrar no provedor: http://localhost:8081/login/oauth2/code/github (abra o sistema por http://localhost:8081/)
+2026-11-19T18:21:53.288-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.security.SecurityConfig            : Login social ATIVO: google. URI de redirecionamento a cadastrar no provedor: http://localhost:8081/login/oauth2/code/google (abra o sistema por http://localhost:8081/)
+2026-11-19T18:22:25.169-03:00  INFO 53836 --- [problemas-urbanos-api] [nio-8081-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-19T18:22:25.169-03:00  INFO 53836 --- [problemas-urbanos-api] [nio-8081-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-19T18:22:25.171-03:00  INFO 53836 --- [problemas-urbanos-api] [nio-8081-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-11-19T18:26:27.525-03:00  INFO 53836 --- [problemas-urbanos-api] [   File Watcher] rtingClassPathChangeChangedEventListener : Restarting due to 276 class path changes (0 additions, 273 deletions, 3 modifications)
+2026-11-19T18:26:27.530-03:00  INFO 53836 --- [problemas-urbanos-api] [       Thread-1] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-19T18:26:27.570-03:00  INFO 53836 --- [problemas-urbanos-api] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-11-19T18:26:27.578-03:00  INFO 53836 --- [problemas-urbanos-api] [       Thread-1] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-19T18:26:27.584-03:00  WARN 53836 --- [problemas-urbanos-api] [       Thread-1] o.s.b.f.support.DisposableBeanAdapter    : Invocation of destroy method failed on bean with name 'inMemoryDatabaseShutdownExecutor': org.h2.jdbc.JdbcSQLNonTransientConnectionException: Database is already closed (to disable automatic closing at VM shutdown, add ";DB_CLOSE_ON_EXIT=FALSE" to the db URL) [90121-232]
+2026-11-19T18:26:27.584-03:00  INFO 53836 --- [problemas-urbanos-api] [       Thread-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-11-19T18:26:27.585-03:00  INFO 53836 --- [problemas-urbanos-api] [       Thread-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.6)
+
+2026-11-19T18:26:27.822-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : Starting ProblemasUrbanosApiApplication using Java 21.0.12.1 with PID 53836 (C:\Users\Saulo Bianchi\Downloads\urban-problems-main2-parte6b\urban-problems-main2\target\classes started by Saulo Bianchi in C:\Users\Saulo Bianchi\Downloads\urban-problems-main2-parte6b\urban-problems-main2)
+2026-11-19T18:26:27.822-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-11-19T18:26:28.613-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-19T18:26:28.616-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 1 ms. Found 0 JPA repository interfaces.
+2026-11-19T18:26:28.884-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-11-19T18:26:28.885-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-19T18:26:28.886-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.46]
+2026-11-19T18:26:28.964-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-11-19T18:26:28.965-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1139 ms
+2026-11-19T18:26:29.054-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-11-19T18:26:29.059-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-11-19T18:26:29.080-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-19T18:26:29.083-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-11-19T18:26:29.086-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:cidadeativa user=SA
+2026-11-19T18:26:29.086-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-11-19T18:26:29.087-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-11-19T18:26:29.088-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-2)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-19T18:26:29.171-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-19T18:26:29.174-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-19T18:26:29.274-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-11-19T18:26:29.326-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-11-19T18:26:29.534-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:cidadeativa'
+2026-11-19T18:26:29.739-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.d.a.OptionalLiveReloadServer       : Unable to start LiveReload server
+2026-11-19T18:26:29.759-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+2026-11-19T18:26:29.767-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : Started ProblemasUrbanosApiApplication in 2.041 seconds (process running for 304.559)
+2026-11-19T18:26:29.772-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .ConditionEvaluationDeltaLoggingListener : Condition evaluation delta:
+
+
+==========================
+CONDITION EVALUATION DELTA
+==========================
+
+
+Positive matches:
+-----------------
+
+   OAuth2ClientWebSecurityAutoConfiguration.OAuth2SecurityFilterChainConfiguration matched:
+      - AllNestedConditions 2 matched 0 did not; NestedCondition on DefaultWebSecurityCondition.Beans @ConditionalOnMissingBean (types: org.springframework.security.web.SecurityFilterChain; SearchStrategy: all) did not find any beans; NestedCondition on DefaultWebSecurityCondition.Classes @ConditionalOnClass found required classes 'org.springframework.security.web.SecurityFilterChain', 'org.springframework.security.config.annotation.web.builders.HttpSecurity' (DefaultWebSecurityCondition)
+
+
+Negative matches:
+-----------------
+
+    None
+
+
+Exclusions:
+-----------
+
+    None
+
+
+Unconditional classes:
+----------------------
+
+    None
+
+
+
+2026-11-19T18:26:43.260-03:00  INFO 53836 --- [problemas-urbanos-api] [   File Watcher] rtingClassPathChangeChangedEventListener : Restarting due to 273 class path changes (273 additions, 0 deletions, 0 modifications)
+2026-11-19T18:26:43.263-03:00  INFO 53836 --- [problemas-urbanos-api] [       Thread-5] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-19T18:26:43.313-03:00  INFO 53836 --- [problemas-urbanos-api] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-11-19T18:26:43.316-03:00  INFO 53836 --- [problemas-urbanos-api] [       Thread-5] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-19T18:26:43.317-03:00  WARN 53836 --- [problemas-urbanos-api] [       Thread-5] o.s.b.f.support.DisposableBeanAdapter    : Invocation of destroy method failed on bean with name 'inMemoryDatabaseShutdownExecutor': org.h2.jdbc.JdbcSQLNonTransientConnectionException: Database is already closed (to disable automatic closing at VM shutdown, add ";DB_CLOSE_ON_EXIT=FALSE" to the db URL) [90121-232]
+2026-11-19T18:26:43.317-03:00  INFO 53836 --- [problemas-urbanos-api] [       Thread-5] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2026-11-19T18:26:43.317-03:00  INFO 53836 --- [problemas-urbanos-api] [       Thread-5] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.6)
+
+2026-11-19T18:26:43.655-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : Starting ProblemasUrbanosApiApplication using Java 21.0.12.1 with PID 53836 (C:\Users\Saulo Bianchi\Downloads\urban-problems-main2-parte6b\urban-problems-main2\target\classes started by Saulo Bianchi in C:\Users\Saulo Bianchi\Downloads\urban-problems-main2-parte6b\urban-problems-main2)
+2026-11-19T18:26:43.655-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-11-19T18:26:45.570-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-19T18:26:46.033-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 460 ms. Found 28 JPA repository interfaces.
+2026-11-19T18:26:46.966-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-11-19T18:26:46.967-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-19T18:26:46.968-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.46]
+2026-11-19T18:26:47.203-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-11-19T18:26:47.203-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 3538 ms
+2026-11-19T18:26:47.621-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-11-19T18:26:47.661-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-11-19T18:26:47.803-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-19T18:26:47.817-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-11-19T18:26:47.819-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection conn20: url=jdbc:h2:mem:cidadeativa user=SA
+2026-11-19T18:26:47.820-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-11-19T18:26:47.820-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-11-19T18:26:47.822-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-3)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-19T18:26:51.229-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-19T18:26:51.370-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-19T18:26:52.879-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.problemasurbanos.security.Papeis     : Administradores definidos em app.admins: 1 e-mail(s). Cadastre essas contas antes de abrir o sistema ao publico: o cadastro por senha nao confirma a posse do e-mail.
+2026-11-19T18:26:54.823-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-11-19T18:26:55.326-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-11-19T18:26:56.276-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:cidadeativa'
+2026-11-19T18:26:56.367-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.d.a.OptionalLiveReloadServer       : Unable to start LiveReload server
+2026-11-19T18:26:56.412-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+2026-11-19T18:26:56.423-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : Started ProblemasUrbanosApiApplication in 12.96 seconds (process running for 331.215)
+2026-11-19T18:26:59.086-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoSeeder            : Dados de DEMONSTRACAO carregados (5 pessoas, 10 ocorrencias) com senhas conhecidas. Nao use em producao: ative o perfil prod (app.seed.ativo=false). Equipe: admin@cidadeativa.com / morador: maria@exemplo.com / senha dos moradores: Demo@1234
+2026-11-19T18:26:59.306-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.CatalogoCategoriasSeeder   : Catalogo de categorias: 54 categoria(s) nova(s) adicionada(s).
+2026-11-19T18:26:59.373-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.ServicoPublicoSeeder       : Catalogo de servicos publicos: 9 servico(s) novo(s) adicionado(s).
+2026-11-19T18:27:02.241-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 13: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:27:04.049-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 35: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:27:04.613-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 44: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:27:04.624-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 45: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:27:04.929-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 50: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:27:05.374-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 58: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:27:05.747-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Seed de volume concluído: pessoasExtras=6, ocorrencias=54 (encerradas=18, emAndamento=12, abertas=0, atrasadas=24), avaliacoes=5, apoios=131, avisos=3
+2026-11-19T18:27:05.748-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.security.SecurityConfig            : Login social ATIVO: github. URI de redirecionamento a cadastrar no provedor: http://localhost:8081/login/oauth2/code/github (abra o sistema por http://localhost:8081/)
+2026-11-19T18:27:05.748-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.security.SecurityConfig            : Login social ATIVO: google. URI de redirecionamento a cadastrar no provedor: http://localhost:8081/login/oauth2/code/google (abra o sistema por http://localhost:8081/)
+2026-11-19T18:27:05.750-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .ConditionEvaluationDeltaLoggingListener : Condition evaluation delta:
+
+
+==========================
+CONDITION EVALUATION DELTA
+==========================
+
+
+Positive matches:
+-----------------
+
+   AtrasoScheduler matched:
+      - @ConditionalOnProperty (app.atraso.agendado=true) matched (OnPropertyCondition)
+
+   DadosDemoSeeder matched:
+      - @ConditionalOnProperty (app.seed.ativo=true) matched (OnPropertyCondition)
+
+   DadosDemoVolumeSeeder matched:
+      - @ConditionalOnProperty (app.seed.ativo=true) matched (OnPropertyCondition)
+
+
+Negative matches:
+-----------------
+
+   OAuth2ClientWebSecurityAutoConfiguration.OAuth2SecurityFilterChainConfiguration:
+      Did not match:
+         - AllNestedConditions 1 matched 1 did not; NestedCondition on DefaultWebSecurityCondition.Beans @ConditionalOnMissingBean (types: org.springframework.security.web.SecurityFilterChain; SearchStrategy: all) found beans of type 'org.springframework.security.web.SecurityFilterChain' filterChain; NestedCondition on DefaultWebSecurityCondition.Classes @ConditionalOnClass found required classes 'org.springframework.security.web.SecurityFilterChain', 'org.springframework.security.config.annotation.web.builders.HttpSecurity' (DefaultWebSecurityCondition)
+
+
+Exclusions:
+-----------
+
+    None
+
+
+Unconditional classes:
+----------------------
+
+    None
+
+
+
+2026-11-19T18:29:46.173-03:00  INFO 53836 --- [problemas-urbanos-api] [   File Watcher] rtingClassPathChangeChangedEventListener : Restarting due to 276 class path changes (0 additions, 273 deletions, 3 modifications)
+2026-11-19T18:29:46.175-03:00  INFO 53836 --- [problemas-urbanos-api] [      Thread-10] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-19T18:29:46.225-03:00  INFO 53836 --- [problemas-urbanos-api] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-11-19T18:29:46.231-03:00  INFO 53836 --- [problemas-urbanos-api] [      Thread-10] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-19T18:29:46.233-03:00  WARN 53836 --- [problemas-urbanos-api] [      Thread-10] o.s.b.f.support.DisposableBeanAdapter    : Invocation of destroy method failed on bean with name 'inMemoryDatabaseShutdownExecutor': org.h2.jdbc.JdbcSQLNonTransientConnectionException: Database is already closed (to disable automatic closing at VM shutdown, add ";DB_CLOSE_ON_EXIT=FALSE" to the db URL) [90121-232]
+2026-11-19T18:29:46.233-03:00  INFO 53836 --- [problemas-urbanos-api] [      Thread-10] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown initiated...
+2026-11-19T18:29:46.234-03:00  INFO 53836 --- [problemas-urbanos-api] [      Thread-10] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown completed.
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.6)
+
+2026-11-19T18:29:46.435-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : Starting ProblemasUrbanosApiApplication using Java 21.0.12.1 with PID 53836 (C:\Users\Saulo Bianchi\Downloads\urban-problems-main2-parte6b\urban-problems-main2\target\classes started by Saulo Bianchi in C:\Users\Saulo Bianchi\Downloads\urban-problems-main2-parte6b\urban-problems-main2)
+2026-11-19T18:29:46.435-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-11-19T18:29:46.995-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-19T18:29:46.997-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 0 ms. Found 0 JPA repository interfaces.
+2026-11-19T18:29:47.296-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-11-19T18:29:47.297-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-19T18:29:47.297-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.46]
+2026-11-19T18:29:47.344-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-11-19T18:29:47.344-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 905 ms
+2026-11-19T18:29:47.406-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-11-19T18:29:47.410-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-11-19T18:29:47.429-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-19T18:29:47.430-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Starting...
+2026-11-19T18:29:47.433-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-4 - Added connection conn30: url=jdbc:h2:mem:cidadeativa user=SA
+2026-11-19T18:29:47.434-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Start completed.
+2026-11-19T18:29:47.434-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-11-19T18:29:47.435-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-4)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-19T18:29:47.483-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-19T18:29:47.483-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-19T18:29:47.522-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-11-19T18:29:47.563-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-11-19T18:29:47.732-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:cidadeativa'
+2026-11-19T18:29:47.933-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.d.a.OptionalLiveReloadServer       : Unable to start LiveReload server
+2026-11-19T18:29:47.954-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+2026-11-19T18:29:47.959-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : Started ProblemasUrbanosApiApplication in 1.591 seconds (process running for 502.751)
+2026-11-19T18:29:47.960-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .ConditionEvaluationDeltaLoggingListener : Condition evaluation delta:
+
+
+==========================
+CONDITION EVALUATION DELTA
+==========================
+
+
+Positive matches:
+-----------------
+
+   OAuth2ClientWebSecurityAutoConfiguration.OAuth2SecurityFilterChainConfiguration matched:
+      - AllNestedConditions 2 matched 0 did not; NestedCondition on DefaultWebSecurityCondition.Beans @ConditionalOnMissingBean (types: org.springframework.security.web.SecurityFilterChain; SearchStrategy: all) did not find any beans; NestedCondition on DefaultWebSecurityCondition.Classes @ConditionalOnClass found required classes 'org.springframework.security.web.SecurityFilterChain', 'org.springframework.security.config.annotation.web.builders.HttpSecurity' (DefaultWebSecurityCondition)
+
+
+Negative matches:
+-----------------
+
+    None
+
+
+Exclusions:
+-----------
+
+    None
+
+
+Unconditional classes:
+----------------------
+
+    None
+
+
+
+2026-11-19T18:30:01.909-03:00  INFO 53836 --- [problemas-urbanos-api] [   File Watcher] rtingClassPathChangeChangedEventListener : Restarting due to 273 class path changes (273 additions, 0 deletions, 0 modifications)
+2026-11-19T18:30:01.913-03:00  INFO 53836 --- [problemas-urbanos-api] [      Thread-14] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-19T18:30:02.098-03:00  INFO 53836 --- [problemas-urbanos-api] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-11-19T18:30:02.102-03:00  INFO 53836 --- [problemas-urbanos-api] [      Thread-14] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-19T18:30:02.103-03:00  WARN 53836 --- [problemas-urbanos-api] [      Thread-14] o.s.b.f.support.DisposableBeanAdapter    : Invocation of destroy method failed on bean with name 'inMemoryDatabaseShutdownExecutor': org.h2.jdbc.JdbcSQLNonTransientConnectionException: Database is already closed (to disable automatic closing at VM shutdown, add ";DB_CLOSE_ON_EXIT=FALSE" to the db URL) [90121-232]
+2026-11-19T18:30:02.103-03:00  INFO 53836 --- [problemas-urbanos-api] [      Thread-14] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown initiated...
+2026-11-19T18:30:02.105-03:00  INFO 53836 --- [problemas-urbanos-api] [      Thread-14] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown completed.
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.6)
+
+2026-11-19T18:30:02.507-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : Starting ProblemasUrbanosApiApplication using Java 21.0.12.1 with PID 53836 (C:\Users\Saulo Bianchi\Downloads\urban-problems-main2-parte6b\urban-problems-main2\target\classes started by Saulo Bianchi in C:\Users\Saulo Bianchi\Downloads\urban-problems-main2-parte6b\urban-problems-main2)
+2026-11-19T18:30:02.512-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-11-19T18:30:10.386-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-19T18:30:12.400-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 2013 ms. Found 28 JPA repository interfaces.
+2026-11-19T18:30:14.604-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-11-19T18:30:14.605-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-19T18:30:14.605-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.46]
+2026-11-19T18:30:15.206-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-11-19T18:30:15.206-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 12675 ms
+2026-11-19T18:30:16.206-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-11-19T18:30:16.284-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-11-19T18:30:16.396-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-19T18:30:16.444-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Starting...
+2026-11-19T18:30:16.456-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-5 - Added connection conn40: url=jdbc:h2:mem:cidadeativa user=SA
+2026-11-19T18:30:16.456-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Start completed.
+2026-11-19T18:30:16.456-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-11-19T18:30:16.457-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-5)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-19T18:30:29.966-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-19T18:30:30.126-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-19T18:30:31.678-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.problemasurbanos.security.Papeis     : Administradores definidos em app.admins: 1 e-mail(s). Cadastre essas contas antes de abrir o sistema ao publico: o cadastro por senha nao confirma a posse do e-mail.
+2026-11-19T18:30:33.945-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-11-19T18:30:34.115-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-11-19T18:30:35.226-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:cidadeativa'
+2026-11-19T18:30:35.327-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.d.a.OptionalLiveReloadServer       : Unable to start LiveReload server
+2026-11-19T18:30:35.358-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+2026-11-19T18:30:35.366-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : Started ProblemasUrbanosApiApplication in 33.105 seconds (process running for 550.158)
+2026-11-19T18:30:35.987-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.CatalogoCategoriasSeeder   : Catalogo de categorias: 54 categoria(s) nova(s) adicionada(s).
+2026-11-19T18:30:38.241-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoSeeder            : Dados de DEMONSTRACAO carregados (5 pessoas, 10 ocorrencias) com senhas conhecidas. Nao use em producao: ative o perfil prod (app.seed.ativo=false). Equipe: admin@cidadeativa.com / morador: maria@exemplo.com / senha dos moradores: Demo@1234
+2026-11-19T18:30:40.960-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 13: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:30:42.600-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 35: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:30:43.683-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 44: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:30:43.691-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 45: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:30:43.905-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 50: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:30:44.287-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 58: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:30:44.542-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Seed de volume concluído: pessoasExtras=6, ocorrencias=54 (encerradas=18, emAndamento=12, abertas=0, atrasadas=24), avaliacoes=5, apoios=131, avisos=3
+2026-11-19T18:30:44.592-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.ServicoPublicoSeeder       : Catalogo de servicos publicos: 9 servico(s) novo(s) adicionado(s).
+2026-11-19T18:30:44.593-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.security.SecurityConfig            : Login social ATIVO: github. URI de redirecionamento a cadastrar no provedor: http://localhost:8081/login/oauth2/code/github (abra o sistema por http://localhost:8081/)
+2026-11-19T18:30:44.593-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.security.SecurityConfig            : Login social ATIVO: google. URI de redirecionamento a cadastrar no provedor: http://localhost:8081/login/oauth2/code/google (abra o sistema por http://localhost:8081/)
+2026-11-19T18:30:44.594-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .ConditionEvaluationDeltaLoggingListener : Condition evaluation delta:
+
+
+==========================
+CONDITION EVALUATION DELTA
+==========================
+
+
+Positive matches:
+-----------------
+
+   AtrasoScheduler matched:
+      - @ConditionalOnProperty (app.atraso.agendado=true) matched (OnPropertyCondition)
+
+   DadosDemoSeeder matched:
+      - @ConditionalOnProperty (app.seed.ativo=true) matched (OnPropertyCondition)
+
+   DadosDemoVolumeSeeder matched:
+      - @ConditionalOnProperty (app.seed.ativo=true) matched (OnPropertyCondition)
+
+
+Negative matches:
+-----------------
+
+   OAuth2ClientWebSecurityAutoConfiguration.OAuth2SecurityFilterChainConfiguration:
+      Did not match:
+         - AllNestedConditions 1 matched 1 did not; NestedCondition on DefaultWebSecurityCondition.Beans @ConditionalOnMissingBean (types: org.springframework.security.web.SecurityFilterChain; SearchStrategy: all) found beans of type 'org.springframework.security.web.SecurityFilterChain' filterChain; NestedCondition on DefaultWebSecurityCondition.Classes @ConditionalOnClass found required classes 'org.springframework.security.web.SecurityFilterChain', 'org.springframework.security.config.annotation.web.builders.HttpSecurity' (DefaultWebSecurityCondition)
+
+
+Exclusions:
+-----------
+
+    None
+
+
+Unconditional classes:
+----------------------
+
+    None
+
+
+
+2026-11-19T18:33:30.457-03:00  INFO 53836 --- [problemas-urbanos-api] [   File Watcher] rtingClassPathChangeChangedEventListener : Restarting due to 276 class path changes (0 additions, 273 deletions, 3 modifications)
+2026-11-19T18:33:30.459-03:00  INFO 53836 --- [problemas-urbanos-api] [      Thread-18] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-19T18:33:30.529-03:00  INFO 53836 --- [problemas-urbanos-api] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-11-19T18:33:30.539-03:00  INFO 53836 --- [problemas-urbanos-api] [      Thread-18] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-19T18:33:30.540-03:00  WARN 53836 --- [problemas-urbanos-api] [      Thread-18] o.s.b.f.support.DisposableBeanAdapter    : Invocation of destroy method failed on bean with name 'inMemoryDatabaseShutdownExecutor': org.h2.jdbc.JdbcSQLNonTransientConnectionException: Database is already closed (to disable automatic closing at VM shutdown, add ";DB_CLOSE_ON_EXIT=FALSE" to the db URL) [90121-232]
+2026-11-19T18:33:30.540-03:00  INFO 53836 --- [problemas-urbanos-api] [      Thread-18] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Shutdown initiated...
+2026-11-19T18:33:30.541-03:00  INFO 53836 --- [problemas-urbanos-api] [      Thread-18] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Shutdown completed.
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.6)
+
+2026-11-19T18:33:30.764-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : Starting ProblemasUrbanosApiApplication using Java 21.0.12.1 with PID 53836 (C:\Users\Saulo Bianchi\Downloads\urban-problems-main2-parte6b\urban-problems-main2\target\classes started by Saulo Bianchi in C:\Users\Saulo Bianchi\Downloads\urban-problems-main2-parte6b\urban-problems-main2)
+2026-11-19T18:33:30.765-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-11-19T18:33:31.303-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-19T18:33:31.306-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 0 ms. Found 0 JPA repository interfaces.
+2026-11-19T18:33:31.505-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-11-19T18:33:31.506-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-19T18:33:31.507-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.46]
+2026-11-19T18:33:31.559-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-11-19T18:33:31.559-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 784 ms
+2026-11-19T18:33:31.633-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-11-19T18:33:31.638-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-11-19T18:33:31.669-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-19T18:33:31.671-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Starting...
+2026-11-19T18:33:31.675-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-6 - Added connection conn50: url=jdbc:h2:mem:cidadeativa user=SA
+2026-11-19T18:33:31.675-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Start completed.
+2026-11-19T18:33:31.676-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-11-19T18:33:31.677-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-6)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-19T18:33:31.737-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-19T18:33:31.737-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-19T18:33:31.771-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-11-19T18:33:31.797-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-11-19T18:33:31.935-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:cidadeativa'
+2026-11-19T18:33:32.088-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.d.a.OptionalLiveReloadServer       : Unable to start LiveReload server
+2026-11-19T18:33:32.109-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+2026-11-19T18:33:32.117-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : Started ProblemasUrbanosApiApplication in 1.426 seconds (process running for 726.909)
+2026-11-19T18:33:32.120-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .ConditionEvaluationDeltaLoggingListener : Condition evaluation delta:
+
+
+==========================
+CONDITION EVALUATION DELTA
+==========================
+
+
+Positive matches:
+-----------------
+
+   OAuth2ClientWebSecurityAutoConfiguration.OAuth2SecurityFilterChainConfiguration matched:
+      - AllNestedConditions 2 matched 0 did not; NestedCondition on DefaultWebSecurityCondition.Beans @ConditionalOnMissingBean (types: org.springframework.security.web.SecurityFilterChain; SearchStrategy: all) did not find any beans; NestedCondition on DefaultWebSecurityCondition.Classes @ConditionalOnClass found required classes 'org.springframework.security.web.SecurityFilterChain', 'org.springframework.security.config.annotation.web.builders.HttpSecurity' (DefaultWebSecurityCondition)
+
+
+Negative matches:
+-----------------
+
+    None
+
+
+Exclusions:
+-----------
+
+    None
+
+
+Unconditional classes:
+----------------------
+
+    None
+
+
+
+2026-11-19T18:33:44.457-03:00  INFO 53836 --- [problemas-urbanos-api] [   File Watcher] rtingClassPathChangeChangedEventListener : Restarting due to 273 class path changes (273 additions, 0 deletions, 0 modifications)
+2026-11-19T18:33:44.459-03:00  INFO 53836 --- [problemas-urbanos-api] [      Thread-22] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-19T18:33:44.516-03:00  INFO 53836 --- [problemas-urbanos-api] [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-11-19T18:33:44.518-03:00  INFO 53836 --- [problemas-urbanos-api] [      Thread-22] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-19T18:33:44.519-03:00  WARN 53836 --- [problemas-urbanos-api] [      Thread-22] o.s.b.f.support.DisposableBeanAdapter    : Invocation of destroy method failed on bean with name 'inMemoryDatabaseShutdownExecutor': org.h2.jdbc.JdbcSQLNonTransientConnectionException: Database is already closed (to disable automatic closing at VM shutdown, add ";DB_CLOSE_ON_EXIT=FALSE" to the db URL) [90121-232]
+2026-11-19T18:33:44.519-03:00  INFO 53836 --- [problemas-urbanos-api] [      Thread-22] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Shutdown initiated...
+2026-11-19T18:33:44.521-03:00  INFO 53836 --- [problemas-urbanos-api] [      Thread-22] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Shutdown completed.
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.6)
+
+2026-11-19T18:33:44.803-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : Starting ProblemasUrbanosApiApplication using Java 21.0.12.1 with PID 53836 (C:\Users\Saulo Bianchi\Downloads\urban-problems-main2-parte6b\urban-problems-main2\target\classes started by Saulo Bianchi in C:\Users\Saulo Bianchi\Downloads\urban-problems-main2-parte6b\urban-problems-main2)
+2026-11-19T18:33:44.803-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : No active profile set, falling back to 1 default profile: "default"
+2026-11-19T18:33:46.835-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-19T18:33:47.304-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 465 ms. Found 28 JPA repository interfaces.
+2026-11-19T18:33:47.777-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-11-19T18:33:47.778-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-19T18:33:47.778-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.46]
+2026-11-19T18:33:47.965-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-11-19T18:33:47.965-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 3156 ms
+2026-11-19T18:33:48.167-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-11-19T18:33:48.191-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-11-19T18:33:48.253-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-19T18:33:48.259-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-7 - Starting...
+2026-11-19T18:33:48.261-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.pool.HikariPool        : HikariPool-7 - Added connection conn60: url=jdbc:h2:mem:cidadeativa user=SA
+2026-11-19T18:33:48.261-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] com.zaxxer.hikari.HikariDataSource       : HikariPool-7 - Start completed.
+2026-11-19T18:33:48.262-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] org.hibernate.orm.deprecation            : HHH90000025: H2Dialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2026-11-19T18:33:48.263-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-7)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-19T18:33:49.726-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-19T18:33:49.806-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-19T18:33:50.712-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.problemasurbanos.security.Papeis     : Administradores definidos em app.admins: 1 e-mail(s). Cadastre essas contas antes de abrir o sistema ao publico: o cadastro por senha nao confirma a posse do e-mail.
+2026-11-19T18:33:52.852-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-11-19T18:33:53.005-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-11-19T18:33:54.889-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.a.h2.H2ConsoleAutoConfiguration    : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:cidadeativa'
+2026-11-19T18:33:55.281-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.d.a.OptionalLiveReloadServer       : Unable to start LiveReload server
+2026-11-19T18:33:55.305-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path '/'
+2026-11-19T18:33:55.310-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.ProblemasUrbanosApiApplication     : Started ProblemasUrbanosApiApplication in 10.639 seconds (process running for 750.103)
+2026-11-19T18:33:57.751-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoSeeder            : Dados de DEMONSTRACAO carregados (5 pessoas, 10 ocorrencias) com senhas conhecidas. Nao use em producao: ative o perfil prod (app.seed.ativo=false). Equipe: admin@cidadeativa.com / morador: maria@exemplo.com / senha dos moradores: Demo@1234
+2026-11-19T18:33:58.016-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.CatalogoCategoriasSeeder   : Catalogo de categorias: 54 categoria(s) nova(s) adicionada(s).
+2026-11-19T18:33:58.158-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.ServicoPublicoSeeder       : Catalogo de servicos publicos: 9 servico(s) novo(s) adicionado(s).
+2026-11-19T18:33:59.988-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 13: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:34:01.518-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 35: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:34:02.095-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 44: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:34:02.109-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 45: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:34:02.410-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 50: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:34:03.205-03:00  WARN 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Falha ao criar ocorrência 58: Sua conta está bloqueada para novas solicitações até 19/12/2026.
+2026-11-19T18:34:03.619-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.service.DadosDemoVolumeSeeder      : Seed de volume concluído: pessoasExtras=6, ocorrencias=54 (encerradas=18, emAndamento=12, abertas=0, atrasadas=24), avaliacoes=5, apoios=131, avisos=3
+2026-11-19T18:34:03.626-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.security.SecurityConfig            : Login social ATIVO: github. URI de redirecionamento a cadastrar no provedor: http://localhost:8081/login/oauth2/code/github (abra o sistema por http://localhost:8081/)
+2026-11-19T18:34:03.626-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] c.p.p.security.SecurityConfig            : Login social ATIVO: google. URI de redirecionamento a cadastrar no provedor: http://localhost:8081/login/oauth2/code/google (abra o sistema por http://localhost:8081/)
+2026-11-19T18:34:03.631-03:00  INFO 53836 --- [problemas-urbanos-api] [  restartedMain] .ConditionEvaluationDeltaLoggingListener : Condition evaluation delta:
+
+
+==========================
+CONDITION EVALUATION DELTA
+==========================
+
+
+Positive matches:
+-----------------
+
+   AtrasoScheduler matched:
+      - @ConditionalOnProperty (app.atraso.agendado=true) matched (OnPropertyCondition)
+
+   DadosDemoSeeder matched:
+      - @ConditionalOnProperty (app.seed.ativo=true) matched (OnPropertyCondition)
+
+   DadosDemoVolumeSeeder matched:
+      - @ConditionalOnProperty (app.seed.ativo=true) matched (OnPropertyCondition)
+
+
+Negative matches:
+-----------------
+
+   OAuth2ClientWebSecurityAutoConfiguration.OAuth2SecurityFilterChainConfiguration:
+      Did not match:
+         - AllNestedConditions 1 matched 1 did not; NestedCondition on DefaultWebSecurityCondition.Beans @ConditionalOnMissingBean (types: org.springframework.security.web.SecurityFilterChain; SearchStrategy: all) found beans of type 'org.springframework.security.web.SecurityFilterChain' filterChain; NestedCondition on DefaultWebSecurityCondition.Classes @ConditionalOnClass found required classes 'org.springframework.security.web.SecurityFilterChain', 'org.springframework.security.config.annotation.web.builders.HttpSecurity' (DefaultWebSecurityCondition)
+
+
+Exclusions:
+-----------
+
+    None
+
+
+Unconditional classes:
+----------------------
+
+    None
+
+
+
