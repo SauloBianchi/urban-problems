@@ -30,7 +30,10 @@ import java.util.concurrent.atomic.AtomicInteger;
  * e troca o envio de e-mail por uma captura do codigo gerado.
  * Administrador dos testes: admin@teste.com.
  */
-@SpringBootTest(properties = "spring.config.import=optional:file:./nao-existe-nos-testes.properties")
+@SpringBootTest(properties = {
+        "spring.config.import=optional:file:./nao-existe-nos-testes.properties",
+        "spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientAutoConfiguration"
+})
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Import(TesteBase.Config.class)
@@ -82,17 +85,59 @@ public abstract class TesteBase {
     @Autowired protected ApoioRepository apoioRepository;
     @Autowired protected NotificacaoRepository notificacaoRepository;
     @Autowired protected CategoriaRepository categoriaRepository;
+    @Autowired protected EquipeRepository equipeRepository;
+    @Autowired protected BairroRepository bairroRepository;
+    @Autowired protected EquipamentoRepository equipamentoRepository;
+    @Autowired protected ObraRepository obraRepository;
+    @Autowired protected ObraAtualizacaoRepository obraAtualizacaoRepository;
+    @Autowired protected ArquivoRepository arquivoRepository;
+    @Autowired protected SecretariaRepository secretariaRepository;
+    @Autowired protected FuncionarioRepository funcionarioRepository;
+    @Autowired protected AvaliacaoRepository avaliacaoRepository;
+    @Autowired protected AvaliacaoService avaliacaoService;
+    @Autowired protected PreferenciaNotificacaoRepository preferenciaRepository;
+    @Autowired protected AtribuicaoService atribuicaoService;
+    @Autowired protected InfraestruturaRepository infraestruturaRepository;
+    @Autowired protected IntervencaoRepository intervencaoRepository;
+    @Autowired protected UsoMaterialRepository usoMaterialRepository;
+    @Autowired protected AvisoRepository avisoRepository;
+    @Autowired protected ServicoPublicoRepository servicoPublicoRepository;
+    @Autowired protected AtividadeProgramadaRepository atividadeRepository;
+    @Autowired protected FiscalizacaoRepository fiscalizacaoRepository;
+    @Autowired protected FiscalizacaoHistoricoRepository fiscalizacaoHistoricoRepository;
+    @Autowired protected OcorrenciaDetalheRepository ocorrenciaDetalheRepository;
+    @Autowired protected HistoricoAlteracaoRepository historicoAlteracaoRepository;
 
     // Categorias sao mantidas (vem do seed); o resto e apagado respeitando as chaves estrangeiras
     @BeforeEach
     void limparBanco() {
+        atividadeRepository.deleteAll();        // atividades apontam para bairros, equipes e secretarias
+        avisoRepository.deleteAll();            // avisos apontam para bairros, secretarias, obras e servicos (a juncao aviso_bairros sai junto)
+        servicoPublicoRepository.deleteAll();   // servicos apontam para secretarias
+        usoMaterialRepository.deleteAll();      // materiais apontam para obras, intervencoes e equipes
+        intervencaoRepository.deleteAll();      // intervencoes apontam para infraestruturas, obras, solicitacoes e equipes
+        fiscalizacaoHistoricoRepository.deleteAll(); // historico e arquivos apontam para a fiscalizacao
+        arquivoRepository.deleteAll();          // fotos e documentos apontam para equipamentos, obras e infraestruturas
+        fiscalizacaoRepository.deleteAll();     // fiscalizacoes apontam para bairros e solicitacoes (apagadas depois)
+        obraAtualizacaoRepository.deleteAll();
+        obraRepository.deleteAll();
+        equipamentoRepository.deleteAll();
+        avaliacaoRepository.deleteAll();
+        preferenciaRepository.deleteAll();
+        funcionarioRepository.deleteAll();
         atualizacaoRepository.deleteAll();
         anexoRepository.deleteAll();
         apoioRepository.deleteAll();
         notificacaoRepository.deleteAll();
+        ocorrenciaDetalheRepository.deleteAll(); // detalhes apontam para a solicitacao e para a secretaria
+        historicoAlteracaoRepository.deleteAll();
         solicitacaoRepository.deleteAll();
+        infraestruturaRepository.deleteAll(); // depois das solicitacoes (que apontam para ela) e antes dos bairros
         problemaRepository.deleteAll();
         pessoaRepository.deleteAll();
+        bairroRepository.deleteAll();     // depois de pessoas e problemas, que apontam para o bairro
+        secretariaRepository.deleteAll();
+        equipeRepository.deleteAll(); // depois das solicitacoes e dos funcionarios, que apontam para a equipe
     }
 
     // ---------- fabricas ----------

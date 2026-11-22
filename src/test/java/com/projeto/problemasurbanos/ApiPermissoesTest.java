@@ -37,10 +37,10 @@ class ApiPermissoesTest extends TesteBase {
     @Test
     void cadastroEPublicoGuardaEmailEmMinusculasENuncaDevolveASenha() throws Exception {
         mvc.perform(post("/pessoas").contentType(MediaType.APPLICATION_JSON)
-                        .content(cadastroJson("MARIA.Souza@Teste.com", "384.912.408-11", SENHA)))
+                        .content(cadastroJson("MARIA.Souza@Teste.com", "246.813.579-28", SENHA)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.email").value("maria.souza@teste.com"))
-                .andExpect(jsonPath("$.cpf").value("38491240811"))
+                .andExpect(jsonPath("$.cpf").value("24681357928"))
                 .andExpect(jsonPath("$.doisFatoresAtivo").value(true))
                 .andExpect(jsonPath("$.senha").doesNotExist())
                 .andExpect(jsonPath("$.senhaHash").doesNotExist());
@@ -48,23 +48,23 @@ class ApiPermissoesTest extends TesteBase {
 
     @Test
     void cadastroRejeitaDadosInvalidosEDuplicados() throws Exception {
-        String ok = cadastroJson("ok@teste.com", "11122233344", SENHA);
+        String ok = cadastroJson("ok@teste.com", "11144477735", SENHA);
         mvc.perform(post("/pessoas").contentType(MediaType.APPLICATION_JSON).content(ok)).andExpect(status().isCreated());
 
         // e-mail repetido e CPF repetido
         mvc.perform(post("/pessoas").contentType(MediaType.APPLICATION_JSON)
-                .content(cadastroJson("ok@teste.com", "55566677788", SENHA))).andExpect(status().isBadRequest());
+                .content(cadastroJson("ok@teste.com", "39053344705", SENHA))).andExpect(status().isBadRequest());
         mvc.perform(post("/pessoas").contentType(MediaType.APPLICATION_JSON)
-                .content(cadastroJson("outro@teste.com", "111.222.333-44", SENHA))).andExpect(status().isBadRequest());
+                .content(cadastroJson("outro@teste.com", "111.444.777-35", SENHA))).andExpect(status().isBadRequest());
         // CPF curto, e-mail invalido, senha curta e senha ausente
         mvc.perform(post("/pessoas").contentType(MediaType.APPLICATION_JSON)
                 .content(cadastroJson("a@teste.com", "123", SENHA))).andExpect(status().isBadRequest());
         mvc.perform(post("/pessoas").contentType(MediaType.APPLICATION_JSON)
-                .content(cadastroJson("sem-arroba", "22233344455", SENHA))).andExpect(status().isBadRequest());
+                .content(cadastroJson("sem-arroba", "16899535009", SENHA))).andExpect(status().isBadRequest());
         mvc.perform(post("/pessoas").contentType(MediaType.APPLICATION_JSON)
-                .content(cadastroJson("b@teste.com", "33344455566", "1234567"))).andExpect(status().isBadRequest());
+                .content(cadastroJson("b@teste.com", "93541134780", "1234567"))).andExpect(status().isBadRequest());
         mvc.perform(post("/pessoas").contentType(MediaType.APPLICATION_JSON)
-                .content(cadastroJson("c@teste.com", "44455566677", ""))).andExpect(status().isBadRequest());
+                .content(cadastroJson("c@teste.com", "12345678909", ""))).andExpect(status().isBadRequest());
     }
 
     @Test
