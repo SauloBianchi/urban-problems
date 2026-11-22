@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Obra · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="layout">
+    <aside id="sidebar"></aside>
+    <div class="staff-main">
+      <div id="shell-top"></div>
+      <main class="container page ">
+
+        <a class="crumb" href="obras.html"><span id="voltar"></span>Obras e melhorias</a>
+        <div id="conteudo" aria-live="polite"><div class="skel"></div><div class="skel mt-16"></div></div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script src="obras-form.js"></script>
+  <script>
+    (async function () {
+      const { $, esc, icon, api, init, erroTexto, toast, confirmar, dia, state } = CA;
+      await init({ auth: 'user', shell: 'auto', active: 'obras', activeStaff: 'obras' });
+      const admin = !!(state.me && state.me.admin);
+      const id = Number(new URLSearchParams(location.search).get('id'));
+      if (!id) { location.replace('obras.html'); return; }
+      $('#voltar').innerHTML = icon('chevright', 16).replace('class="ic"', 'class="ic flip"');
+      const CLASSE = { PLANEJADA: 'info', EM_ANDAMENTO: 'warn', CONCLUIDA: 'ok', SUSPENSA: 'danger', CANCELADA: 'mute' };
+      const ROTULO = { PLANEJADA: 'Planejada', EM_ANDAMENTO: 'Em andamento', CONCLUIDA: 'Concluída', SUSPENSA: 'Suspensa', CANCELADA: 'Cancelada' };
+      // espelho das transicoes validadas no backend (o backend e quem decide; aqui so evita oferecer opcao invalida)
+      const PROXIMOS = { PLANEJADA: ['EM_ANDAMENTO', 'CANCELADA'], EM_ANDAMENTO: ['CONCLUIDA', 'SUSPENSA', 'CANCELADA'], SUSPENSA: ['EM_ANDAMENTO', 'CANCELADA'], CONCLUIDA: [], CANCELADA: [] };
+      const CAT_ARQ = [['FOTO', 'Foto'], ['FOTO_ANTES', 'Foto – antes'], ['FOTO_DEPOIS', 'Foto – depois'], ['LAUDO_TECNICO', 'Laudo técnico'], ['RELATORIO_VISTORIA', 'Relatório de vistoria'],
+        ['AUTORIZACAO', 'Autorização'], ['DOCUMENTO_OBRA', 'Documento de obra'], ['REGISTRO_MANUTENCAO', 'Registro de manutenção'], ['COMPROVANTE', 'Comprovante'], ['OUTRO', 'Outro documento']];
+      const dh = s => { const d = new Date(s); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
+      const tam = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+      let o;
+
+      function desenhar() {
+        document.title = o.titulo + ' · Cidade Ativa';
+        const fotos = (o.arquivos || []).filter(a => a.imagem), docs = (o.arquivos || []).filter(a => !a.imagem);
+        const prox = PROXIMOS[o.status];
+        $('#conteudo').innerHTML =
+          '<div class="page-head ai-start"><div><div class="row wrap gap-8 mb-8"><span class="status ' + CLASSE[o.status] + '">' + esc(o.statusRotulo) + '</span>' +
+          (o.atrasada ? '<span class="status danger">Prazo vencido</span>' : '') + (!o.publica ? '<span class="status mute">Não pública</span>' : '') + '</div>' +
+          '<h1>' + esc(o.titulo) + '</h1>' +
+          '<div class="head-meta"><span class="row gap-8">' + icon('pin', 16) + esc([o.bairroNome, o.endereco].filter(Boolean).join(' · ') || 'Local não informado') + '</span></div></div>' +
+          (admin ? '<div class="row wrap gap-8"><a class="btn" href="relacionados.html?tipo=obra&id=' + o.id + '">Relacionados</a><button class="btn" id="editar"' + (o.status === 'CONCLUIDA' || o.status === 'CANCELADA' ? ' disabled' : '') + '>Editar</button>' +
+            (o.status === 'PLANEJADA' || o.status === 'CANCELADA' ? '<button class="btn danger" id="excluir">Excluir</button>' : '') + '</div>' : '') + '</div>' +
+          '<div class="split"><div class="stack-lg">' +
+            '<div class="card panel"><h3>Sobre a obra</h3>' + (o.descricao ? '<p class="pre-wrap">' + esc(o.descricao) + '</p>' : '<p class="muted">Sem descrição.</p>') + '</div>' +
+            '<div class="card panel"><h3>Andamento</h3>' + (o.atualizacoes && o.atualizacoes.length ? '<ul class="timeline">' + o.atualizacoes.slice().reverse().map(a =>
+              '<li class="' + (a.statusNovo ? 't-status' : '') + '"><div class="meta">' + dh(a.data) + (a.autor ? ' · ' + esc(a.autor) : '') + '</div>' +
+              (a.statusNovo ? '<div><span class="status ' + CLASSE[a.statusNovo] + '">' + esc(a.statusNovoRotulo) + '</span></div>' : '') +
+              '<div class="txt">' + esc(a.texto) + '</div></li>').join('') + '</ul>' : '<p class="muted">Ainda sem atualizações.</p>') + '</div>' +
+            '<div class="card panel"><h3>Fotos</h3>' + (fotos.length ? '<div class="gallery">' + fotos.map(a =>
+              '<figure class="gal"><a href="' + a.url + '" target="_blank" rel="noopener"><img src="' + a.url + '" alt="' + esc(a.titulo) + '" loading="lazy"></a>' +
+              '<figcaption>' + esc(a.categoriaRotulo) + (a.publico ? '' : ' · interno') + '</figcaption>' + (admin ? '<button class="btn sm danger" data-rm="' + a.id + '">Remover</button>' : '') + '</figure>').join('') + '</div>' : '<p class="muted">Ainda não há fotos.</p>') + '</div>' +
+            '<div class="card panel"><h3>Documentos</h3>' + (docs.length ? '<ul class="lista-docs">' + docs.map(a =>
+              '<li><a href="' + a.url + '" target="_blank" rel="noopener">' + icon('clipboard', 14) + ' ' + esc(a.titulo) + '</a> <span class="muted">' + esc(a.categoriaRotulo) + ' · ' + tam(a.tamanho) + (a.publico ? '' : ' · interno') + '</span>' +
+              (admin ? ' <button class="btn sm danger" data-rm="' + a.id + '">Remover</button>' : '') + '</li>').join('') + '</ul>' : '<p class="muted">Nenhum documento anexado.</p>') + '</div>' +
+          '</div><div class="side-sticky">' +
+            '<div class="card panel"><h3>Resumo</h3><dl class="kv">' +
+              '<dt>Situação</dt><dd>' + esc(o.statusRotulo) + '</dd>' +
+              '<dt>Início</dt><dd>' + (o.dataInicio ? dia(o.dataInicio) : '—') + '</dd>' +
+              '<dt>Previsão</dt><dd>' + (o.previsaoConclusao ? dia(o.previsaoConclusao) : '—') + '</dd>' +
+              (o.dataConclusao ? '<dt>Concluída em</dt><dd>' + dia(o.dataConclusao) + '</dd>' : '') +
+              '<dt>Secretaria</dt><dd>' + esc(o.secretariaNome || '—') + '</dd>' +
+              '<dt>Equipe</dt><dd>' + esc(o.equipeNome || '—') + '</dd></dl></div>' +
+            (admin ? '<div class="card panel"><h3>Registrar atualização</h3>' +
+              (prox.length || o.status === 'EM_ANDAMENTO' || o.status === 'PLANEJADA' || o.status === 'SUSPENSA' ?
+                '<form id="f-at"><label class="field"><span class="label">O que aconteceu</span><textarea class="textarea" id="at-texto" maxlength="1000" placeholder="Ex.: Equipe mobilizada, início da fresagem."></textarea></label>' +
+                '<label class="field"><span class="label">Mudar a situação</span><select class="select" id="at-status"><option value="">Manter ' + esc(o.statusRotulo.toLowerCase()) + '</option>' +
+                prox.map(s => '<option value="' + s + '">' + esc(ROTULO[s]) + '</option>').join('') + '</select></label>' +
+                '<div id="at-erro" class="alert danger mt-12" role="alert" hidden></div><button class="btn primary block mt-16" type="submit">Registrar</button></form>'
+                : '<p class="muted">Obra ' + esc(o.statusRotulo.toLowerCase()) + ': não recebe novas atualizações.</p>') + '</div>' +
+            '<div class="card panel"><h3>Enviar foto ou documento</h3><form id="f-arq">' +
+              '<label class="field"><span class="label">Tipo</span><select class="select" id="ar-cat">' + CAT_ARQ.map(c => '<option value="' + c[0] + '">' + esc(c[1]) + '</option>').join('') + '</select></label>' +
+              '<label class="field"><span class="label">Título <small>opcional</small></span><input class="input" id="ar-titulo" maxlength="150"></label>' +
+              '<label class="field"><span class="label">Quem pode ver</span><select class="select" id="ar-pub"><option value="true">Moradores e equipe</option><option value="false">Só a equipe</option></select></label>' +
+              '<label class="field"><span class="label">Arquivo</span><input class="input" id="ar-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><div class="hint">Fotos: JPG, PNG ou WEBP até 5 MB. Documentos: também PDF, até 10 MB.</div></label>' +
+              '<div id="ar-erro" class="alert danger mt-12" role="alert" hidden></div><button class="btn block mt-16" type="submit">Enviar</button></form></div>' : '') +
+          '</div></div>';
+        ligar();
+      }
+
+      function ligar() {
+        if (!admin) return;
+        const ed = $('#editar');
+        if (ed) ed.addEventListener('click', async function () {
+          try { const corpo = await ObrasUI.formObra(o); if (!corpo) return; o = await api('/obras/' + id, { method: 'PUT', body: corpo }); desenhar(); toast('Obra atualizada.', 'ok'); }
+          catch (e) { toast(erroTexto(e), 'erro'); }
+        });
+        const ex = $('#excluir');
+        if (ex) ex.addEventListener('click', async function () {
+          if (!(await confirmar({ titulo: 'Excluir esta obra?', texto: 'O histórico, as fotos e os documentos dela também serão apagados.', ok: 'Excluir', perigo: true }))) return;
+          try { await api('/obras/' + id, { method: 'DELETE' }); location.href = 'obras.html'; } catch (e) { toast(erroTexto(e), 'erro'); }
+        });
+        const fa = $('#f-at');
+        if (fa) fa.addEventListener('submit', async function (ev) {
+          ev.preventDefault(); const er = $('#at-erro'); er.hidden = true;
+          const texto = $('#at-texto').value.trim(), novo = $('#at-status').value;
+          if (texto.length < 3) { er.textContent = 'Escreva o que aconteceu (pelo menos 3 caracteres).'; er.hidden = false; return; }
+          try { o = await api('/obras/' + id + '/atualizacoes', { method: 'POST', body: { texto: texto, novoStatus: novo || null } }); desenhar(); toast('Atualização registrada.', 'ok'); }
+          catch (e) { er.textContent = erroTexto(e); er.hidden = false; }
+        });
+        const fr = $('#f-arq');
+        if (fr) fr.addEventListener('submit', async function (ev) {
+          ev.preventDefault(); const er = $('#ar-erro'); er.hidden = true;
+          const arq = $('#ar-file').files[0];
+          if (!arq) { er.textContent = 'Escolha um arquivo.'; er.hidden = false; return; }
+          const fd = new FormData(); fd.append('arquivo', arq); fd.append('categoria', $('#ar-cat').value);
+          fd.append('titulo', $('#ar-titulo').value.trim()); fd.append('publico', $('#ar-pub').value);
+          try { await api('/obras/' + id + '/arquivos', { method: 'POST', form: fd }); await carregar(); toast('Arquivo enviado.', 'ok'); }
+          catch (e) { er.textContent = erroTexto(e); er.hidden = false; }
+        });
+        document.querySelectorAll('[data-rm]').forEach(function (b) {
+          b.addEventListener('click', async function () {
+            try { await api('/arquivos/' + b.dataset.rm, { method: 'DELETE' }); await carregar(); toast('Arquivo removido.', 'ok'); } catch (e) { toast(erroTexto(e), 'erro'); }
+          });
+        });
+      }
+
+      async function carregar() {
+        try { o = await api('/obras/' + id); desenhar(); }
+        catch (e) { $('#conteudo').innerHTML = '<div class="alert danger">' + esc(erroTexto(e)) + '</div>'; }
+      }
+      await carregar();
+    })();
+  </script>
+</body>
+</html>

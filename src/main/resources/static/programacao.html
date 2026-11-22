@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Programação de serviços · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="layout">
+    <aside id="sidebar"></aside>
+    <div class="staff-main">
+      <div id="shell-top"></div>
+      <main class="container page ">
+        <div class="page-head"><div><h1>Programação de serviços</h1><p id="sub">O que a prefeitura planejou fazer: poda, limpeza, manutenção e inspeções, por data e bairro.</p></div>
+          <button class="btn primary" id="novo" hidden></button></div>
+        <div class="row gap-8 mb-16" role="tablist" aria-label="Visão"><button class="chip on" id="aba-lista" role="tab" aria-selected="true">Lista</button><button class="chip" id="aba-cal" role="tab" aria-selected="false">Calendário</button></div>
+        <div class="toolbar">
+          <div class="input-wrap search grow"><input class="input" id="busca" type="search" placeholder="Buscar por título ou local" aria-label="Buscar"><span class="lupa" id="lupa"></span></div>
+          <select class="select" id="f-tipo" aria-label="Tipo"></select>
+          <select class="select" id="f-sit" aria-label="Situação"></select>
+          <select class="select" id="f-bairro" aria-label="Bairro"></select>
+        </div>
+        <div class="row gap-8 mb-16" id="extra" hidden><label class="chip" id="chip-todas"><input type="checkbox" id="todas" class="sr-only"> Mostrar também as não públicas e as canceladas</label></div>
+        <div id="vista-cal" hidden>
+          <div class="cal-nav"><button class="btn sm" id="mes-ant" aria-label="Mês anterior">‹</button><h2 id="mes-titulo"></h2><button class="btn sm" id="mes-prox" aria-label="Próximo mês">›</button></div>
+          <div class="cal-grid" id="cal-grade"></div>
+          <h3 id="dia-titulo" class="mb-8"></h3>
+        </div>
+        <div class="ob-grid" id="grade" aria-live="polite"><div class="skel"></div><div class="skel"></div></div>
+        <div class="pager" id="pager" hidden></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+      const { $, esc, icon, api, init, erroTexto, toast, confirmar, formModal, dia, state } = CA;
+      await init({ auth: 'user', shell: 'auto', active: 'programacao', activeStaff: 'programacao' });
+      const admin = !!(state.me && state.me.admin);
+      const TIPOS = [['PODA', 'Poda'], ['LIMPEZA', 'Limpeza'], ['MANUTENCAO_VIAS', 'Manutenção de vias'], ['MANUTENCAO_PRACAS', 'Manutenção de praças'], ['INSPECAO', 'Inspeção'], ['OUTRO', 'Outro']];
+      const SITS = [['PROGRAMADA', 'Programada'], ['EM_ANDAMENTO', 'Em andamento'], ['CONCLUIDA', 'Concluída'], ['CANCELADA', 'Cancelada']];
+      const CLASSE_SIT = { PROGRAMADA: 'info', EM_ANDAMENTO: 'warn', CONCLUIDA: 'ok', CANCELADA: 'mute' };
+      const PRIO = [['BAIXA', 'Baixa'], ['MEDIA', 'Média'], ['ALTA', 'Alta']];
+      const SEGUINTES = { PROGRAMADA: [['EM_ANDAMENTO', 'Iniciar'], ['CONCLUIDA', 'Concluir'], ['CANCELADA', 'Cancelar']], EM_ANDAMENTO: [['CONCLUIDA', 'Concluir'], ['PROGRAMADA', 'Voltar p/ programada'], ['CANCELADA', 'Cancelar']] };
+      $('#lupa').innerHTML = icon('search', 18);
+      let bairros = [], secretarias = [], equipes = [], lista = [], diaSel = null;
+      try { bairros = await api('/bairros'); } catch (e) { bairros = []; }
+      const opt = (v, t) => '<option value="' + esc(v) + '">' + esc(t) + '</option>';
+      $('#f-tipo').innerHTML = opt('', 'Todos os tipos') + TIPOS.map(t => opt(t[0], t[1])).join('');
+      $('#f-sit').innerHTML = opt('', 'Qualquer situação') + SITS.map(t => opt(t[0], t[1])).join('');
+      $('#f-bairro').innerHTML = opt('', 'Todos os bairros') + bairros.map(b => opt(b.id, b.nome)).join('');
+      if (admin) { $('#novo').hidden = false; $('#novo').innerHTML = icon('plus', 18) + ' Nova atividade'; $('#extra').hidden = false; }
+      const hojeIso = new Date().toISOString().slice(0, 10);
+      const f = { tipo: '', situacao: '', bairroId: '', busca: '', todas: false, page: 0, vista: 'lista', ano: new Date().getFullYear(), mes: new Date().getMonth() + 1 };
+
+      function cartao(a) {
+        const meta = (ic, t) => t ? '<div class="eq-meta">' + icon(ic, 14) + '<span>' + esc(t) + '</span></div>' : '';
+        const seg = admin && SEGUINTES[a.situacao] ? SEGUINTES[a.situacao].map(s => '<button class="btn sm" data-sit="' + a.id + '" data-para="' + s[0] + '">' + s[1] + '</button>').join('') : '';
+        return '<div class="ob-card"><div class="row between wrap gap-8"><span class="status info">' + esc(a.tipoRotulo) + '</span>' +
+          '<span class="row gap-8"><span class="status ' + CLASSE_SIT[a.situacao] + '">' + esc(a.situacaoRotulo) + '</span>' + (a.atrasada ? '<span class="status danger">Atrasada</span>' : '') + '</span></div>' +
+          '<h3>' + esc(a.titulo) + '</h3>' + (a.descricao ? '<p class="pre-wrap">' + esc(a.descricao) + '</p>' : '') +
+          meta('pin', [a.bairroNome, a.local].filter(Boolean).join(' · ')) +
+          meta('clock', 'Previsto para ' + dia(a.dataPrevista) + (a.prazo ? ' · prazo ' + dia(a.prazo) : '')) + meta('building', a.secretariaNome) +
+          (admin ? meta('users', [a.equipeNome, a.responsavel].filter(Boolean).join(' · ')) + (a.observacoes ? '<p class="muted pre-wrap">' + esc(a.observacoes) + '</p>' : '') +
+            (!a.publica ? '<span class="status mute">Não pública</span>' : '') : '') +
+          (admin ? '<div class="row wrap gap-8">' + (a.situacao === 'CONCLUIDA' || a.situacao === 'CANCELADA' ? '' : '<button class="btn sm" data-ed="' + a.id + '">Editar</button>') + seg +
+            (a.situacao === 'PROGRAMADA' || a.situacao === 'CANCELADA' ? '<button class="btn sm danger" data-del="' + a.id + '">Excluir</button>' : '') + '</div>' : '') + '</div>';
+      }
+
+      async function carregarLista() {
+        const q = new URLSearchParams({ page: f.page, size: 12 });
+        ['tipo', 'situacao', 'bairroId', 'busca'].forEach(k => { if (f[k]) q.set(k, f[k]); });
+        if (admin && f.todas) q.set('todas', 'true');
+        try {
+          const p = await api('/programacao?' + q.toString());
+          lista = p.itens;
+          $('#grade').innerHTML = lista.length ? lista.map(cartao).join('') : '<div class="empty"><h3>Nenhuma atividade encontrada</h3><p>' + (f.tipo || f.situacao || f.bairroId || f.busca ? 'Tente tirar algum filtro.' : 'Quando houver atividades programadas, elas aparecem aqui.') + '</p></div>';
+          $('#pager').hidden = p.totalPaginas <= 1;
+          $('#pager').innerHTML = '<span>' + p.total + ' atividades · página ' + (p.pagina + 1) + ' de ' + p.totalPaginas + '</span>' +
+            '<span class="row gap-8"><button class="btn sm" id="ant"' + (p.pagina === 0 ? ' disabled' : '') + '>Anterior</button><button class="btn sm" id="prox"' + (p.pagina + 1 >= p.totalPaginas ? ' disabled' : '') + '>Próxima</button></span>';
+        } catch (e) { $('#grade').innerHTML = '<div class="alert danger">' + esc(erroTexto(e)) + '</div>'; }
+      }
+
+      const iso = (a, m, d) => a + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+      async function carregarCalendario() {
+        const tm = new Date(f.ano, f.mes - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+        $('#mes-titulo').textContent = tm.charAt(0).toUpperCase() + tm.slice(1);
+        const q = new URLSearchParams({ ano: f.ano, mes: f.mes });
+        if (f.bairroId) q.set('bairroId', f.bairroId); if (admin && f.todas) q.set('todas', 'true');
+        try {
+          const todas = await api('/programacao/calendario?' + q.toString());
+          const busca = f.busca.toLowerCase();
+          lista = todas.filter(a => (!f.tipo || a.tipo === f.tipo) && (!f.situacao || a.situacao === f.situacao) &&
+            (!busca || (a.titulo + ' ' + (a.local || '')).toLowerCase().indexOf(busca) >= 0));
+          desenharGrade();
+        } catch (e) { $('#cal-grade').innerHTML = ''; $('#grade').innerHTML = '<div class="alert danger">' + esc(erroTexto(e)) + '</div>'; }
+      }
+      function desenharGrade() {
+        const primeiro = new Date(f.ano, f.mes - 1, 1).getDay(), dias = new Date(f.ano, f.mes, 0).getDate();
+        const porDia = {}; lista.forEach(a => { (porDia[a.dataPrevista] = porDia[a.dataPrevista] || []).push(a); });
+        let h = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'].map(d => '<div class="cal-sem">' + d + '</div>').join('');
+        for (let i = 0; i < primeiro; i++) h += '<div class="cal-dia fora" aria-hidden="true"></div>';
+        for (let d = 1; d <= dias; d++) {
+          const k = iso(f.ano, f.mes, d), itens = porDia[k] || [], atraso = itens.some(a => a.atrasada);
+          h += '<button class="cal-dia' + (k === hojeIso ? ' hoje' : '') + (k === diaSel ? ' sel' : '') + '" data-dia="' + k + '" aria-label="Dia ' + d + (itens.length ? ', ' + itens.length + ' atividade(s)' : '') + '"><span class="cal-n">' + d + '</span>' +
+            (itens.length ? '<span class="cal-qtd' + (atraso ? ' atraso' : '') + '">' + itens.length + '</span>' : '') + '</button>';
+        }
+        $('#cal-grade').innerHTML = h;
+        const doDia = diaSel ? (porDia[diaSel] || []) : lista;
+        $('#dia-titulo').textContent = diaSel ? 'Atividades de ' + dia(diaSel) : 'Atividades do mês';
+        $('#grade').innerHTML = doDia.length ? doDia.map(cartao).join('') : '<div class="empty"><h3>Nada programado' + (diaSel ? ' neste dia' : ' neste mês') + '</h3></div>';
+      }
+
+      function recarregar() { if (f.vista === 'lista') carregarLista(); else carregarCalendario(); }
+      function trocarVista(v) {
+        f.vista = v; diaSel = null;
+        $('#aba-lista').classList.toggle('on', v === 'lista'); $('#aba-cal').classList.toggle('on', v === 'cal');
+        $('#aba-lista').setAttribute('aria-selected', v === 'lista'); $('#aba-cal').setAttribute('aria-selected', v === 'cal');
+        $('#vista-cal').hidden = v !== 'cal'; if (v === 'cal') $('#pager').hidden = true;
+        recarregar();
+      }
+
+      async function formulario(a) {
+        if (!secretarias.length) { try { secretarias = await api('/secretarias'); } catch (e) { secretarias = []; } }
+        if (!equipes.length) { try { equipes = await api('/equipes'); } catch (e) { equipes = []; } }
+        const vazio = t => [{ v: '', t: t }];
+        const campos = [
+          { id: 'titulo', label: 'Título', valor: a ? a.titulo : '', req: true },
+          { id: 'tipo', label: 'Tipo', tipo: 'select', valor: a ? a.tipo : 'PODA', opcoes: TIPOS.map(t => ({ v: t[0], t: t[1] })) },
+          { id: 'descricao', label: 'Descrição', tipo: 'textarea', valor: a ? a.descricao : '' },
+          { id: 'bairroId', label: 'Bairro', tipo: 'select', valor: a && a.bairroId != null ? String(a.bairroId) : '', opcoes: vazio('Não informar').concat(bairros.filter(b => b.ativo !== false || (a && a.bairroId === b.id)).map(b => ({ v: String(b.id), t: b.nome }))) },
+          { id: 'local', label: 'Local', valor: a ? a.local : '', ph: 'Rua, praça ou trecho' },
+          { id: 'dataPrevista', label: 'Data prevista', tipo: 'date', valor: a ? a.dataPrevista : hojeIso, req: true },
+          { id: 'prazo', label: 'Prazo', tipo: 'date', valor: a && a.prazo ? a.prazo : '', dica: 'Em branco: a data prevista vale como limite para o aviso de atraso.' },
+          { id: 'prioridade', label: 'Prioridade', tipo: 'select', valor: a ? a.prioridade : 'MEDIA', opcoes: PRIO.map(p => ({ v: p[0], t: p[1] })) },
+          { id: 'secretariaId', label: 'Secretaria', tipo: 'select', valor: a && a.secretariaId != null ? String(a.secretariaId) : '', opcoes: vazio('Não informar').concat(secretarias.filter(s => s.ativa !== false || (a && a.secretariaId === s.id)).map(s => ({ v: String(s.id), t: s.nome }))) },
+          { id: 'equipeId', label: 'Equipe', tipo: 'select', valor: a && a.equipeId != null ? String(a.equipeId) : '', opcoes: vazio('Não informar').concat(equipes.filter(e => e.ativa !== false || (a && a.equipeId === e.id)).map(e => ({ v: String(e.id), t: e.nome }))) },
+          { id: 'responsavel', label: 'Responsável', valor: a ? a.responsavel : '' },
+          { id: 'observacoes', label: 'Observações internas', tipo: 'textarea', valor: a ? a.observacoes : '', dica: 'Só a equipe vê.' },
+          { id: 'publica', label: 'Visibilidade', tipo: 'select', valor: a && !a.publica ? 'nao' : 'sim', opcoes: [{ v: 'sim', t: 'Pública (moradores veem)' }, { v: 'nao', t: 'Interna (só a equipe)' }] }
+        ];
+        const v = await formModal({ titulo: a ? 'Editar atividade' : 'Nova atividade', campos: campos,
+          validar: x => x.titulo.length < 3 ? 'O título deve ter pelo menos 3 caracteres.' : !x.dataPrevista ? 'Informe a data prevista.' : (x.prazo && x.prazo < x.dataPrevista ? 'O prazo não pode ser anterior à data prevista.' : '') });
+        if (!v) return null;
+        return { titulo: v.titulo, tipo: v.tipo, descricao: v.descricao, bairroId: v.bairroId ? Number(v.bairroId) : null, local: v.local, dataPrevista: v.dataPrevista, prazo: v.prazo || null,
+          prioridade: v.prioridade, secretariaId: v.secretariaId ? Number(v.secretariaId) : null, equipeId: v.equipeId ? Number(v.equipeId) : null, responsavel: v.responsavel,
+          observacoes: v.observacoes, publica: v.publica === 'sim' };
+      }
+
+      const refiltrar = () => { f.page = 0; recarregar(); };
+      let t; $('#busca').addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { f.busca = $('#busca').value.trim(); refiltrar(); }, 300); });
+      $('#f-tipo').addEventListener('change', function () { f.tipo = this.value; refiltrar(); });
+      $('#f-sit').addEventListener('change', function () { f.situacao = this.value; refiltrar(); });
+      $('#f-bairro').addEventListener('change', function () { f.bairroId = this.value; diaSel = null; refiltrar(); });
+      $('#todas').addEventListener('change', function () { f.todas = this.checked; $('#chip-todas').classList.toggle('on', this.checked); refiltrar(); });
+      $('#aba-lista').addEventListener('click', () => trocarVista('lista'));
+      $('#aba-cal').addEventListener('click', () => trocarVista('cal'));
+      $('#mes-ant').addEventListener('click', function () { f.mes--; if (f.mes < 1) { f.mes = 12; f.ano--; } diaSel = null; carregarCalendario(); });
+      $('#mes-prox').addEventListener('click', function () { f.mes++; if (f.mes > 12) { f.mes = 1; f.ano++; } diaSel = null; carregarCalendario(); });
+      $('#cal-grade').addEventListener('click', function (ev) { const b = ev.target.closest('[data-dia]'); if (!b) return; diaSel = diaSel === b.dataset.dia ? null : b.dataset.dia; desenharGrade(); });
+      $('#pager').addEventListener('click', function (ev) { const b = ev.target.closest('button'); if (!b) return; f.page += b.id === 'prox' ? 1 : -1; carregarLista(); });
+      $('#novo').addEventListener('click', async function () {
+        try { const c = await formulario(null); if (!c) return; await api('/programacao', { method: 'POST', body: c }); await recarregar(); toast('Atividade salva.', 'ok'); } catch (e) { toast(erroTexto(e), 'erro'); }
+      });
+      $('#grade').addEventListener('click', async function (ev) {
+        const b = ev.target.closest('button'); if (!b) return;
+        const id = Number(b.dataset.ed || b.dataset.sit || b.dataset.del), a = lista.find(x => x.id === id);
+        try {
+          if (b.dataset.ed) { const c = await formulario(a); if (!c) return; await api('/programacao/' + id, { method: 'PUT', body: c }); await recarregar(); toast('Atividade atualizada.', 'ok'); }
+          else if (b.dataset.sit) {
+            if (b.dataset.para === 'CANCELADA' && !(await confirmar({ titulo: 'Cancelar esta atividade?', texto: a.titulo + ' · uma atividade cancelada não volta.', ok: 'Cancelar atividade', perigo: true }))) return;
+            if (b.dataset.para === 'CONCLUIDA' && !(await confirmar({ titulo: 'Concluir esta atividade?', texto: 'Uma atividade concluída não pode mais ser editada.', ok: 'Concluir' }))) return;
+            await api('/programacao/' + id + '/situacao', { method: 'PATCH', body: { situacao: b.dataset.para } }); await recarregar(); toast('Situação atualizada.', 'ok');
+          } else if (b.dataset.del) { if (!(await confirmar({ titulo: 'Excluir esta atividade?', texto: a.titulo, ok: 'Excluir', perigo: true }))) return; await api('/programacao/' + id, { method: 'DELETE' }); await recarregar(); toast('Atividade excluída.', 'ok'); }
+        } catch (e) { toast(erroTexto(e), 'erro'); }
+      });
+      await carregarLista();
+    })();
+  </script>
+</body>
+</html>

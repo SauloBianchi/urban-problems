@@ -1,21 +1,158 @@
-<!DOCTYPE html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="shell-top"></div>
 
-<html class="dark" lang="pt-BR"><head><style>body{transition:opacity .2s ease}</style><style id="app-carregando">body{opacity:0}</style><script>setTimeout(function(){var e=document.getElementById("app-carregando");if(e)e.remove()},4000)</script><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Cidade Ativa - Portal Urbano</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"outline":"#869397","on-primary":"#003640","surface-container-lowest":"#090e17","on-secondary-fixed-variant":"#004c69","on-primary-container":"#00424f","on-tertiary-fixed-variant":"#005236","on-secondary-fixed":"#001e2c","primary-container":"#06b6d4","on-surface-variant":"#bcc9cd","on-tertiary":"#003824","on-background":"#dee2ef","on-tertiary-container":"#00452e","outline-variant":"#3d494c","tertiary-fixed-dim":"#4edea3","primary-fixed":"#acedff","on-secondary-container":"#00374d","error":"#ffb4ab","tertiary-container":"#1bbd85","secondary-fixed":"#c4e7ff","surface-container-low":"#161c24","surface":"#0e141c","surface-dim":"#0e141c","background":"#0e141c","inverse-on-surface":"#2b313a","on-primary-fixed-variant":"#004e5c","surface-bright":"#343943","inverse-surface":"#dee2ef","primary":"#4cd7f6","surface-container-high":"#252a33","surface-container-highest":"#30353e","secondary-container":"#00a6e0","surface-container":"#1a2029","on-error":"#690005","tertiary":"#4edea3","on-tertiary-fixed":"#002113","on-primary-fixed":"#001f26","secondary-fixed-dim":"#7bd0ff","surface-tint":"#4cd7f6","on-secondary":"#00354a","primary-fixed-dim":"#4cd7f6","tertiary-fixed":"#6ffbbe","inverse-primary":"#00687a","surface-variant":"#30353e","on-surface":"#dee2ef","secondary":"#7bd0ff","error-container":"#93000a","on-error-container":"#ffdad6"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"margin":"1rem","space-md":"0.75rem","space-sm":"0.5rem","space-lg":"1rem","space-xl":"1.5rem","gutter":"0.75rem","space-xs":"0.25rem"},"fontFamily":{"body-md":["Inter"],"body-lg":["Inter"],"headline-sm":["Space Grotesk"],"headline-lg-mobile":["Space Grotesk"],"label-md":["JetBrains Mono"],"label-sm":["JetBrains Mono"],"display-stat":["JetBrains Mono"],"body-sm":["Inter"],"headline-md":["Space Grotesk"],"headline-lg":["Space Grotesk"],"label-lg":["JetBrains Mono"]},"fontSize":{"body-md":["13px",{"lineHeight":"18px","fontWeight":"400"}],"body-lg":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-sm":["16px",{"lineHeight":"22px","letterSpacing":"0em","fontWeight":"600"}],"headline-lg-mobile":["24px",{"lineHeight":"30px","letterSpacing":"-0.01em","fontWeight":"700"}],"label-md":["11px",{"lineHeight":"14px","letterSpacing":"0.06em","fontWeight":"500"}],"label-sm":["9px",{"lineHeight":"12px","letterSpacing":"0.08em","fontWeight":"600"}],"display-stat":["28px",{"lineHeight":"32px","letterSpacing":"-0.03em","fontWeight":"700"}],"body-sm":["11px",{"lineHeight":"15px","fontWeight":"400"}],"headline-md":["20px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["32px",{"lineHeight":"38px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-lg":["13px",{"lineHeight":"18px","letterSpacing":"0.04em","fontWeight":"500"}]}}}};</script></head><body data-page="portal" class="bg-surface-container-lowest text-on-surface font-body-md antialiased min-h-screen flex flex-col justify-between"><header class="fixed top-0 w-full z-50 bg-surface-container-low/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.4)]"><div class="h-16 w-full px-gutter flex items-center justify-between"><div class="flex items-center gap-3"><img alt="Cidade Ativa Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1UtOQkKTa1M2Dr1OLCytQ1GeWSsSe4JX_lbQJwBive4JVn_GXso-iGabPRWFFKKhujZqyprJUSuISCnrfhB4ttQ1Jem8iUdjn0BKBJb-NwKPUjpkCkwKLhxN3OVU936G-KbzKyA-9im-fpLAOCnsGjqPeuHKoCOqBibPUSlf7dl7BlWk_oM6mQPWyw77EwPj7Hci_nqHT4GOuEAuscxtgZTLsA7M_TuX4f_IVWteBe_SRQwV4smTfC4yPdr"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm uppercase tracking-wider text-primary font-bold leading-none">Cidade Ativa</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Portal do Cidadão &amp; Gestão</span></div></div><div class="hidden xl:flex items-center gap-2 px-3 py-1 rounded bg-surface-container-lowest/90"><span class="w-2 h-2 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-tertiary font-bold tracking-wider">REDE ATIVA 99.98%</span><span class="text-outline-variant font-label-sm">|</span><span class="font-label-sm text-label-sm text-secondary">24°C CHUVA MODERADA</span><span class="text-outline-variant font-label-sm">|</span><span class="font-label-sm text-label-sm text-error font-bold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>DEFESA CIVIL ATIVA</span></div><nav class="flex items-center gap-2" data-active-classes="bg-primary-container text-on-primary-container font-bold rounded"><a aria-current="page" class="px-3 py-1.5 transition-colors uppercase tracking-wider bg-primary-container text-on-primary-container font-bold rounded" data-path="landing" href="#">Início</a><a class="px-3 py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md uppercase tracking-wider" data-path="monitor" href="#">War Room</a><a class="px-3 py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md uppercase tracking-wider" data-path="admin" href="#">Painel Triagem</a></nav><div class="flex items-center gap-3"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmP2DMJbOJGXB0ONvpu6B24tQ536msH6sbZiwv_jl_nvuQU1zuGKXj001gdDwnDlcJrj-wLeMTRAxoBo744JKxy3cY5fLaoGgj0Yime_oXnmk8e7yl_ojdqqChtPjA99kgblR_emzahHYzCDBXTCBP81GE0iZCjd9XThuXpDiWTRLaWRzyUB4pDqOtedMbxYzvDvaDwr3PPQR4vQBXdmHnsMV0xIpLjvL7_Clfl-IF6S4yMAj6EwNGiQ"/><div class="hidden md:flex flex-col text-left"><span class="font-label-md text-label-md font-bold text-on-surface leading-tight">CMTE. VASCONCELOS</span><span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Despachante Chefe</span></div></div></div></header><main class="w-full pt-16 bg-surface-container-lowest flex-1"><div class="max-w-6xl mx-auto px-gutter pt-28 pb-space-xl flex flex-col gap-space-xl">
-  <section class="flex flex-col gap-space-md max-w-3xl">
-    <span class="font-label-md text-label-md text-primary uppercase tracking-widest">Zeladoria urbana colaborativa</span>
-    <h1 class="font-display-stat text-5xl font-bold text-on-surface leading-tight">Veja um problema na sua rua? <span class="text-primary">Registre e acompanhe.</span></h1>
-    <p class="font-body-lg text-body-lg text-on-surface-variant">Informe buracos, iluminação queimada, alagamentos e outros problemas urbanos marcando o local no mapa. Cada registro gera um protocolo e um prazo de atendimento que você acompanha em tempo real.</p>
-    <div class="flex flex-wrap gap-space-sm"><a id="pb-reportar" href="registro.html" class="flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded bg-primary text-on-primary font-label-md text-label-md font-bold uppercase tracking-wider shadow-lg hover:bg-primary-fixed-dim transition-all active:scale-95"><span class="material-symbols-outlined text-sm">add_location_alt</span>Registrar um problema</a>
-    <a id="pb-acompanhar" href="minhas-solicitacoes.html" class="flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded bg-surface-container-high text-on-surface font-label-md text-label-md font-bold uppercase tracking-wider hover:bg-surface-container-highest transition-all"><span class="material-symbols-outlined text-sm">list_alt</span>Minhas solicitações</a></div>
-  </section>
-  <section class="flex flex-col gap-space-sm"><h2 class="font-headline-md text-headline-md text-on-surface">A cidade em números</h2>
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-space-sm"><div class="rounded-xl bg-surface-container p-space-md shadow-lg flex flex-col gap-1"><span class="material-symbols-outlined text-primary">inbox</span><span id="pb-total" class="font-display-stat text-4xl font-bold text-on-surface">—</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Solicitações registradas</span></div><div class="rounded-xl bg-surface-container p-space-md shadow-lg flex flex-col gap-1"><span class="material-symbols-outlined text-primary">pending_actions</span><span id="pb-andamento" class="font-display-stat text-4xl font-bold text-on-surface">—</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Em atendimento</span></div><div class="rounded-xl bg-surface-container p-space-md shadow-lg flex flex-col gap-1"><span class="material-symbols-outlined text-primary">alarm</span><span id="pb-atrasadas" class="font-display-stat text-4xl font-bold text-on-surface">—</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Fora do prazo</span></div><div class="rounded-xl bg-surface-container p-space-md shadow-lg flex flex-col gap-1"><span class="material-symbols-outlined text-primary">task_alt</span><span id="pb-resolvido" class="font-display-stat text-4xl font-bold text-on-surface">—</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">% resolvido</span></div></div></section>
-  <section class="flex flex-col gap-space-sm"><h2 class="font-headline-md text-headline-md text-on-surface">Por categoria</h2><div id="pb-categorias" class="grid grid-cols-2 lg:grid-cols-3 gap-space-sm"></div></section>
-  <section class="flex flex-col gap-space-sm"><h2 class="font-headline-md text-headline-md text-on-surface">Como funciona</h2>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-space-sm">
-      <div class="rounded-xl bg-surface-container p-space-md shadow-lg"><b class="text-primary">1. Marque o local</b><p class="font-body-sm text-body-sm text-on-surface-variant">Escolha a categoria e posicione a mira no mapa, ou busque o endereço.</p></div>
-      <div class="rounded-xl bg-surface-container p-space-md shadow-lg"><b class="text-primary">2. Receba o protocolo</b><p class="font-body-sm text-body-sm text-on-surface-variant">O prazo é definido pela prioridade: 2, 5 ou 10 dias.</p></div>
-      <div class="rounded-xl bg-surface-container p-space-md shadow-lg"><b class="text-primary">3. Acompanhe</b><p class="font-body-sm text-body-sm text-on-surface-variant">Veja cada atualização da equipe e converse pela linha do tempo.</p></div></div></section>
-</div></main><footer class="w-full bg-surface-container-low/90 backdrop-blur-xl py-6 px-gutter"><div class="w-full flex flex-col md:flex-row items-center justify-between gap-4"><div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span><span class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant">Centro Integrado de Comando e Controle Urbano (CICC) © 2025</span></div><div class="flex items-center gap-6"><span class="font-label-sm text-label-sm text-outline uppercase">Protocolos Defesa Civil NBR-1520</span><span class="font-label-sm text-label-sm text-tertiary uppercase">SLA Atendimento 14m</span></div></div></footer><script src="app.js"></script>
-</body></html>
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <h1>Registre problemas da sua cidade e acompanhe a solução</h1>
+          <p class="lead">Avise a prefeitura sobre o que precisa de conserto na sua rua. A equipe analisa, define um responsável e um prazo, e você acompanha cada etapa pelo número do protocolo.</p>
+          <div class="cta">
+            <a class="btn primary lg" href="registro.html" id="cta-registrar">Registrar problema</a>
+            <a class="btn lg" href="comunidade.html">Ver comunidade</a>
+          </div>
+        </div>
+
+        <div class="card raised sample" aria-label="Exemplo de acompanhamento">
+          <div class="top">
+            <span class="mono muted">#URB-0000</span>
+            <span class="tag">Exemplo</span>
+          </div>
+          <div class="what">Buraco na via</div>
+          <div id="amostra"></div>
+          <div class="foot">Você recebe um aviso a cada mudança de status.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Números do sistema">
+      <div class="container stats-in">
+        <div class="stat"><b id="n-total">—</b><span>Ocorrências registradas</span></div>
+        <div class="stat"><b id="n-andamento">—</b><span>Em andamento</span></div>
+        <div class="stat"><b id="n-resolvidas">—</b><span>Resolvidas</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2>Como funciona</h2>
+        <p class="sub">Do aviso à solução, em três passos.</p>
+        <div class="steps">
+          <div class="card step-card">
+            <div class="n">1</div>
+            <h3>Informe o problema</h3>
+            <p>Escolha a categoria, marque o local no mapa e envie fotos, se quiser.</p>
+          </div>
+          <div class="card step-card">
+            <div class="n">2</div>
+            <h3>A prefeitura atende</h3>
+            <p>A equipe analisa, define um responsável e um prazo conforme a prioridade.</p>
+          </div>
+          <div class="card step-card">
+            <div class="n">3</div>
+            <h3>Você acompanha</h3>
+            <p>Receba avisos a cada mudança e veja a resolução na linha do tempo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="sec-destaques" hidden>
+      <div class="container">
+        <h2>Como a cidade está agora</h2>
+        <p class="sub">Números reais do sistema, atualizados a cada visita. Aqui não aparece endereço nem dado de ninguém.</p>
+        <div class="mb-kpis" id="kpis"></div>
+        <div class="mb-grid">
+          <div class="card panel"><h3>Ocorrências recentes</h3><div id="d-recentes"></div></div>
+          <div class="card panel"><h3>Mais apoiadas pela comunidade</h3><div id="d-apoiadas"></div></div>
+        </div>
+        <p class="sub" id="d-cta"></p>
+      </div>
+    </section>
+    <section class="section" id="sec-categorias" hidden>
+      <div class="container">
+        <h2>O que você pode registrar</h2>
+        <p class="sub">Escolha a categoria que mais se parece com o seu problema.</p>
+        <div class="cat-grid" id="categorias"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="container">
+      <span>Cidade Ativa</span>
+      <nav><a href="ajuda.html">Ajuda</a><a href="termos.html">Termos e privacidade</a></nav>
+    </div>
+  </footer>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+      const { $, esc, api, init, trackerHtml, carregarCategorias, agruparCategorias, catIcon } = CA;
+      await init({ auth: 'none', shell: 'public', active: 'inicio' });
+
+      $('#amostra').innerHTML = trackerHtml('EM_ANDAMENTO');
+
+      // numeros reais do sistema (se falhar, ficam os tracos)
+      try {
+        const e = await api('/publico/estatisticas', { redirect: false });
+        $('#n-total').textContent = e.total;
+        $('#n-andamento').textContent = e.EM_ANDAMENTO;
+        $('#n-resolvidas').textContent = e.percentualResolvido + '%';
+      } catch (err) { /* mantem os tracos */ }
+
+      // categorias cadastradas pela prefeitura (apenas as ativas)
+      const todasCats = await carregarCategorias();
+      const cats = todasCats.filter(c => c.ativa);
+
+      // destaques publicos e anonimos: indicadores, recentes e mais apoiadas (se falhar, a secao fica escondida)
+      try {
+        const d = await api('/publico/destaques', { redirect: false });
+        const i = d.indicadores;
+        const num = n => Number(n).toLocaleString('pt-BR');
+        $('#kpis').innerHTML =
+          '<div class="card mb-kpi"><b>' + num(i.abertas) + '</b><span>ocorrências em aberto</span></div>' +
+          '<div class="card mb-kpi"><b>' + num(i.resolvidasRecentes) + '</b><span>resolvidas nos últimos ' + i.diasRecentes + ' dias</span></div>' +
+          '<div class="card mb-kpi"><b>' + (i.tempoMedioResolucaoDias == null ? '—' : String(i.tempoMedioResolucaoDias).replace('.', ',') + ' d') + '</b><span>tempo médio para resolver</span></div>' +
+          '<div class="card mb-kpi"><b>' + num(i.obrasEmAndamento) + '</b><span>obras em andamento</span></div>';
+        const ROT = { ABERTA: 'Aberta', EM_ANDAMENTO: 'Em andamento', ATRASADA: 'Atrasada', ENCERRADA: 'Encerrada' };
+        const CLS = { ABERTA: 'info', EM_ANDAMENTO: 'warn', ATRASADA: 'danger', ENCERRADA: 'ok' };
+        const dia = iso => new Date(iso).toLocaleDateString('pt-BR');
+        const lista = (itens, vazio, mostraApoios) => itens.length ? '<ul class="lista-docs">' + itens.map(x =>
+          '<li><span class="status ' + CLS[x.status] + '">' + esc(ROT[x.status]) + '</span> <b>' + esc(CA.catNome(x.categoria)) + '</b>' +
+          '<span class="muted">' + esc([x.bairro, dia(x.dataAbertura), mostraApoios ? x.apoios + (x.apoios === 1 ? ' apoio' : ' apoios') : ''].filter(Boolean).join(' · ')) + '</span></li>').join('') + '</ul>'
+          : '<p class="muted">' + vazio + '</p>';
+        $('#d-recentes').innerHTML = lista(d.recentes, 'Nenhuma ocorrência em aberto no momento.', false);
+        $('#d-apoiadas').innerHTML = lista(d.maisApoiadas, 'Ainda não há ocorrências com apoio da comunidade.', true);
+        $('#d-cta').innerHTML = (i.avisosVigentes ? 'Há <b>' + num(i.avisosVigentes) + '</b> ' + (i.avisosVigentes === 1 ? 'aviso vigente' : 'avisos vigentes') + ' da prefeitura. ' : '') +
+          '<a href="comunidade.html">Entre para ver, comentar e apoiar as ocorrências da sua cidade.</a>';
+        $('#sec-destaques').hidden = false;
+      } catch (err) { /* sem destaques: a pagina continua igual */ }
+      if (cats.length) {
+        const grupos = agruparCategorias(cats);
+        const semGrupos = grupos.length === 1 && grupos[0].grupo === 'Outros';
+        $('#categorias').innerHTML = semGrupos ? cats.map(c =>
+          '<a class="cat-tile" href="registro.html?categoria=' + encodeURIComponent(c.codigo) + '"><span class="ci">' + catIcon(c.icone, 20) + '</span>' + esc(c.nome) + '</a>'
+        ).join('') : grupos.map(g =>
+          '<a class="cat-tile" href="registro.html?grupo=' + encodeURIComponent(g.grupo) + '"><span class="ci">' + catIcon(g.itens[0].icone, 20) + '</span>' +
+          '<span>' + esc(g.grupo) + '<small>' + g.itens.length + (g.itens.length === 1 ? ' tipo de problema' : ' tipos de problema') + '</small></span></a>'
+        ).join('');
+        $('#sec-categorias').hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>

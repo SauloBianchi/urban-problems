@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Notificações · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="layout">
+    <aside id="sidebar"></aside>
+    <div class="staff-main">
+      <div id="shell-top"></div>
+      <main class="container page ">
+
+        <div class="narrow auto-x">
+          <div class="page-head">
+            <div><h1>Notificações</h1><p>Avisos sobre as suas ocorrências.</p></div>
+            <button class="btn" id="todas">Marcar todas como lidas</button>
+          </div>
+          <div class="row gap-8 mb-20" id="abas">
+            <button class="chip on" data-a="todas">Todas <span class="count" id="c-todas"></span></button>
+            <button class="chip" data-a="novas">Não lidas <span class="count" id="c-novas"></span></button>
+          </div>
+          <div class="o-list" id="lista" aria-live="polite"><div class="skel"></div><div class="skel"></div></div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+
+      const { $, esc, icon, api, init, erroTexto, toast, diaHora } = CA;
+      await init({ auth: 'user', shell: 'auto', active: '', activeStaff: '' });
+      let itens = [], aba = 'todas';
+
+      async function carregar() {
+        const d = await api('/notificacoes');
+        itens = d.itens;
+        $('#c-todas').textContent = itens.length;
+        $('#c-novas').textContent = d.naoLidas;
+        $('#todas').disabled = !d.naoLidas;
+        desenhar();
+      }
+      function desenhar() {
+        const v = itens.filter(n => aba === 'todas' || !n.lida);
+        $('#lista').innerHTML = v.length ? v.map(n =>
+          '<a class="n-item' + (n.lida ? '' : ' new') + '" href="detalhe.html?id=' + n.solicitacaoId + '" data-id="' + n.id + '"><span class="dot"></span><span class="grow">' +
+          esc(n.texto) + '<small>' + esc(diaHora(n.data)) + '</small></span>' + icon('chevright', 18) + '</a>').join('')
+          : '<div class="empty">' + icon('bell', 36) + '<h3>' + (aba === 'novas' ? 'Nenhuma notificação nova' : 'Você não tem notificações') + '</h3><p>Quando a prefeitura atualizar uma ocorrência sua, o aviso aparece aqui.</p></div>';
+      }
+      $('#abas').addEventListener('click', function (ev) {
+        const b = ev.target.closest('[data-a]'); if (!b) return;
+        aba = b.dataset.a;
+        document.querySelectorAll('#abas .chip').forEach(c => c.classList.toggle('on', c === b));
+        desenhar();
+      });
+      $('#todas').addEventListener('click', async function () {
+        try { await api('/notificacoes/lidas', { method: 'POST' }); await carregar(); } catch (e) { toast(erroTexto(e), 'erro'); }
+      });
+      $('#lista').addEventListener('click', function (ev) {
+        const a = ev.target.closest('[data-id]');
+        if (a) api('/notificacoes/' + a.dataset.id + '/lida', { method: 'POST' }).catch(function () {});
+      });
+      try { await carregar(); } catch (e) { $('#lista').innerHTML = '<div class="alert danger">' + esc(erroTexto(e)) + '</div>'; }
+
+    })();
+  </script>
+</body>
+</html>

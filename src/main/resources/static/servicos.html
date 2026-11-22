@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Serviços públicos · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="layout">
+    <aside id="sidebar"></aside>
+    <div class="staff-main">
+      <div id="shell-top"></div>
+      <main class="container page ">
+        <div class="page-head"><div><h1>Serviços públicos</h1><p id="sub">O que a prefeitura oferece, o que você precisa informar e como pedir. Ao solicitar, você abre uma ocorrência comum e acompanha pelo número.</p></div>
+          <button class="btn primary" id="novo" hidden></button></div>
+        <div class="row gap-8 mb-16" id="extra" hidden><label class="chip" id="chip-todos"><input type="checkbox" id="todos" class="sr-only"> Mostrar também os desativados</label></div>
+        <div class="ob-grid" id="grade" aria-live="polite"><div class="skel"></div><div class="skel"></div></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+      const { $, esc, icon, api, init, erroTexto, toast, confirmar, formModal, state } = CA;
+      await init({ auth: 'user', shell: 'auto', active: 'servicos', activeStaff: 'servicos' });
+      const admin = !!(state.me && state.me.admin);
+      let todos = false, lista = [], secretarias = [], categorias = [];
+      if (admin) { $('#novo').hidden = false; $('#novo').innerHTML = icon('plus', 18) + ' Novo serviço'; $('#extra').hidden = false; }
+      const bloco = (t, v) => v ? '<div><b>' + esc(t) + '</b><p class="pre-wrap">' + esc(v) + '</p></div>' : '';
+      // o pedido e uma ocorrencia comum: registro.html ja sabe escolher a categoria (ou destacar o grupo)
+      const destino = s => 'registro.html?' + (s.categoriaCodigo ? 'categoria=' + encodeURIComponent(s.categoriaCodigo) : (s.grupoCategoria ? 'grupo=' + encodeURIComponent(s.grupoCategoria) : ''));
+      function cartao(s) {
+        return '<div class="ob-card"><div class="row between"><span class="status info">' + esc(s.categoriaNome || s.grupoCategoria || 'Serviço') + '</span>' + (!s.ativo ? '<span class="status mute">Desativado</span>' : '') + '</div>' +
+          '<h3>' + esc(s.nome) + '</h3>' + (s.descricao ? '<p class="pre-wrap">' + esc(s.descricao) + '</p>' : '') +
+          bloco('Requisitos', s.requisitos) + bloco('Informações necessárias', s.informacoesNecessarias) + bloco('Orientações', s.orientacoes) +
+          (s.secretariaNome ? '<div class="eq-meta">' + icon('building', 14) + '<span>' + esc(s.secretariaNome) + '</span></div>' : '') +
+          '<div class="row wrap gap-8">' + (s.ativo ? '<a class="btn primary sm" href="' + destino(s) + '">Solicitar este serviço</a>' : '') +
+          (admin ? '<button class="btn sm" data-ed="' + s.id + '">Editar</button><button class="btn sm" data-sit="' + s.id + '">' + (s.ativo ? 'Desativar' : 'Ativar') + '</button><button class="btn sm danger" data-del="' + s.id + '">Excluir</button>' : '') + '</div></div>';
+      }
+      async function carregar() {
+        try {
+          lista = await api('/servicos-publicos' + (admin && todos ? '?todos=true' : ''));
+          $('#grade').innerHTML = lista.length ? lista.map(cartao).join('') : '<div class="empty"><h3>Nenhum serviço disponível</h3><p>' + (admin ? 'Cadastre o primeiro serviço do catálogo.' : 'O catálogo ainda não foi publicado.') + '</p></div>';
+        } catch (e) { $('#grade').innerHTML = '<div class="alert danger">' + esc(erroTexto(e)) + '</div>'; }
+      }
+      async function formulario(s) {
+        if (!secretarias.length) { try { secretarias = await api('/secretarias'); } catch (e) { secretarias = []; } }
+        if (!categorias.length) { try { categorias = await api('/categorias'); } catch (e) { categorias = []; } }
+        const grupos = Array.from(new Set(categorias.map(c => c.grupo).filter(Boolean)));
+        const campos = [
+          { id: 'nome', label: 'Nome do serviço', valor: s ? s.nome : '', req: true },
+          { id: 'descricao', label: 'Descrição', tipo: 'textarea', valor: s ? s.descricao : '' },
+          { id: 'requisitos', label: 'Requisitos', tipo: 'textarea', valor: s ? s.requisitos : '' },
+          { id: 'informacoesNecessarias', label: 'Informações necessárias', tipo: 'textarea', valor: s ? s.informacoesNecessarias : '' },
+          { id: 'orientacoes', label: 'Orientações', tipo: 'textarea', valor: s ? s.orientacoes : '' },
+          { id: 'categoriaCodigo', label: 'Categoria da ocorrência', tipo: 'select', valor: s && s.categoriaCodigo ? s.categoriaCodigo : '', opcoes: [{ v: '', t: 'Nenhuma (usar só o grupo)' }].concat(categorias.filter(c => c.ativa !== false).map(c => ({ v: c.codigo, t: c.nome }))),
+            dica: 'É a categoria já marcada quando o morador clica em "Solicitar".' },
+          { id: 'grupoCategoria', label: 'Grupo de categorias a destacar', tipo: 'select', valor: s && s.grupoCategoria ? s.grupoCategoria : '', opcoes: [{ v: '', t: 'Nenhum' }].concat(grupos.map(g => ({ v: g, t: g }))) },
+          { id: 'secretariaId', label: 'Secretaria responsável', tipo: 'select', valor: s && s.secretariaId != null ? String(s.secretariaId) : '', opcoes: [{ v: '', t: 'Não informar' }].concat(secretarias.filter(x => x.ativa !== false).map(x => ({ v: String(x.id), t: x.nome }))) }
+        ];
+        const v = await formModal({ titulo: s ? 'Editar serviço' : 'Novo serviço', campos: campos, validar: x => x.nome.length < 3 ? 'O nome deve ter pelo menos 3 caracteres.' : '' });
+        if (!v) return null;
+        return { nome: v.nome, descricao: v.descricao, requisitos: v.requisitos, informacoesNecessarias: v.informacoesNecessarias, orientacoes: v.orientacoes,
+          categoriaCodigo: v.categoriaCodigo || null, grupoCategoria: v.grupoCategoria || null, secretariaId: v.secretariaId ? Number(v.secretariaId) : null };
+      }
+      $('#todos').addEventListener('change', function () { todos = this.checked; $('#chip-todos').classList.toggle('on', this.checked); carregar(); });
+      $('#novo').addEventListener('click', async function () {
+        try { const c = await formulario(null); if (!c) return; await api('/servicos-publicos', { method: 'POST', body: c }); await carregar(); toast('Serviço salvo.', 'ok'); } catch (e) { toast(erroTexto(e), 'erro'); }
+      });
+      $('#grade').addEventListener('click', async function (ev) {
+        const b = ev.target.closest('button'); if (!b) return;
+        const id = Number(b.dataset.ed || b.dataset.sit || b.dataset.del), s = lista.find(x => x.id === id);
+        try {
+          if (b.dataset.ed) { const c = await formulario(s); if (!c) return; await api('/servicos-publicos/' + id, { method: 'PUT', body: c }); await carregar(); toast('Serviço atualizado.', 'ok'); }
+          else if (b.dataset.sit) { await api('/servicos-publicos/' + id + '/situacao', { method: 'PATCH', body: { ativo: !s.ativo } }); await carregar(); toast(s.ativo ? 'Serviço desativado.' : 'Serviço ativado.', 'ok'); }
+          else if (b.dataset.del) { if (!(await confirmar({ titulo: 'Excluir "' + s.nome + '"?', texto: 'Serviços citados em avisos não podem ser excluídos: desative.', ok: 'Excluir', perigo: true }))) return; await api('/servicos-publicos/' + id, { method: 'DELETE' }); await carregar(); toast('Serviço excluído.', 'ok'); }
+        } catch (e) { toast(erroTexto(e), 'erro'); }
+      });
+      await carregar();
+    })();
+  </script>
+</body>
+</html>

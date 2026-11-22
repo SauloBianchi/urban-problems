@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Equipes e avaliação · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="layout" class="staff">
+    <aside id="sidebar"></aside>
+    <div class="staff-main">
+      <div id="shell-top"></div>
+      <main class="container page">
+        <div class="page-head"><div><h1>Equipes e avaliação</h1><p>As equipes que atendem as ocorrências, quem faz parte de cada uma e o que os moradores acham do atendimento.</p></div>
+          <button class="btn primary" id="nova"></button></div>
+        <div class="card panel mb-16" id="aval" aria-live="polite"><div class="skel"></div></div>
+        <div class="table-wrap"><table class="table cards"><thead><tr><th>Equipe</th><th>Especialidades</th><th>Funcionários</th><th>Em aberto</th><th>Situação</th><th></th></tr></thead>
+          <tbody id="corpo"><tr><td colspan="6"><div class="skel"></div></td></tr></tbody></table></div>
+        <div class="card panel mt-24" id="painel-func" hidden></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+      const { $, esc, icon, api, init, erroTexto, toast, confirmar, formModal, dia } = CA;
+      await init({ auth: 'admin', shell: 'staff', active: 'equipes' });
+      $('#nova').innerHTML = icon('plus', 18) + ' Nova equipe';
+      let equipes = [], funcionarios = [], equipeSel = null;
+      const sit = a => a ? '<span class="status ok">Ativa</span>' : '<span class="status warn">Desativada</span>';
+
+      // ---------- avaliacao do atendimento (resumo geral) ----------
+      async function carregarAvaliacao() {
+        try {
+          const r = await api('/avaliacoes/resumo');
+          if (!r.total) { $('#aval').innerHTML = '<h3>Avaliação do atendimento</h3><p class="muted">Nenhum morador avaliou um atendimento ainda. A avaliação aparece quando uma ocorrência é encerrada.</p>'; return; }
+          const linhas = [5, 4, 3, 2, 1].map(n => { const q = (r.porNota && (r.porNota[n] || r.porNota[String(n)])) || 0;
+            return '<div class="aval-linha"><span>' + n + ' ★</span><progress max="' + r.total + '" value="' + q + '" aria-label="' + q + ' avaliações com nota ' + n + '"></progress><span class="muted">' + q + '</span></div>'; }).join('');
+          $('#aval').innerHTML = '<div class="row between mb-12"><h3>Avaliação do atendimento</h3><span class="muted">' + r.total + (r.total === 1 ? ' avaliação' : ' avaliações') + '</span></div>' +
+            '<p><b class="aval-estrelas" aria-hidden="true">★</b> <b>' + String(r.media == null ? '—' : r.media).replace('.', ',') + '</b> <span class="muted">de 5 em média</span></p>' + linhas;
+        } catch (e) { $('#aval').innerHTML = '<div class="alert danger">' + esc(erroTexto(e)) + '</div>'; }
+      }
+
+      // ---------- equipes ----------
+      async function carregar() {
+        try {
+          equipes = await api('/equipes');
+          $('#corpo').innerHTML = equipes.length ? equipes.map(e =>
+            '<tr><td class="t-main"><b class="t-title">' + esc(e.nome) + '</b>' + (e.descricao ? '<span class="sub">' + esc(e.descricao) + '</span>' : '') + '</td>' +
+            '<td data-l="Especialidades">' + (e.especialidades && e.especialidades.length ? esc(e.especialidades.join(', ')) : '<span class="muted">—</span>') + '</td>' +
+            '<td class="num" data-l="Funcionários">' + e.funcionariosAtivos + '</td><td class="num" data-l="Em aberto">' + e.solicitacoesEmAberto + '</td><td data-l="Situação">' + sit(e.ativa) + '</td>' +
+            '<td><div class="actions"><button class="btn sm" data-func="' + e.id + '">Funcionários</button><button class="btn sm" data-ed="' + e.id + '">Editar</button>' +
+            '<button class="btn sm" data-sit="' + e.id + '">' + (e.ativa ? 'Desativar' : 'Ativar') + '</button></div></td></tr>').join('')
+            : '<tr><td colspan="6"><div class="empty"><h3>Nenhuma equipe cadastrada</h3><p>Cadastre a primeira equipe para poder encaminhar ocorrências.</p></div></td></tr>';
+        } catch (e) { $('#corpo').innerHTML = '<tr><td colspan="6"><div class="alert danger">' + esc(erroTexto(e)) + '</div></td></tr>'; }
+      }
+      async function formEquipe(e) {
+        const v = await formModal({ titulo: e ? 'Editar equipe' : 'Nova equipe', campos: [
+          { id: 'nome', label: 'Nome da equipe', valor: e ? e.nome : '', req: true },
+          { id: 'descricao', label: 'Descrição', tipo: 'textarea', valor: e ? e.descricao : '' },
+          { id: 'especialidades', label: 'Especialidades', tipo: 'textarea', valor: e && e.especialidades ? e.especialidades.join('\n') : '', dica: 'Uma por linha (ex.: Iluminação, Pavimentação).' }],
+          validar: x => x.nome.length < 3 ? 'O nome deve ter pelo menos 3 caracteres.' : '' });
+        if (!v) return null;
+        return { nome: v.nome, descricao: v.descricao, especialidades: v.especialidades.split(/[\n,;]+/).map(t => t.trim()).filter(Boolean) };
+      }
+
+      // ---------- funcionarios da equipe escolhida ----------
+      async function carregarFuncionarios() {
+        const p = $('#painel-func'), eq = equipes.find(x => x.id === equipeSel);
+        if (!eq) { p.hidden = true; return; }
+        p.hidden = false;
+        try {
+          funcionarios = await api('/funcionarios?equipeId=' + equipeSel);
+          p.innerHTML = '<div class="row between mb-12"><h3>Funcionários · ' + esc(eq.nome) + '</h3><span class="row gap-8"><button class="btn sm primary" id="f-novo">' + icon('plus', 16) + ' Adicionar</button><button class="btn sm" id="f-fechar">Fechar</button></span></div>' +
+            (funcionarios.length ? '<ul class="lista-docs">' + funcionarios.map(f =>
+              '<li><b>' + esc(f.nome) + '</b> ' + (f.ativo ? '' : '<span class="status mute">Inativo</span> ') + '<span class="muted">' + esc([f.email, f.cargo, 'desde ' + dia(f.desde)].filter(Boolean).join(' · ')) + '</span>' +
+              '<span class="row gap-8 wrap"><button class="btn sm" data-fed="' + f.id + '">Editar</button><button class="btn sm" data-fsit="' + f.id + '">' + (f.ativo ? 'Desativar' : 'Ativar') + '</button><button class="btn sm danger" data-fdel="' + f.id + '">Remover</button></span></li>').join('') + '</ul>'
+              : '<p class="muted">Nenhum funcionário nesta equipe. Adicione pelo e-mail de uma conta já cadastrada.</p>');
+        } catch (e) { p.innerHTML = '<div class="alert danger">' + esc(erroTexto(e)) + '</div>'; }
+      }
+
+      $('#nova').addEventListener('click', async function () {
+        try { const c = await formEquipe(null); if (!c) return; await api('/equipes', { method: 'POST', body: c }); await carregar(); toast('Equipe criada.', 'ok'); } catch (e) { toast(erroTexto(e), 'erro'); }
+      });
+      $('#corpo').addEventListener('click', async function (ev) {
+        const b = ev.target.closest('button'); if (!b) return;
+        const id = Number(b.dataset.func || b.dataset.ed || b.dataset.sit), e = equipes.find(x => x.id === id);
+        try {
+          if (b.dataset.func) { equipeSel = id; await carregarFuncionarios(); $('#painel-func').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+          else if (b.dataset.ed) { const c = await formEquipe(e); if (!c) return; await api('/equipes/' + id, { method: 'PUT', body: c }); await carregar(); toast('Equipe atualizada.', 'ok'); }
+          else if (b.dataset.sit) { await api('/equipes/' + id + '/situacao', { method: 'PATCH', body: { ativa: !e.ativa } }); await carregar(); toast(e.ativa ? 'Equipe desativada.' : 'Equipe ativada.', 'ok'); }
+        } catch (err) { toast(erroTexto(err), 'erro'); }
+      });
+      $('#painel-func').addEventListener('click', async function (ev) {
+        const b = ev.target.closest('button'); if (!b) return;
+        try {
+          if (b.id === 'f-fechar') { equipeSel = null; $('#painel-func').hidden = true; return; }
+          if (b.id === 'f-novo') {
+            const v = await formModal({ titulo: 'Adicionar funcionário', texto: 'A pessoa precisa já ter conta no sistema.', campos: [
+              { id: 'email', label: 'E-mail da conta', tipo: 'email', valor: '', req: true }, { id: 'cargo', label: 'Cargo', valor: '' }] });
+            if (!v) return; await api('/funcionarios', { method: 'POST', body: { emailPessoa: v.email, equipeId: equipeSel, cargo: v.cargo } });
+            await carregar(); await carregarFuncionarios(); toast('Funcionário adicionado.', 'ok'); return;
+          }
+          const id = Number(b.dataset.fed || b.dataset.fsit || b.dataset.fdel), f = funcionarios.find(x => x.id === id);
+          if (b.dataset.fed) {
+            const v = await formModal({ titulo: 'Editar funcionário', campos: [
+              { id: 'equipeId', label: 'Equipe', tipo: 'select', valor: String(f.equipeId), opcoes: equipes.filter(e => e.ativa || e.id === f.equipeId).map(e => ({ v: String(e.id), t: e.nome })) },
+              { id: 'cargo', label: 'Cargo', valor: f.cargo || '' }] });
+            if (!v) return; await api('/funcionarios/' + id, { method: 'PATCH', body: { equipeId: Number(v.equipeId), cargo: v.cargo } });
+          } else if (b.dataset.fsit) { await api('/funcionarios/' + id, { method: 'PATCH', body: { ativo: !f.ativo } }); }
+          else if (b.dataset.fdel) {
+            if (!(await confirmar({ titulo: 'Remover ' + f.nome + ' da equipe?', texto: 'A conta continua existindo como morador.', ok: 'Remover', perigo: true }))) return;
+            await api('/funcionarios/' + id, { method: 'DELETE' });
+          }
+          await carregar(); await carregarFuncionarios(); toast('Feito.', 'ok');
+        } catch (err) { toast(erroTexto(err), 'erro'); }
+      });
+      await Promise.all([carregarAvaliacao(), carregar()]);
+    })();
+  </script>
+</body>
+</html>

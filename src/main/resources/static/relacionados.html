@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Registros relacionados · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="layout" class="staff">
+    <aside id="sidebar"></aside>
+    <div class="staff-main">
+      <div id="shell-top"></div>
+      <main class="container page">
+        <div id="conteudo" aria-live="polite"><div class="skel"></div><div class="skel mt-16"></div></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+      const { $, esc, icon, api, init, erroTexto } = CA;
+      await init({ auth: 'admin', shell: 'staff', active: 'relacionados' });
+      const q = new URLSearchParams(location.search), tipo = q.get('tipo') || '', id = Number(q.get('id'));
+      const ROTAS = { bairro: ['/bairros/', 'bairros.html', 'Bairros'], obra: ['/obras/', 'obra.html?id=' + id, 'Obra'], secretaria: ['/secretarias/', 'secretarias.html', 'Secretarias'], solicitacao: ['/solicitacoes/', 'detalhe.html?id=' + id, 'Ocorrência'] };
+      const LINKS = { SOLICITACAO: i => 'detalhe.html?id=' + i, OBRA: i => 'obra.html?id=' + i, EQUIPAMENTO: () => 'equipamentos.html', FISCALIZACAO: i => 'fiscalizacoes.html?id=' + i,
+        INFRAESTRUTURA: i => 'infraestrutura.html?id=' + i, ATIVIDADE: () => 'programacao.html', AVISO: () => 'avisos.html', SERVICO: () => 'servicos.html', MATERIAL: () => 'materiais.html', ARQUIVO: i => 'arquivos/' + i };
+      const raiz = $('#conteudo');
+      const rota = ROTAS[tipo];
+      if (!rota || !id) { raiz.innerHTML = '<div class="alert danger">Registro não informado.</div>'; return; }
+      try {
+        const d = await api(rota[0] + id + '/relacionados');
+        document.title = 'Relacionados: ' + d.origem.titulo + ' · Cidade Ativa';
+        raiz.innerHTML = '<a class="crumb" href="' + rota[1] + '"><span class="ic-voltar">' + icon('chevright', 16).replace('class="ic"', 'class="ic flip"') + '</span>' + esc(rota[2]) + '</a>' +
+          '<div class="page-head"><div><h1>Registros relacionados</h1><p>' + esc(d.origem.titulo) + '</p></div></div>' +
+          '<div class="mb-grid">' + d.grupos.map(function (g) {
+            return '<div class="card panel"><div class="row between mb-12"><h3>' + esc(g.rotulo) + '</h3><span class="status ' + (g.total ? 'info' : 'mute') + '">' + g.total + '</span></div>' +
+              (g.resumo ? '<p class="muted">' + esc(g.resumo) + '</p>' : '') +
+              (g.itens.length ? '<ul class="lista-docs">' + g.itens.map(function (i) {
+                const link = LINKS[i.tipo];
+                return '<li>' + (link ? '<a href="' + link(i.id) + '">' + esc(i.titulo) + '</a>' : '<b>' + esc(i.titulo) + '</b>') + (i.subtitulo ? '<span class="muted">' + esc(i.subtitulo) + '</span>' : '') + '</li>';
+              }).join('') + '</ul>' + (g.total > g.itens.length ? '<p class="hint">Mostrando ' + g.itens.length + ' de ' + g.total + '.</p>' : '') : '<p class="muted">Nada ligado por aqui.</p>') + '</div>';
+          }).join('') + '</div>';
+      } catch (e) { raiz.innerHTML = '<a class="crumb" href="' + rota[1] + '">' + esc(rota[2]) + '</a><div class="alert danger">' + esc(erroTexto(e)) + '</div>'; }
+    })();
+  </script>
+</body>
+</html>

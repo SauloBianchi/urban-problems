@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Avisos e interdições · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="layout">
+    <aside id="sidebar"></aside>
+    <div class="staff-main">
+      <div id="shell-top"></div>
+      <main class="container page ">
+        <div class="page-head"><div><h1>Avisos e interdições</h1><p id="sub">Comunicados da prefeitura que valem agora: obras, interdições de rua, interrupções de serviço e outros.</p></div>
+          <button class="btn primary" id="novo" hidden></button></div>
+        <div class="toolbar">
+          <div class="input-wrap search grow"><input class="input" id="busca" type="search" placeholder="Buscar pelo título do aviso" aria-label="Buscar"><span class="lupa" id="lupa"></span></div>
+          <select class="select" id="f-cat" aria-label="Categoria"></select>
+          <select class="select" id="f-bairro" aria-label="Bairro"></select>
+        </div>
+        <div class="row gap-8 mb-16" id="extra" hidden><label class="chip" id="chip-todos"><input type="checkbox" id="todos" class="sr-only"> Mostrar também rascunhos, agendados e encerrados</label></div>
+        <div class="ob-grid" id="grade" aria-live="polite"><div class="skel"></div><div class="skel"></div></div>
+        <div class="pager" id="pager" hidden></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+      const { $, esc, icon, api, init, erroTexto, toast, confirmar, formModal, dia, state } = CA;
+      await init({ auth: 'user', shell: 'auto', active: 'avisos', activeStaff: 'avisos' });
+      const admin = !!(state.me && state.me.admin);
+      const CATS = [['OBRAS', 'Obras'], ['INTERDICAO_RUA', 'Interdição de rua'], ['TRANSITO', 'Trânsito'], ['INTERRUPCAO_SERVICO', 'Interrupção de serviço'],
+        ['LIMPEZA_PROGRAMADA', 'Limpeza programada'], ['MANUTENCAO', 'Manutenção'], ['EMERGENCIA', 'Emergência'], ['GERAL', 'Geral']];
+      const CLASSE_CAT = { EMERGENCIA: 'danger', INTERDICAO_RUA: 'warn', INTERRUPCAO_SERVICO: 'warn', TRANSITO: 'info' };
+      const CLASSE_SIT = { RASCUNHO: 'mute', AGENDADO: 'info', VIGENTE: 'ok', ENCERRADO: 'mute' };
+      $('#lupa').innerHTML = icon('search', 18);
+      let bairros = [], secretarias = [], lista = [];
+      try { bairros = await api('/bairros'); } catch (e) { bairros = []; }
+      const opt = (v, t) => '<option value="' + esc(v) + '">' + esc(t) + '</option>';
+      $('#f-cat').innerHTML = opt('', 'Todas as categorias') + CATS.map(c => opt(c[0], c[1])).join('');
+      $('#f-bairro').innerHTML = opt('', 'Todos os bairros') + bairros.map(b => opt(b.id, b.nome)).join('');
+      if (admin) { $('#novo').hidden = false; $('#novo').innerHTML = icon('plus', 18) + ' Novo aviso'; $('#extra').hidden = false; $('#sub').textContent = 'Gerencie os comunicados: rascunhos, agendados, vigentes e encerrados. Moradores veem só os publicados e vigentes.'; }
+      const f = { categoria: '', bairroId: '', busca: '', todos: false, page: 0 };
+
+      function periodo(a) { return a.fim ? 'De ' + dia(a.inicio) + ' a ' + dia(a.fim) : 'A partir de ' + dia(a.inicio) + ' (sem data final)'; }
+      function cartao(a) {
+        const onde = a.todaCidade ? 'Cidade toda' : a.bairros.map(b => b.nome).join(', ');
+        return '<div class="ob-card">' +
+          '<div class="row between"><span class="status ' + (CLASSE_CAT[a.categoria] || 'info') + '">' + esc(a.categoriaRotulo) + '</span>' +
+          (admin ? '<span class="status ' + CLASSE_SIT[a.situacao] + '">' + esc(a.situacaoRotulo) + '</span>' : '') + '</div>' +
+          '<h3>' + esc(a.titulo) + '</h3><p class="pre-wrap">' + esc(a.descricao) + '</p>' +
+          '<div class="eq-meta">' + icon('pin', 14) + '<span>' + esc(onde) + '</span></div>' +
+          '<div class="eq-meta">' + icon('clock', 14) + '<span>' + esc(periodo(a)) + '</span></div>' +
+          (a.secretariaNome ? '<div class="eq-meta">' + icon('building', 14) + '<span>' + esc(a.secretariaNome) + '</span></div>' : '') +
+          (a.obraId ? '<div class="eq-meta">' + icon('wrench', 14) + '<a href="obra.html?id=' + a.obraId + '">Obra: ' + esc(a.obraTitulo) + '</a></div>' : '') +
+          (a.servicoNome ? '<div class="eq-meta">' + icon('clipboard', 14) + '<a href="servicos.html">Serviço: ' + esc(a.servicoNome) + '</a></div>' : '') +
+          (admin ? '<div class="row wrap gap-8"><button class="btn sm" data-ed="' + a.id + '">Editar</button><button class="btn sm" data-pub="' + a.id + '">' + (a.publicado ? 'Despublicar' : 'Publicar') + '</button><button class="btn sm danger" data-del="' + a.id + '">Excluir</button></div>' : '') +
+          '</div>';
+      }
+      async function carregar() {
+        const q = new URLSearchParams({ page: f.page, size: 12 });
+        if (f.categoria) q.set('categoria', f.categoria); if (f.bairroId) q.set('bairroId', f.bairroId); if (f.busca) q.set('busca', f.busca);
+        if (admin && f.todos) q.set('todos', 'true');
+        try {
+          const p = await api('/avisos?' + q.toString());
+          lista = p.itens;
+          $('#grade').innerHTML = lista.length ? lista.map(cartao).join('') :
+            '<div class="empty"><h3>Nenhum aviso no momento</h3><p>' + (f.categoria || f.bairroId || f.busca ? 'Tente tirar algum filtro.' : 'Quando houver obras, interdições ou interrupções, elas aparecem aqui.') + '</p></div>';
+          $('#pager').hidden = p.totalPaginas <= 1;
+          $('#pager').innerHTML = '<span>' + p.total + ' avisos · página ' + (p.pagina + 1) + ' de ' + p.totalPaginas + '</span>' +
+            '<span class="row gap-8"><button class="btn sm" id="ant"' + (p.pagina === 0 ? ' disabled' : '') + '>Anterior</button><button class="btn sm" id="prox"' + (p.pagina + 1 >= p.totalPaginas ? ' disabled' : '') + '>Próxima</button></span>';
+        } catch (e) { $('#grade').innerHTML = '<div class="alert danger">' + esc(erroTexto(e)) + '</div>'; }
+      }
+
+      async function formulario(a) {
+        const [obras, servicos] = await Promise.all([api('/obras?todas=true&size=50').then(p => p.itens).catch(() => []), api('/servicos-publicos?todos=true').catch(() => [])]);
+        if (!secretarias.length) { try { secretarias = await api('/secretarias'); } catch (e) { secretarias = []; } }
+        const vazio = t => [{ v: '', t: t }];
+        const campos = [
+          { id: 'titulo', label: 'Título', valor: a ? a.titulo : '', req: true },
+          { id: 'descricao', label: 'Descrição', tipo: 'textarea', valor: a ? a.descricao : '', req: true },
+          { id: 'categoria', label: 'Categoria', tipo: 'select', valor: a ? a.categoria : 'GERAL', opcoes: CATS.map(c => ({ v: c[0], t: c[1] })) },
+          { id: 'bairroIds', label: 'Bairros afetados', tipo: 'multi', valor: a ? a.bairros.map(b => String(b.id)) : [], opcoes: bairros.filter(b => b.ativo !== false || (a && a.bairros.some(x => x.id === b.id))).map(b => ({ v: String(b.id), t: b.nome })),
+            dica: 'Sem nenhum marcado, o aviso vale para a cidade toda.' },
+          { id: 'inicio', label: 'Início da vigência', tipo: 'date', valor: a ? a.inicio : new Date().toISOString().slice(0, 10), req: true },
+          { id: 'fim', label: 'Fim da vigência', tipo: 'date', valor: a && a.fim ? a.fim : '', dica: 'Em branco: vale até a equipe despublicar.' },
+          { id: 'publicado', label: 'Publicação', tipo: 'select', valor: a && a.publicado ? 'sim' : 'nao', opcoes: [{ v: 'sim', t: 'Publicar (moradores veem durante a vigência)' }, { v: 'nao', t: 'Salvar como rascunho' }] },
+          { id: 'secretariaId', label: 'Responsável (secretaria)', tipo: 'select', valor: a && a.secretariaId != null ? String(a.secretariaId) : '', opcoes: vazio('Não informar').concat(secretarias.filter(s => s.ativa !== false).map(s => ({ v: String(s.id), t: s.nome }))) },
+          { id: 'obraId', label: 'Obra relacionada', tipo: 'select', valor: a && a.obraId != null ? String(a.obraId) : '', opcoes: vazio('Nenhuma').concat(obras.map(o => ({ v: String(o.id), t: o.titulo }))) },
+          { id: 'servicoId', label: 'Serviço relacionado', tipo: 'select', valor: a && a.servicoId != null ? String(a.servicoId) : '', opcoes: vazio('Nenhum').concat(servicos.filter(s => s.ativo || (a && a.servicoId === s.id)).map(s => ({ v: String(s.id), t: s.nome }))) }
+        ];
+        const v = await formModal({ titulo: a ? 'Editar aviso' : 'Novo aviso', campos: campos,
+          validar: x => x.titulo.length < 3 ? 'O título deve ter pelo menos 3 caracteres.' : x.descricao.length < 5 ? 'Descreva o aviso (pelo menos 5 caracteres).' :
+            (!x.inicio ? 'Informe o início da vigência.' : (x.fim && x.fim < x.inicio ? 'O fim da vigência não pode ser anterior ao início.' : '')) });
+        if (!v) return null;
+        return { titulo: v.titulo, descricao: v.descricao, categoria: v.categoria, bairroIds: (v.bairroIds || []).map(Number), inicio: v.inicio, fim: v.fim || null, publicado: v.publicado === 'sim',
+          secretariaId: v.secretariaId ? Number(v.secretariaId) : null, obraId: v.obraId ? Number(v.obraId) : null, servicoId: v.servicoId ? Number(v.servicoId) : null };
+      }
+
+      const refiltrar = () => { f.page = 0; carregar(); };
+      let t; $('#busca').addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { f.busca = $('#busca').value.trim(); refiltrar(); }, 300); });
+      $('#f-cat').addEventListener('change', function () { f.categoria = this.value; refiltrar(); });
+      $('#f-bairro').addEventListener('change', function () { f.bairroId = this.value; refiltrar(); });
+      $('#todos').addEventListener('change', function () { f.todos = this.checked; $('#chip-todos').classList.toggle('on', this.checked); refiltrar(); });
+      $('#pager').addEventListener('click', function (ev) { const b = ev.target.closest('button'); if (!b) return; f.page += b.id === 'prox' ? 1 : -1; carregar(); });
+      $('#novo').addEventListener('click', async function () {
+        try { const c = await formulario(null); if (!c) return; await api('/avisos', { method: 'POST', body: c }); await carregar(); toast('Aviso salvo.', 'ok'); } catch (e) { toast(erroTexto(e), 'erro'); }
+      });
+      $('#grade').addEventListener('click', async function (ev) {
+        const b = ev.target.closest('button'); if (!b) return;
+        const id = Number(b.dataset.ed || b.dataset.pub || b.dataset.del), a = lista.find(x => x.id === id);
+        try {
+          if (b.dataset.ed) { const c = await formulario(a); if (!c) return; await api('/avisos/' + id, { method: 'PUT', body: c }); await carregar(); toast('Aviso atualizado.', 'ok'); }
+          else if (b.dataset.pub) { await api('/avisos/' + id + '/publicacao', { method: 'PATCH', body: { ativo: !a.publicado } }); await carregar(); toast(a.publicado ? 'Aviso despublicado.' : 'Aviso publicado.', 'ok'); }
+          else if (b.dataset.del) { if (!(await confirmar({ titulo: 'Excluir este aviso?', texto: a.titulo, ok: 'Excluir', perigo: true }))) return; await api('/avisos/' + id, { method: 'DELETE' }); await carregar(); toast('Aviso excluído.', 'ok'); }
+        } catch (e) { toast(erroTexto(e), 'erro'); }
+      });
+      await carregar();
+    })();
+  </script>
+</body>
+</html>

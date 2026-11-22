@@ -1,490 +1,309 @@
-<!DOCTYPE html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Nova ocorrência · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="shell-top"></div>
+  <main class="container page ">
 
-<html class="dark" lang="pt-BR"><head><style>body{transition:opacity .2s ease}</style><style id="app-carregando">body{opacity:0}</style><script>setTimeout(function(){var e=document.getElementById("app-carregando");if(e)e.remove()},4000)</script><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><title>Cidade Ativa - Central de Operações</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"outline":"#869397","on-primary":"#003640","surface-container-lowest":"#090e17","on-secondary-fixed-variant":"#004c69","on-primary-container":"#00424f","on-tertiary-fixed-variant":"#005236","on-secondary-fixed":"#001e2c","primary-container":"#06b6d4","on-surface-variant":"#bcc9cd","on-tertiary":"#003824","on-background":"#dee2ef","on-tertiary-container":"#00452e","outline-variant":"#3d494c","tertiary-fixed-dim":"#4edea3","primary-fixed":"#acedff","on-secondary-container":"#00374d","error":"#ffb4ab","tertiary-container":"#1bbd85","secondary-fixed":"#c4e7ff","surface-container-low":"#161c24","surface":"#0e141c","surface-dim":"#0e141c","background":"#0e141c","inverse-on-surface":"#2b313a","on-primary-fixed-variant":"#004e5c","surface-bright":"#343943","inverse-surface":"#dee2ef","primary":"#4cd7f6","surface-container-high":"#252a33","surface-container-highest":"#30353e","secondary-container":"#00a6e0","surface-container":"#1a2029","on-error":"#690005","tertiary":"#4edea3","on-tertiary-fixed":"#002113","on-primary-fixed":"#001f26","secondary-fixed-dim":"#7bd0ff","surface-tint":"#4cd7f6","on-secondary":"#00354a","primary-fixed-dim":"#4cd7f6","tertiary-fixed":"#6ffbbe","inverse-primary":"#00687a","surface-variant":"#30353e","on-surface":"#dee2ef","secondary":"#7bd0ff","error-container":"#93000a","on-error-container":"#ffdad6"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"margin":"1rem","space-md":"0.75rem","space-sm":"0.5rem","space-lg":"1rem","space-xl":"1.5rem","gutter":"0.75rem","space-xs":"0.25rem"},"fontFamily":{"body-md":["Inter"],"body-lg":["Inter"],"headline-sm":["Space Grotesk"],"headline-lg-mobile":["Space Grotesk"],"label-md":["JetBrains Mono"],"label-sm":["JetBrains Mono"],"display-stat":["JetBrains Mono"],"body-sm":["Inter"],"headline-md":["Space Grotesk"],"headline-lg":["Space Grotesk"],"label-lg":["JetBrains Mono"]},"fontSize":{"body-md":["13px",{"lineHeight":"18px","fontWeight":"400"}],"body-lg":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-sm":["16px",{"lineHeight":"22px","letterSpacing":"0em","fontWeight":"600"}],"headline-lg-mobile":["24px",{"lineHeight":"30px","letterSpacing":"-0.01em","fontWeight":"700"}],"label-md":["11px",{"lineHeight":"14px","letterSpacing":"0.06em","fontWeight":"500"}],"label-sm":["9px",{"lineHeight":"12px","letterSpacing":"0.08em","fontWeight":"600"}],"display-stat":["28px",{"lineHeight":"32px","letterSpacing":"-0.03em","fontWeight":"700"}],"body-sm":["11px",{"lineHeight":"15px","fontWeight":"400"}],"headline-md":["20px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["32px",{"lineHeight":"38px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-lg":["13px",{"lineHeight":"18px","letterSpacing":"0.04em","fontWeight":"500"}]}}}};</script></head><body data-page="registro" class="bg-surface-container-lowest text-on-surface font-body-md antialiased min-h-screen"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low/90 backdrop-blur-xl z-50 flex flex-col justify-between py-4"><div class="flex flex-col gap-4"><div class="flex items-center gap-3 px-4 py-2"><img alt="Cidade Ativa Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1UtOQkKTa1M2Dr1OLCytQ1GeWSsSe4JX_lbQJwBive4JVn_GXso-iGabPRWFFKKhujZqyprJUSuISCnrfhB4ttQ1Jem8iUdjn0BKBJb-NwKPUjpkCkwKLhxN3OVU936G-KbzKyA-9im-fpLAOCnsGjqPeuHKoCOqBibPUSlf7dl7BlWk_oM6mQPWyw77EwPj7Hci_nqHT4GOuEAuscxtgZTLsA7M_TuX4f_IVWteBe_SRQwV4smTfC4yPdr"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm uppercase tracking-wider text-primary font-bold leading-none">Cidade Ativa</span><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Ops C2 War Room</span></div></div><div class="px-4"><div class="px-3 py-2 rounded bg-surface-container-lowest/80 flex items-center justify-between"><span class="font-label-sm text-label-sm uppercase text-on-surface-variant">Turno Atual</span><span class="font-label-sm text-label-sm uppercase text-tertiary font-bold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-ping"></span>BRAVO-01 (18H-06H)</span></div></div><nav class="flex flex-col gap-1 px-3" data-active-classes="bg-primary-container text-on-primary-container font-bold shadow-[0_0_12px_rgba(6,182,212,0.3)]"><a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="monitor" href="#"><span class="material-symbols-outlined text-[18px]">radar</span><span class="font-label-md text-label-md uppercase tracking-wider">Monitoramento</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="detalhe" href="#"><span class="material-symbols-outlined text-[18px]">target</span><span class="font-label-md text-label-md uppercase tracking-wider">Ocorrência Ativa</span></a><a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded transition-all bg-primary-container text-on-primary-container font-bold shadow-[0_0_12px_rgba(6,182,212,0.3)]" data-path="nova-ocorrencia" href="#"><span class="material-symbols-outlined text-[18px]">add_alert</span><span class="font-label-md text-label-md uppercase tracking-wider">Despacho Tático</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="admin" href="#"><span class="material-symbols-outlined text-[18px]">admin_panel_settings</span><span class="font-label-md text-label-md uppercase tracking-wider">Triagem &amp; Gestão</span></a></nav></div><div class="px-3 flex flex-col gap-2"><div class="p-3 rounded bg-surface-container-lowest/80 flex flex-col gap-1.5"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Canal Seguro</span><span class="font-label-sm text-label-sm text-primary font-bold">E2EE V4</span></div><div class="w-full bg-surface-container-high h-1 rounded-full overflow-hidden"><div class="bg-primary h-full w-4/5"></div></div><div class="flex items-center justify-between text-on-surface-variant"><span class="font-label-sm text-label-sm">Transmissão</span><span class="font-label-sm text-label-sm text-tertiary">ESTÁVEL</span></div></div><a class="flex items-center justify-center gap-2 px-3 py-2 rounded bg-surface-container-high text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest transition-colors" data-path="landing" href="#"><span class="material-symbols-outlined text-[16px]">public</span><span class="font-label-sm text-label-sm uppercase">Portal Público</span></a></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface-container-low/85 backdrop-blur-xl z-40 px-gutter flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.4)]"><div class="flex items-center gap-4 flex-1"><div class="flex items-center gap-2 px-3 py-1 rounded bg-surface-container-lowest/90"><span class="w-2 h-2 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-tertiary font-bold tracking-wider">ONLINE 99.98%</span><span class="text-outline-variant font-label-sm">|</span><span class="font-label-sm text-label-sm text-on-surface-variant">LAT: 12ms</span><span class="text-outline-variant font-label-sm">|</span><span class="font-label-sm text-label-sm text-secondary">24°C CHUVA MODERADA</span><span class="text-outline-variant font-label-sm">|</span><span class="font-label-sm text-label-sm text-error font-bold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>DEFESA CIVIL ALERTA #03</span></div><div class="relative max-w-xs w-full"><span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[16px]">search</span><input class="w-full bg-surface-container-lowest text-on-surface placeholder:text-outline placeholder:text-[10px] pl-8 pr-3 py-1.5 rounded font-label-md text-label-md focus:outline-none focus:ring-1 focus:ring-primary" placeholder="BUSCA LOGRADOURO / PROTOCOLO..." type="text"/></div></div><div class="flex items-center gap-4"><button class="relative p-2 rounded bg-surface-container-lowest/80 text-on-surface-variant hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error ring-2 ring-surface-container-lowest animate-pulse"></span></button><div class="flex items-center gap-3 pl-2"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmP2DMJbOJGXB0ONvpu6B24tQ536msH6sbZiwv_jl_nvuQU1zuGKXj001gdDwnDlcJrj-wLeMTRAxoBo744JKxy3cY5fLaoGgj0Yime_oXnmk8e7yl_ojdqqChtPjA99kgblR_emzahHYzCDBXTCBP81GE0iZCjd9XThuXpDiWTRLaWRzyUB4pDqOtedMbxYzvDvaDwr3PPQR4vQBXdmHnsMV0xIpLjvL7_Clfl-IF6S4yMAj6EwNGiQ"/><div class="flex flex-col text-left"><span class="font-label-md text-label-md font-bold text-on-surface leading-tight">CMTE. VASCONCELOS</span><span class="font-label-sm text-label-sm text-primary uppercase tracking-wider">Despachante Chefe</span></div></div></div></header><main class="w-full pt-16 bg-surface-container-lowest min-h-screen"><div class="flex flex-col w-full">
-<!-- Sub-bar: Tactical Status Bar & Map Controls -->
-<div class="flex items-center justify-between px-space-lg py-space-sm bg-surface-container-low shadow-sm">
-<div class="flex items-center gap-space-md">
-<div class="flex items-center gap-1.5 px-space-sm py-0.5 rounded bg-primary-container/20 text-primary">
-<span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
-<span class="font-label-sm text-label-sm font-bold uppercase tracking-wider">MIRA TÁTICA ATIVA</span>
-</div>
-<span class="text-outline-variant font-label-sm">|</span>
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-primary text-[16px]">satellite_alt</span>
-<span class="font-label-md text-label-md text-on-surface">GNSS RTK FIX:</span>
-<span class="font-label-md text-label-md text-tertiary font-bold" id="rtkStatus">±0.04m CEP (18 Sats)</span>
-</div>
-<span class="text-outline-variant font-label-sm">|</span>
-<div class="flex items-center gap-1.5 text-on-surface-variant">
-<span class="material-symbols-outlined text-[15px]">radar</span>
-<span class="font-label-sm text-label-sm uppercase">Grid UTM 23K:</span>
-<span class="font-label-sm text-label-sm text-secondary font-mono">327641E 7392810N</span>
-</div>
-</div>
-<div class="flex items-center gap-space-sm">
-<div class="flex rounded bg-surface-container p-0.5">
-<button class="px-space-sm py-1 rounded bg-primary text-on-primary font-label-sm text-label-sm font-bold transition-all shadow-sm">SATÉLITE + VETOR</button>
-<button class="px-space-sm py-1 rounded text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-colors">TOPOGRÁFICO</button>
-<button class="px-space-sm py-1 rounded text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-colors">RADAR TÉRMICO</button>
-</div>
-<button class="flex items-center gap-1 px-space-sm py-1 rounded bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-label-sm text-label-sm">
-<span class="material-symbols-outlined text-[14px]">tune</span>
-        CAMADAS GIS
-      </button>
-</div>
-</div>
-<!-- Main Telemetry Workspace -->
-<div class="relative w-full h-[calc(100vh-7rem)] flex overflow-hidden">
-<!-- PRIMARY INTERACTIVE GEOSPATIAL MAP CANVAS -->
-<div class="relative flex-1 h-full bg-surface-container-lowest overflow-hidden select-none" id="mapContainer">
-<!-- Real Google Static Map Surface with Cartographic Styling -->
-<div class="absolute inset-0 w-full h-full bg-cover bg-center transition-transform duration-300 ease-out" data-location="Rua dos Pinheiros 482, Pinheiros, São Paulo, Brasil" id="mapBackground" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDMofRWvuGOcNKoHB2hEageD_tai8LPGzOH0KVnGwkhWGG2iPxg8FHD1ZvlJh81ORRI6PjLhqbM5J-Yxfg1Y5tBRDjuPUlTigTCiGBAWrKq633ceqXgw9kskP6yOabcx3qBf2bOA8kvomXr7-n8JWDTvKxxJbaTyCeD6mU_ViJmIQsii6osFPgUfrKCRvADToopqGsHEoUUsBPfg6btj-yq_oFjIR-g5-IAeGhsCmUbdCVBJDs8sv6-Xw'); filter: brightness(0.65) contrast(1.18) hue-rotate(185deg) saturate(1.4);"></div>
-<!-- Vector GIS Grid Overlay -->
-<div class="absolute inset-0 pointer-events-none opacity-25" style="background-image: radial-gradient(rgba(76, 215, 246, 0.25) 1px, transparent 1px), linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 40px 40px, 120px 120px, 120px 120px;"></div>
-<!-- Ambient Radar Scanning Cone -->
-<div class="absolute inset-0 pointer-events-none overflow-hidden opacity-35">
-<div class="w-[900px] h-[900px] absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full animate-spin" style="animation-duration: 12s; background: conic-gradient(from 0deg at 50% 50%, rgba(76, 215, 246, 0.3) 0deg, rgba(76, 215, 246, 0) 60deg, transparent 360deg);"></div>
-</div>
-<!-- Floating Map Compass & Telemetry Reticles Top-Left -->
-<div class="absolute top-space-lg left-space-lg z-20 flex flex-col gap-space-sm pointer-events-auto">
-<div class="p-space-sm rounded bg-surface-container/90 backdrop-blur-md flex items-center gap-space-md shadow-md">
-<div class="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center text-primary font-label-sm font-bold shadow-inner">
-            N
+    <div id="formulario" class="narrow auto-x">
+      <div class="page-head">
+        <div>
+          <h1>Nova ocorrência</h1>
+          <p>Conte o que está acontecendo e onde. A prefeitura recebe na hora.</p>
+        </div>
+      </div>
+
+      <div id="erro" class="alert danger mb-20" role="alert" hidden></div>
+
+      <form id="form" novalidate>
+        <section class="card form-card">
+          <h3>Qual é o problema?</h3>
+          <p class="sub">Escolha a categoria que mais se parece.</p>
+          <div class="choice-groups" id="cats"></div>
+        </section>
+
+        <section class="card form-card">
+          <h3>Qual a prioridade?</h3>
+          <p class="sub">Use alta apenas quando houver risco para as pessoas.</p>
+          <div class="segment" id="prio">
+            <label class="alta"><input type="radio" name="prio" value="ALTA">Alta</label>
+            <label><input type="radio" name="prio" value="MEDIA" checked>Média</label>
+            <label><input type="radio" name="prio" value="BAIXA">Baixa</label>
           </div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-on-surface-variant">ALTITUDE ORTOMÉTRICA</span>
-<span class="font-label-md text-label-md font-bold text-on-surface font-mono">762.4 m SNM</span>
-</div>
-<div class="flex flex-col pl-space-sm">
-<span class="font-label-sm text-label-sm text-on-surface-variant">DECLINAÇÃO MAG.</span>
-<span class="font-label-md text-label-md font-bold text-secondary font-mono">-21.8° W</span>
-</div>
-</div>
-<div class="p-space-sm rounded bg-surface-container/90 backdrop-blur-md flex flex-col gap-1 shadow-md">
-<div class="flex items-center justify-between text-on-surface-variant">
-<span class="font-label-sm text-label-sm uppercase">Buffer de Impacto Tático</span>
-<span class="font-label-sm text-label-sm text-primary font-bold">R = 20.0 m</span>
-</div>
-<div class="w-48 bg-surface-container-highest h-1.5 rounded overflow-hidden">
-<div class="bg-primary h-full w-2/3"></div>
-</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">Afetação: 1 leito viário, 2 passeios públicos</span>
-</div>
-</div>
-<!-- Live Zoom & Layer Tactical Controls (Bottom-Left) -->
-<div class="absolute bottom-space-lg left-space-lg z-20 flex items-center gap-space-sm">
-<div class="flex flex-col rounded bg-surface-container/90 backdrop-blur-md shadow-md overflow-hidden">
-<button class="p-2 text-on-surface hover:bg-surface-container-high transition-colors text-center active:bg-primary-container active:text-on-primary-container" id="btnZoomIn">
-<span class="material-symbols-outlined text-[18px]">add</span>
-</button>
-<button class="p-2 text-on-surface hover:bg-surface-container-high transition-colors text-center active:bg-primary-container active:text-on-primary-container" id="btnZoomOut">
-<span class="material-symbols-outlined text-[18px]">remove</span>
-</button>
-</div>
-<button class="flex items-center gap-1.5 px-space-md py-2 rounded bg-surface-container/90 backdrop-blur-md text-primary hover:bg-surface-container-high font-label-sm text-label-sm font-bold shadow-md uppercase tracking-wider" id="btnRecenter">
-<span class="material-symbols-outlined text-[16px]">my_location</span>
-          Recentralizar Alvo
-        </button>
-</div>
-<!-- HOLOGRAPHIC TACTICAL CROSSHAIR TARGET (CENTERPIECE) -->
-<div class="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-<!-- Outer Impact Radius Halo (20m simulated circle) -->
-<div class="w-[280px] h-[280px] rounded-full bg-primary/10 animate-pulse flex items-center justify-center relative shadow-[0_0_35px_rgba(6,182,212,0.25)]">
-<!-- Outer Compass Marks -->
-<div class="absolute top-1 left-1/2 -translate-x-1/2 text-primary font-label-sm text-[8px] font-mono">000°</div>
-<div class="absolute bottom-1 left-1/2 -translate-x-1/2 text-primary font-label-sm text-[8px] font-mono">180°</div>
-<div class="absolute left-1 top-1/2 -translate-y-1/2 text-primary font-label-sm text-[8px] font-mono">270°</div>
-<div class="absolute right-1 top-1/2 -translate-y-1/2 text-primary font-label-sm text-[8px] font-mono">090°</div>
-<!-- Mid Secondary Ring -->
-<div class="w-[180px] h-[180px] rounded-full bg-transparent flex items-center justify-center relative">
-<div class="absolute inset-0 rounded-full animate-spin" style="animation-duration: 20s; background: conic-gradient(from 45deg, rgba(6,182,212,0.4) 0deg, transparent 40deg, rgba(6,182,212,0.4) 180deg, transparent 220deg);"></div>
-<!-- Cybernetic Corner Brackets -->
-<div class="w-[90px] h-[90px] relative">
-<div class="absolute -top-2 -left-2 w-4 h-4 bg-primary/80"></div>
-<div class="absolute -top-2 -right-2 w-4 h-4 bg-primary/80"></div>
-<div class="absolute -bottom-2 -left-2 w-4 h-4 bg-primary/80"></div>
-<div class="absolute -bottom-2 -right-2 w-4 h-4 bg-primary/80"></div>
-<!-- Reticle Core and Crosshair Lines -->
-<div class="absolute top-1/2 left-0 right-0 h-[1px] bg-primary/70 -translate-y-1/2"></div>
-<div class="absolute left-1/2 top-0 bottom-0 w-[1px] bg-primary/70 -translate-x-1/2"></div>
-<!-- Center Pulsing Node -->
-<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-primary-container flex items-center justify-center shadow-[0_0_15px_#06b6d4]">
-<div class="w-1.5 h-1.5 rounded-full bg-surface-container-lowest animate-ping"></div>
-</div>
-</div>
-</div>
-</div>
-<!-- Floating Tactical Target Card Floating Over Crosshair -->
-<div class="absolute -top-28 left-1/2 -translate-x-1/2 pointer-events-auto bg-surface-container/95 backdrop-blur-xl p-space-md rounded shadow-2xl flex flex-col gap-1 min-w-[340px] animate-bounce" style="animation-duration: 3s;">
-<div class="flex items-center justify-between">
-<span class="font-label-sm text-label-sm font-bold text-primary flex items-center gap-1.5 uppercase tracking-wider">
-<span class="material-symbols-outlined text-[14px]">adjust</span>
-              PONTO SELECIONADO NA MALHA
-            </span>
-<span class="px-1.5 py-0.5 rounded bg-tertiary-container/30 text-tertiary font-label-sm text-label-sm font-bold">PRECISÃO FIX</span>
-</div>
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold leading-tight" id="displayStreet">Rua dos Pinheiros, 482</span>
-<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
-<span>Pinheiros • São Paulo - SP</span>
-<span class="font-mono text-secondary" id="displayCoords">[Lat: -23.5678, Long: -46.6892]</span>
-</div>
-<div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-0 h-0 border-l-8 border-l-transparent border-r-8 border-r-transparent border-t-8 border-t-surface-container/95"></div>
-</div>
-</div>
-</div>
-<!-- RIGHT SLIDING DISPATCH REGISTRATION PANEL (DUAL-COLUMN GLASSMORPHISM) -->
-<aside class="w-[520px] h-full bg-surface-container-low/95 backdrop-blur-2xl flex flex-col z-30 shadow-2xl overflow-y-auto">
-<!-- Panel Header -->
-<div class="p-space-lg bg-surface-container flex flex-col gap-1">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-primary text-[20px]">add_location_alt</span>
-<span class="font-label-sm text-label-sm text-primary uppercase tracking-widest font-bold">MÓDULO C2 • DESPACHO URBANO</span>
-</div>
-<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-mono">PROTOCOLO PREV-SP #9421</span>
-</div>
-<h2 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">NOVO REGISTRO DE OCORRÊNCIA</h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1.5">
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
-          Coordenadas capturadas via geolocalização satelital em tempo real.
-        </p>
-</div>
-<!-- Form Body -->
-<form class="p-space-lg flex flex-col gap-space-lg flex-1" id="incidentForm">
-<!-- Category Selector in Interactive Cybernetic Chips -->
-<div class="flex flex-col gap-space-xs">
-<div class="flex items-center justify-between">
-<label class="font-label-md text-label-md text-on-surface font-bold uppercase tracking-wider">
-              1. Classificação do Incidente *
-            </label>
-<span class="font-label-sm text-label-sm text-primary font-mono" id="selectedCategoryLabel">ASFALTO / BURACO</span>
-</div>
-<div class="grid grid-cols-2 gap-space-sm pt-1" id="categoryChips">
-<!-- Chip 1: Selected Default -->
-<button class="cat-chip group flex items-center gap-2.5 p-space-sm rounded bg-primary-container/20 text-on-surface transition-all text-left shadow-[0_0_12px_rgba(6,182,212,0.25)]" data-cat="Asfalto / Buraco" type="button">
-<span class="w-7 h-7 rounded bg-primary-container/40 flex items-center justify-center text-[16px] group-hover:scale-110 transition-transform">🕳️</span>
-<div class="flex flex-col min-w-0">
-<span class="font-label-sm text-label-sm font-bold text-primary truncate leading-tight">Asfalto / Buraco</span>
-<span class="font-label-sm text-[8px] text-on-surface-variant">14 alertas no raio 2km</span>
-</div>
-</button>
-<!-- Chip 2 -->
-<button class="cat-chip group flex items-center gap-2.5 p-space-sm rounded bg-surface-container text-on-surface hover:bg-surface-container-high transition-all text-left" data-cat="Iluminação Pública" type="button">
-<span class="w-7 h-7 rounded bg-surface-container-highest flex items-center justify-center text-[16px] group-hover:scale-110 transition-transform">💡</span>
-<div class="flex flex-col min-w-0">
-<span class="font-label-sm text-label-sm font-bold text-on-surface truncate leading-tight">Iluminação Pública</span>
-<span class="font-label-sm text-[8px] text-on-surface-variant">Poste apagado / Fiação</span>
-</div>
-</button>
-<!-- Chip 3 -->
-<button class="cat-chip group flex items-center gap-2.5 p-space-sm rounded bg-surface-container text-on-surface hover:bg-surface-container-high transition-all text-left" data-cat="Semáforo / Sinalização" type="button">
-<span class="w-7 h-7 rounded bg-surface-container-highest flex items-center justify-center text-[16px] group-hover:scale-110 transition-transform">🚦</span>
-<div class="flex flex-col min-w-0">
-<span class="font-label-sm text-label-sm font-bold text-on-surface truncate leading-tight">Semáforo / Sinal</span>
-<span class="font-label-sm text-[8px] text-on-surface-variant">Falha intermitente</span>
-</div>
-</button>
-<!-- Chip 4 -->
-<button class="cat-chip group flex items-center gap-2.5 p-space-sm rounded bg-surface-container text-on-surface hover:bg-surface-container-high transition-all text-left" data-cat="Descarte Irregular" type="button">
-<span class="w-7 h-7 rounded bg-surface-container-highest flex items-center justify-center text-[16px] group-hover:scale-110 transition-transform">🗑️</span>
-<div class="flex flex-col min-w-0">
-<span class="font-label-sm text-label-sm font-bold text-on-surface truncate leading-tight">Descarte de Lixo</span>
-<span class="font-label-sm text-[8px] text-on-surface-variant">Entulho em via pública</span>
-</div>
-</button>
-<!-- Chip 5 -->
-<button class="cat-chip group flex items-center gap-2.5 p-space-sm rounded bg-surface-container text-on-surface hover:bg-surface-container-high transition-all text-left" data-cat="Queda de Árvore" type="button">
-<span class="w-7 h-7 rounded bg-surface-container-highest flex items-center justify-center text-[16px] group-hover:scale-110 transition-transform">🌳</span>
-<div class="flex flex-col min-w-0">
-<span class="font-label-sm text-label-sm font-bold text-on-surface truncate leading-tight">Queda de Árvore</span>
-<span class="font-label-sm text-[8px] text-on-surface-variant">Risco estrutural</span>
-</div>
-</button>
-<!-- Chip 6 -->
-<button class="cat-chip group flex items-center gap-2.5 p-space-sm rounded bg-surface-container text-on-surface hover:bg-surface-container-high transition-all text-left" data-cat="Alagamento / Bueiro" type="button">
-<span class="w-7 h-7 rounded bg-surface-container-highest flex items-center justify-center text-[16px] group-hover:scale-110 transition-transform">🌊</span>
-<div class="flex flex-col min-w-0">
-<span class="font-label-sm text-label-sm font-bold text-on-surface truncate leading-tight">Alagamento / Dreno</span>
-<span class="font-label-sm text-[8px] text-on-surface-variant">Bueiro entupido</span>
-</div>
-</button>
-</div>
-</div>
-<!-- Geolocation Auto-Populated Inputs -->
-<div class="flex flex-col gap-space-xs">
-<div class="flex items-center justify-between">
-<label class="font-label-md text-label-md text-on-surface font-bold uppercase tracking-wider">
-              2. Endereço Georreferenciado *
-            </label>
-<button class="text-primary hover:text-secondary font-label-sm text-label-sm font-bold flex items-center gap-1 transition-colors" id="btnAdjustMap" type="button">
-<span class="material-symbols-outlined text-[13px]">tune</span>
-              Ajustar no mapa
-            </button>
-</div>
-<div class="flex flex-col gap-2">
-<div class="relative">
-<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary text-[18px]">location_on</span>
-<input class="w-full bg-surface-container text-on-surface font-body-md pl-10 pr-4 py-2.5 rounded focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" id="inputAddress" type="text" value="Rua dos Pinheiros, 482 - Pinheiros, São Paulo - SP"/>
-</div>
-<div class="grid grid-cols-2 gap-2">
-<input class="w-full bg-surface-container text-on-surface placeholder:text-outline font-body-sm px-3 py-2 rounded focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Complemento / Referência (ex: Em frente à farmácia)" type="text"/>
-<div class="flex items-center justify-between px-3 py-2 rounded bg-surface-container-highest text-on-surface-variant font-mono font-label-sm text-label-sm">
-<span>SUBPREFEITURA:</span>
-<span class="text-on-surface font-bold">PINHEIROS (ZEU)</span>
-</div>
-</div>
-</div>
-</div>
-<!-- Priority Selector with High-Visibility Indicators -->
-<div class="flex flex-col gap-space-xs">
-<label class="font-label-md text-label-md text-on-surface font-bold uppercase tracking-wider">
-            3. Nível de Prioridade Operacional *
+          <p class="segment-note" id="prio-nota"></p>
+        </section>
+
+        <section class="card form-card">
+          <h3>Onde fica?</h3>
+          <p class="sub">Digite o endereço ou marque o ponto no mapa.</p>
+          <label class="field">
+            <span class="label">Endereço</span>
+            <input class="input" id="local" maxlength="255" placeholder="Rua, número e bairro">
           </label>
-<div class="grid grid-cols-3 gap-2" id="priorityGroup">
-<!-- Critical -->
-<button class="prio-btn flex flex-col items-center justify-center p-2.5 rounded bg-surface-container text-on-surface hover:bg-error-container/20 transition-all" data-prio="critical" type="button">
-<div class="flex items-center gap-1 text-error font-label-sm text-label-sm font-bold">
-<span class="material-symbols-outlined text-[16px] animate-pulse">warning</span>
-                CRÍTICA
-              </div>
-<span class="font-label-sm text-[8px] text-on-surface-variant">Risco iminente / P0</span>
-</button>
-<!-- Medium -->
-<button class="prio-btn flex flex-col items-center justify-center p-2.5 rounded bg-surface-container text-on-surface hover:bg-surface-container-high transition-all" data-prio="medium" type="button">
-<div class="flex items-center gap-1 text-secondary font-label-sm text-label-sm font-bold">
-<span class="material-symbols-outlined text-[16px]">priority_high</span>
-                MÉDIA
-              </div>
-<span class="font-label-sm text-[8px] text-on-surface-variant">Atenção em 24h</span>
-</button>
-<!-- Standard (Default Selected) -->
-<button class="prio-btn flex flex-col items-center justify-center p-2.5 rounded bg-primary-container/20 text-on-surface transition-all shadow-[0_0_12px_rgba(6,182,212,0.3)]" data-prio="standard" type="button">
-<div class="flex items-center gap-1 text-primary font-label-sm text-label-sm font-bold">
-<span class="material-symbols-outlined text-[16px]">check_circle</span>
-                PADRÃO
-              </div>
-<span class="font-label-sm text-[8px] text-primary">Rotina padrão C2</span>
-</button>
-</div>
-</div>
-<!-- Description with Quick AI Telemetry Tags -->
-<div class="flex flex-col gap-space-xs">
-<div class="flex items-center justify-between">
-<label class="font-label-md text-label-md text-on-surface font-bold uppercase tracking-wider">
-              4. Descrição do Sinistro Urbano *
-            </label>
-<span class="font-label-sm text-label-sm text-on-surface-variant font-mono" id="charCount">0/400</span>
-</div>
-<!-- Quick Injection Tactical Tags -->
-<div class="flex flex-wrap gap-1.5 pb-1">
-<button class="tag-quick text-[10px] font-label-sm px-2 py-0.5 rounded bg-surface-container hover:bg-primary-container/20 hover:text-primary transition-colors text-on-surface-variant" type="button">
-              + Buraco na faixa de pedestres
-            </button>
-<button class="tag-quick text-[10px] font-label-sm px-2 py-0.5 rounded bg-surface-container hover:bg-primary-container/20 hover:text-primary transition-colors text-on-surface-variant" type="button">
-              + Profundidade &gt; 20cm
-            </button>
-<button class="tag-quick text-[10px] font-label-sm px-2 py-0.5 rounded bg-surface-container hover:bg-primary-container/20 hover:text-primary transition-colors text-on-surface-variant" type="button">
-              + Risco iminente a ciclistas
-            </button>
-<button class="tag-quick text-[10px] font-label-sm px-2 py-0.5 rounded bg-surface-container hover:bg-primary-container/20 hover:text-primary transition-colors text-on-surface-variant" type="button">
-              + Vazamento de água visível
-            </button>
-</div>
-<textarea class="w-full bg-surface-container text-on-surface placeholder:text-outline font-body-md p-3 rounded focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" id="incidentTextarea" placeholder="Descreva as condições visíveis da via, impacto no tráfego e riscos operacionais..." rows="3"></textarea>
-</div>
-<!-- Evidence Upload Dropzone -->
-<div class="flex flex-col gap-space-xs">
-<label class="font-label-md text-label-md text-on-surface font-bold uppercase tracking-wider flex items-center justify-between">
-<span>5. Evidências Fotográficas &amp; Teledetecção</span>
-<span class="text-tertiary font-label-sm text-label-sm font-normal">EXIF VALIDADO</span>
-</label>
-<div class="p-space-md rounded bg-surface-container hover:bg-surface-container-high transition-colors flex flex-col items-center justify-center gap-2 text-center cursor-pointer group">
-<div class="w-10 h-10 rounded-full bg-surface-container-highest group-hover:bg-primary-container/20 group-hover:text-primary flex items-center justify-center text-on-surface-variant transition-colors">
-<span class="material-symbols-outlined text-[24px]">cloud_upload</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm font-bold text-on-surface uppercase">Arraste fotos ou vídeos do local</span>
-<span class="font-label-sm text-[9px] text-on-surface-variant">Georreferenciamento verificado por metadados GPS (JPEG, PNG, MP4 até 50MB)</span>
-</div>
-</div>
-<!-- Attached Photo Mock -->
-<div class="flex items-center justify-between p-2 rounded bg-surface-container">
-<div class="flex items-center gap-2.5">
-<img class="w-10 h-10 object-cover rounded shadow-sm" data-alt="Close-up tactical inspection photograph of a severe urban asphalt pothole on a rain-slicked city avenue with visible hazard markings and measuring reticle overlay" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAiBPLv-yvQBiFuc_G3w90FvGjGegWOhJ22hrVM5takogbpZDDrhF6_KJYRiwHk5spuDvqRsKqWrjm30Gq2uvS-p-zH-6abXqnmQJX5-0r0kFJq15HlxQnmJ5esICuko6zFPgo_NR_g6s_u47v6PjUpDuoYuPSJ3LfgLQf1TeH8AFdbLAFzbSRCiDJn8NbB1gTLUtYvAWCksTMYtwPN0XWD_cF_1-fc2TzQTZ4cSIHsT-f24CjiJV9ydA"/>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm font-bold text-on-surface">EVIDENCIA_01_PINHEIROS.JPG</span>
-<span class="font-label-sm text-[9px] text-tertiary font-mono">LAT -23.56781 | LON -46.68923 (EXIF OK)</span>
-</div>
-</div>
-<button class="text-on-surface-variant hover:text-error p-1 transition-colors" type="button">
-<span class="material-symbols-outlined text-[16px]">close</span>
-</button>
-</div>
-</div>
-<!-- Notification & Dispatch Options -->
-<div class="p-space-sm rounded bg-surface-container flex flex-col gap-2">
-<label class="flex items-center gap-2.5 cursor-pointer">
-<input checked="" class="w-4 h-4 rounded bg-surface-container-lowest text-primary focus:ring-0 focus:ring-offset-0 accent-primary" type="checkbox"/>
-<span class="font-label-sm text-label-sm text-on-surface select-none">Notificar agente despachante e munícipe via WhatsApp e SMS</span>
-</label>
-<label class="flex items-center gap-2.5 cursor-pointer">
-<input class="w-4 h-4 rounded bg-surface-container-lowest text-primary focus:ring-0 focus:ring-offset-0 accent-primary" type="checkbox"/>
-<span class="font-label-sm text-label-sm text-on-surface select-none">Disparar ordem de serviço expressa à CET / Ilume</span>
-</label>
-</div>
-<!-- Form Actions & Submission -->
-<div class="flex flex-col gap-2 pt-space-xs mt-auto">
-<button class="w-full py-3.5 px-space-md rounded bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(76,215,246,0.4)]" id="btnSubmitDispatch" type="submit">
-<span class="material-symbols-outlined text-[18px]">bolt</span>
-            CONFIRMAR E ENVIAR AO DESPACHO MUNICIPAL
-          </button>
-<button class="w-full py-2 px-space-md rounded bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5" id="btnCancelCrosshair" type="button">
-<span class="material-symbols-outlined text-[15px]">cancel</span>
-            Cancelar Mira &amp; Retornar ao Mapa Geral
-          </button>
-</div>
-</form>
-</aside>
-</div>
-</div>
-<script>
-  (function() {
-    // Dynamic interactive behavior for the Crosshair & Incident Form
-    const textarea = document.getElementById('incidentTextarea');
-    const charCount = document.getElementById('charCount');
-    const categoryChips = document.querySelectorAll('.cat-chip');
-    const categoryLabel = document.getElementById('selectedCategoryLabel');
-    const priorityButtons = document.querySelectorAll('.prio-btn');
-    const quickTags = document.querySelectorAll('.tag-quick');
-    const displayStreet = document.getElementById('displayStreet');
-    const displayCoords = document.getElementById('displayCoords');
-    const inputAddress = document.getElementById('inputAddress');
-    const mapBackground = document.getElementById('mapBackground');
-    const btnZoomIn = document.getElementById('btnZoomIn');
-    const btnZoomOut = document.getElementById('btnZoomOut');
-    const btnRecenter = document.getElementById('btnRecenter');
-    const form = document.getElementById('incidentForm');
+          <label class="field">
+            <span class="label">Ponto de referência <small>opcional</small></span>
+            <input class="input" id="comp" maxlength="255" placeholder="Ex.: em frente à padaria">
+          </label>
+          <label class="field" id="campo-bairro" hidden>
+            <span class="label">Bairro <small>opcional</small></span>
+            <select class="select" id="bairro"></select>
+          </label>
+          <div class="row wrap mt-16 mb-12">
+            <button type="button" class="btn sm" id="btn-gps"></button>
+            <span class="muted fs-13" id="coords"></span>
+            <button type="button" class="btn text sm" id="limpar-pin" hidden>Remover marcação</button>
+          </div>
+          <div id="mapa" class="map"></div>
+        </section>
 
-    let currentZoom = 1;
+        <section class="card form-card">
+          <h3>Descreva o problema</h3>
+          <p class="sub">Quanto mais detalhes, mais rápido o atendimento.</p>
+          <label class="field">
+            <textarea class="textarea" id="desc" maxlength="1000" placeholder="O que você viu? Há quanto tempo? Algum risco?"></textarea>
+            <div class="hint"><span id="contador">0</span>/1000 caracteres (mínimo 10)</div>
+          </label>
+        </section>
 
-    // Char count listener
-    if (textarea && charCount) {
-      textarea.addEventListener('input', () => {
-        charCount.textContent = `${textarea.value.length}/400`;
-      });
-    }
+        <section class="card form-card">
+          <h3>Fotos <small>opcional, até 3</small></h3>
+          <p class="sub">Imagens JPG, PNG ou WebP de até 5 MB cada.</p>
+          <input type="file" id="arquivo" accept="image/jpeg,image/png,image/webp" multiple hidden>
+          <button type="button" class="btn sm" id="btn-foto"></button>
+          <div class="thumbs" id="thumbs"></div>
+        </section>
 
-    // Category Selector
-    categoryChips.forEach(chip => {
-      chip.addEventListener('click', () => {
-        categoryChips.forEach(c => {
-          c.classList.remove('bg-primary-container/20', 'shadow-[0_0_12px_rgba(6,182,212,0.25)]');
-          c.classList.add('bg-surface-container');
-          const title = c.querySelector('span.truncate');
-          if (title) {
-            title.classList.remove('text-primary');
-            title.classList.add('text-on-surface');
+        <section class="card panel mt-24" id="dups" aria-live="polite" hidden></section>
+
+        <div class="row between mt-24">
+          <a class="btn" href="minhas-solicitacoes.html">Cancelar</a>
+          <button class="btn primary lg" id="enviar" type="submit">Registrar ocorrência</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="sucesso" class="narrow auto-x" hidden>
+      <div class="card form-card center">
+        <div class="done-ic" id="ok-ico"></div>
+        <h1>Ocorrência registrada</h1>
+        <p class="muted mt-8">A prefeitura já recebeu. Guarde o protocolo: você será avisado a cada mudança.</p>
+        <div class="mt-16"><div class="protocolo" id="proto-ok"></div></div>
+        <dl class="kv tl auto-x mb-24 resumo" id="resumo"></dl>
+        <div id="aviso-foto" class="alert warn tl mb-20" hidden></div>
+        <div class="row wrap jc-center">
+          <a class="btn primary" id="ver" href="#">Acompanhar ocorrência</a>
+          <a class="btn" href="registro.html">Registrar outra</a>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+
+      const { $, $$, esc, icon, api, init, erroTexto, toast, carregarCategorias, agruparCategorias, catIcon, criarMapa, pinIcon, dia, catNome, proto } = CA;
+      await init({ auth: 'user', shell: 'public', active: '' });
+
+      $('#btn-gps').innerHTML = icon('target', 16) + ' Usar minha localização';
+      $('#btn-foto').innerHTML = icon('camera', 16) + ' Adicionar foto';
+
+      /* grupos de escolha (categoria e prioridade) */
+      function marcar(container) {
+        $$('label', container).forEach(l => { const i = $('input', l); l.classList.toggle('on', i && i.checked); });
+      }
+      const PRAZO = { ALTA: 2, MEDIA: 5, BAIXA: 10 };
+      function notaPrioridade() {
+        const v = $('input[name=prio]:checked').value;
+        $('#prio-nota').textContent = 'Prazo de atendimento: ' + PRAZO[v] + ' dias.';
+      }
+      $('#prio').addEventListener('change', function () { marcar($('#prio')); notaPrioridade(); });
+      marcar($('#prio')); notaPrioridade();
+
+      const cats = (await carregarCategorias()).filter(c => c.ativa);
+      const pre = new URLSearchParams(location.search).get('categoria');
+      const preGrupo = new URLSearchParams(location.search).get('grupo');
+      const grupos = agruparCategorias(cats);
+      const semGrupos = grupos.length === 1 && grupos[0].grupo === 'Outros';
+      $('#cats').innerHTML = grupos.map(g =>
+        '<div class="choice-group' + (g.grupo === preGrupo ? ' destaque' : '') + '">' + (semGrupos ? '' : '<h4 class="choice-group-t">' + esc(g.grupo) + '</h4>') +
+        '<div class="choice-grid">' + g.itens.map(c =>
+          '<label class="choice"><input type="radio" name="cat" value="' + esc(c.codigo) + '"' + (c.codigo === pre ? ' checked' : '') + '><span class="ci">' + catIcon(c.icone, 20) + '</span>' + esc(c.nome) + '</label>').join('') +
+        '</div></div>').join('');
+      const destaque = $('.choice-group.destaque', $('#cats')); if (destaque) destaque.scrollIntoView({ block: 'center' });
+      // bairros cadastrados pela prefeitura; sem nenhum, o campo nao aparece
+      try {
+        const bs = await api('/bairros');
+        $('#bairro').innerHTML = '<option value="">Não informar</option>' + bs.map(b => '<option value="' + esc(b.nome) + '">' + esc(b.nome) + '</option>').join('');
+        $('#campo-bairro').hidden = !bs.length;
+      } catch (e) { $('#campo-bairro').hidden = true; }
+      $('#cats').addEventListener('change', function () { marcar($('#cats')); });
+      marcar($('#cats'));
+      if (!cats.length) $('#cats').innerHTML = '<p class="muted">Nenhuma categoria disponível no momento.</p>';
+
+      /* descricao */
+      $('#desc').addEventListener('input', function () { $('#contador').textContent = $('#desc').value.length; });
+
+      /* mapa e localizacao */
+      let lat = null, lng = null, marcador = null, mp = null, L = null, enderecoDigitado = false;
+      $('#local').addEventListener('input', function () { enderecoDigitado = true; });
+
+      async function buscarEndereco(la, lo) {
+        try {
+          const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&accept-language=pt-BR&lat=' + la + '&lon=' + lo);
+          const j = await r.json();
+          const a = j.address || {};
+          const rua = a.road || a.pedestrian || a.footway || '';
+          const txt = [rua && (rua + (a.house_number ? ', ' + a.house_number : '')), a.suburb || a.neighbourhood, a.city || a.town || a.village].filter(Boolean).join(' - ');
+          // se o bairro encontrado for um bairro cadastrado (sem diferenciar maiusculas e acentos), ja deixa selecionado
+          const sug = a.suburb || a.neighbourhood;
+          if (sug && !$('#bairro').value) {
+            const nor = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+            const op = Array.prototype.find.call($('#bairro').options, o => o.value && nor(o.value) === nor(sug));
+            if (op) $('#bairro').value = op.value;
           }
-        });
-        chip.classList.add('bg-primary-container/20', 'shadow-[0_0_12px_rgba(6,182,212,0.25)]');
-        chip.classList.remove('bg-surface-container');
-        const title = chip.querySelector('span.truncate');
-        if (title) {
-          title.classList.add('text-primary');
-          title.classList.remove('text-on-surface');
-        }
-        if (categoryLabel) {
-          categoryLabel.textContent = chip.getAttribute('data-cat').toUpperCase();
-        }
-      });
-    });
-
-    // Priority Selector
-    priorityButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        priorityButtons.forEach(b => {
-          b.classList.remove('bg-primary-container/20', 'bg-error-container/20', 'bg-secondary-container/20', 'shadow-[0_0_12px_rgba(6,182,212,0.3)]', 'shadow-[0_0_12px_rgba(239,68,68,0.4)]');
-          b.classList.add('bg-surface-container');
-        });
-        const prio = btn.getAttribute('data-prio');
-        if (prio === 'critical') {
-          btn.classList.add('bg-error-container/20', 'shadow-[0_0_12px_rgba(239,68,68,0.4)]');
-        } else if (prio === 'medium') {
-          btn.classList.add('bg-secondary-container/20', 'shadow-[0_0_12px_rgba(123,208,255,0.3)]');
-        } else {
-          btn.classList.add('bg-primary-container/20', 'shadow-[0_0_12px_rgba(6,182,212,0.3)]');
-        }
-        btn.classList.remove('bg-surface-container');
-      });
-    });
-
-    // Quick insertion tags
-    quickTags.forEach(tag => {
-      tag.addEventListener('click', () => {
-        const textToAdd = tag.textContent.replace('+', '').trim();
-        if (textarea) {
-          if (textarea.value.length > 0) {
-            textarea.value += ' | ' + textToAdd;
-          } else {
-            textarea.value = textToAdd;
+          if (txt && !enderecoDigitado) $('#local').value = txt;
+        } catch (e) { /* sem internet: o endereco fica para a pessoa digitar */ }
+      }
+      function definirPin(la, lo, buscar) {
+        lat = Math.round(la * 1e6) / 1e6; lng = Math.round(lo * 1e6) / 1e6;
+        $('#coords').textContent = 'Local marcado: ' + lat + ', ' + lng;
+        $('#limpar-pin').hidden = false;
+        if (mp) {
+          if (marcador) marcador.setLatLng([lat, lng]);
+          else {
+            marcador = L.marker([lat, lng], { icon: pinIcon(L, '#06b6d4'), draggable: true }).addTo(mp);
+            marcador.on('dragend', function () { const p = marcador.getLatLng(); definirPin(p.lat, p.lng, true); });
           }
-          charCount.textContent = `${textarea.value.length}/400`;
+        }
+        if (buscar) buscarEndereco(lat, lng);
+      }
+      $('#limpar-pin').addEventListener('click', function () {
+        if (marcador && mp) { mp.removeLayer(marcador); marcador = null; }
+        lat = lng = null; $('#coords').textContent = ''; $('#limpar-pin').hidden = true;
+      });
+      $('#btn-gps').addEventListener('click', function () {
+        if (!navigator.geolocation) { toast('Seu navegador não oferece localização.', 'erro'); return; }
+        navigator.geolocation.getCurrentPosition(function (p) {
+          if (mp) mp.setView([p.coords.latitude, p.coords.longitude], 17);
+          definirPin(p.coords.latitude, p.coords.longitude, true);
+        }, function () { toast('Não foi possível obter sua localização. Marque no mapa ou digite o endereço.', 'erro'); },
+        { enableHighAccuracy: true, timeout: 10000 });
+      });
+      criarMapa($('#mapa')).then(function (m) {
+        if (!m) return;
+        L = m.L; mp = m.mapa;
+        mp.on('click', function (e) { definirPin(e.latlng.lat, e.latlng.lng, true); });
+        if (lat != null) { mp.setView([lat, lng], 17); definirPin(lat, lng, false); }
+      });
+
+      /* fotos */
+      let fotos = [];
+      $('#btn-foto').addEventListener('click', function () { $('#arquivo').click(); });
+      $('#arquivo').addEventListener('change', function (ev) {
+        Array.from(ev.target.files).forEach(function (f) {
+          if (fotos.length >= 3) { toast('No máximo 3 fotos.', 'erro'); return; }
+          if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { toast(f.name + ': use JPG, PNG ou WebP.', 'erro'); return; }
+          if (f.size > 5 * 1024 * 1024) { toast(f.name + ': a foto passa de 5 MB.', 'erro'); return; }
+          fotos.push(f);
+        });
+        ev.target.value = '';
+        miniaturas();
+      });
+      function miniaturas() {
+        $('#thumbs').innerHTML = '';
+        fotos.forEach(function (f, i) {
+          const d = document.createElement('div'); d.className = 'thumb';
+          const img = document.createElement('img'); img.src = URL.createObjectURL(f); img.alt = f.name;
+          const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Remover foto'); b.innerHTML = icon('x', 14);
+          b.addEventListener('click', function () { fotos.splice(i, 1); miniaturas(); });
+          d.appendChild(img); d.appendChild(b); $('#thumbs').appendChild(d);
+        });
+        $('#btn-foto').disabled = fotos.length >= 3;
+      }
+
+      /* envio */
+      // ---- ocorrencias parecidas (nunca bloqueia o registro) ----
+      let semDuplicadas = false;
+      async function buscarDuplicadas(categoria, local, desc) {
+        try { return await api('/solicitacoes/duplicados', { method: 'POST', body: { categoria: categoria, latitude: lat, longitude: lng, localizacao: local, descricao: desc } }); }
+        catch (e) { return []; } // se a verificacao falhar, o registro segue normalmente
+      }
+      function mostrarDuplicadas(lista) {
+        const ST = { ABERTA: 'Aberta', EM_ANDAMENTO: 'Em andamento', ATRASADA: 'Atrasada' };
+        const painel = $('#dups');
+        painel.innerHTML = '<h3>Já existe algo parecido por aqui</h3><p class="muted">Se for o mesmo problema, apoiar a ocorrência que já existe ajuda a prefeitura a priorizar, e você acompanha pelas notificações. Se for outro problema, registre mesmo assim.</p>' +
+          '<ul class="lista-docs">' + lista.map(d => '<li><b>' + esc(d.codigo) + '</b> <span class="status info">' + esc(ST[d.status] || d.status) + '</span> <span>' + esc(d.localizacao) + '</span>' +
+            '<span class="muted">' + [d.distanciaMetros != null ? (d.distanciaMetros < 10 ? 'no mesmo ponto' : 'a ' + d.distanciaMetros + ' m') : '', dia(d.dataAbertura), d.apoios + (d.apoios === 1 ? ' apoio' : ' apoios'),
+              d.similaridade >= 40 ? 'descrição parecida' : ''].filter(Boolean).join(' · ') + '</span>' +
+            (d.propria ? '<span class="status mute">Sua ocorrência</span>' : (d.jaApoiou ? '<span class="status ok">Você já apoia</span>' : '<button type="button" class="btn sm primary" data-apoiar="' + d.id + '">Apoiar esta</button>')) + '</li>').join('') + '</ul>' +
+          '<div class="row gap-8 wrap mt-16"><button type="button" class="btn" id="dup-mesmo-assim">Registrar mesmo assim</button><a class="btn" href="comunidade.html">Ver na comunidade</a></div>';
+        painel.hidden = false;
+        painel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        painel.querySelectorAll('[data-apoiar]').forEach(b => b.addEventListener('click', async function () {
+          try { await api('/solicitacoes/' + b.dataset.apoiar + '/apoio', { method: 'POST' }); b.outerHTML = '<span class="status ok">Apoio registrado</span>'; CA.toast('Apoio registrado. Obrigado!', 'ok'); }
+          catch (e) { CA.toast(erroTexto(e), 'erro'); }
+        }));
+        $('#dup-mesmo-assim').addEventListener('click', function () { semDuplicadas = true; $('#form').requestSubmit(); });
+      }
+      // mudou a categoria ou o endereco: a verificacao vale de novo
+      $('#form').addEventListener('change', function (ev) { if (ev.target.name === 'cat' || ev.target.id === 'local') { semDuplicadas = false; $('#dups').hidden = true; } });
+
+      $('#form').addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        const erros = [];
+        const cat = $('input[name=cat]:checked');
+        const local = $('#local').value.trim();
+        const desc = $('#desc').value.trim();
+        if (!cat) erros.push('Escolha a categoria do problema.');
+        if (!local) erros.push('Informe o endereço.');
+        if (desc.length < 10) erros.push('Descreva o problema com pelo menos 10 caracteres.');
+        const box = $('#erro');
+        if (erros.length) {
+          box.innerHTML = '<div><b>Falta pouco:</b><ul>' + erros.map(e => '<li>' + esc(e) + '</li>').join('') + '</ul></div>';
+          box.hidden = false; box.scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+        }
+        box.hidden = true;
+        // ocorrencias parecidas ja abertas: so informa. A pessoa escolhe apoiar uma delas ou registrar mesmo assim
+        if (!semDuplicadas) {
+          const achadas = await buscarDuplicadas(cat.value, local, desc);
+          if (achadas.length) { mostrarDuplicadas(achadas); return; }
+        }
+        $('#dups').hidden = true;
+        const btn = $('#enviar'); btn.disabled = true; btn.textContent = 'Enviando…';
+        try {
+          const s = await api('/solicitacoes/completo', { method: 'POST', body: {
+            categoria: cat.value, localizacao: local, complemento: $('#comp').value.trim() || null,
+            latitude: lat, longitude: lng, bairro: $('#bairro').value || null, descricao: desc, prioridade: $('input[name=prio]:checked').value } });
+          let falhas = 0;
+          for (const f of fotos) {
+            const fd = new FormData(); fd.append('arquivo', f);
+            try { await api('/solicitacoes/' + s.id + '/anexos', { method: 'POST', form: fd }); } catch (e) { falhas++; }
+          }
+          $('#ok-ico').innerHTML = icon('check', 36); $('#proto-ok').textContent = proto(s.id);
+          $('#resumo').innerHTML = '<dt>Categoria</dt><dd>' + esc(catNome(s.problemaCategoria)) + '</dd>' +
+            '<dt>Endereço</dt><dd>' + esc(s.problemaLocalizacao) + '</dd><dt>Prazo</dt><dd>' + dia(s.prazo) + '</dd>';
+          $('#ver').href = 'detalhe.html?id=' + s.id;
+          if (falhas) { const a = $('#aviso-foto'); a.textContent = falhas + (falhas === 1 ? ' foto não foi enviada' : ' fotos não foram enviadas') + '. Você pode adicioná-las depois, na tela da ocorrência.'; a.hidden = false; }
+          $('#formulario').hidden = true; $('#sucesso').hidden = false; window.scrollTo(0, 0);
+        } catch (e) {
+          box.innerHTML = '<div>' + esc(erroTexto(e)) + '</div>'; box.hidden = false; box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          btn.disabled = false; btn.textContent = 'Registrar ocorrência';
         }
       });
-    });
 
-    // Zoom Controls for Tactical Map
-    if (btnZoomIn && mapBackground) {
-      btnZoomIn.addEventListener('click', () => {
-        currentZoom = Math.min(currentZoom + 0.15, 1.8);
-        mapBackground.style.transform = `scale(${currentZoom})`;
-      });
-    }
-
-    if (btnZoomOut && mapBackground) {
-      btnZoomOut.addEventListener('click', () => {
-        currentZoom = Math.max(currentZoom - 0.15, 0.85);
-        mapBackground.style.transform = `scale(${currentZoom})`;
-      });
-    }
-
-    if (btnRecenter && mapBackground) {
-      btnRecenter.addEventListener('click', () => {
-        currentZoom = 1;
-        mapBackground.style.transform = 'scale(1)';
-        if (displayStreet) displayStreet.textContent = 'Rua dos Pinheiros, 482';
-        if (displayCoords) displayCoords.textContent = '[Lat: -23.5678, Long: -46.6892]';
-      });
-    }
-
-    // Form submit dispatch alert
-    if (form) {
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const submitBtn = document.getElementById('btnSubmitDispatch');
-        if (submitBtn) {
-          submitBtn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">sync</span> TRANSMITINDO AO C2...';
-          submitBtn.classList.add('opacity-80');
-          setTimeout(() => {
-            submitBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">done_all</span> DESPACHO REGISTRADO COM SUCESSO!';
-            submitBtn.classList.remove('bg-primary', 'text-on-primary');
-            submitBtn.classList.add('bg-tertiary-container', 'text-on-tertiary-container');
-          }, 1100);
-        }
-      });
-    }
-
-    // Cancel Button
-    const btnCancel = document.getElementById('btnCancelCrosshair');
-    if (btnCancel) {
-      btnCancel.addEventListener('click', () => {
-        if (confirm('Deseja cancelar o posicionamento da mira e o novo registro?')) {
-          form.reset();
-          if (charCount) charCount.textContent = '0/400';
-        }
-      });
-    }
-  })();
-</script></main></div><script src="app.js"></script>
-</body></html>
+    })();
+  </script>
+</body>
+</html>

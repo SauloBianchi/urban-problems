@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Infraestrutura urbana · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="layout" class="staff">
+    <aside id="sidebar"></aside>
+    <div class="staff-main">
+      <div id="shell-top"></div>
+      <main class="container page">
+        <div id="conteudo" aria-live="polite"><div class="skel"></div><div class="skel mt-16"></div></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+      const { $, esc, icon, api, init, erroTexto, toast, confirmar, formModal, dia } = CA;
+      await init({ auth: 'admin', shell: 'staff', active: 'infraestrutura' });
+      const TIPOS = [['POSTE_ILUMINACAO', 'Poste de iluminação'], ['BUEIRO', 'Bueiro'], ['TRECHO_VIA', 'Trecho de via'], ['CALCADA', 'Calçada'], ['PRACA', 'Praça'],
+        ['PONTO_ONIBUS', 'Ponto de ônibus'], ['AREA_PUBLICA', 'Área pública'], ['EQUIPAMENTO_MUNICIPAL', 'Equipamento municipal']];
+      const TIPOS_INT = [['MANUTENCAO', 'Manutenção'], ['REPARO', 'Reparo'], ['INSPECAO', 'Inspeção'], ['SUBSTITUICAO', 'Substituição']];
+      const CONSERV = [['OTIMO', 'Ótimo'], ['BOM', 'Bom'], ['REGULAR', 'Regular'], ['RUIM', 'Ruim'], ['CRITICO', 'Crítico']];
+      const CLASSE = { OTIMO: 'ok', BOM: 'info', REGULAR: 'warn', RUIM: 'danger', CRITICO: 'danger' };
+      const CAT_ARQ = [['FOTO', 'Foto'], ['FOTO_ANTES', 'Foto – antes'], ['FOTO_DEPOIS', 'Foto – depois'], ['LAUDO_TECNICO', 'Laudo técnico'], ['RELATORIO_VISTORIA', 'Relatório de vistoria'],
+        ['REGISTRO_MANUTENCAO', 'Registro de manutenção'], ['COMPROVANTE', 'Comprovante'], ['OUTRO', 'Outro documento']];
+      const STATUS_OC = { ABERTA: 'Aberta', EM_ANDAMENTO: 'Em andamento', ENCERRADA: 'Encerrada', ATRASADA: 'Atrasada' };
+      const CLASSE_OC = { ABERTA: 'info', EM_ANDAMENTO: 'warn', ENCERRADA: 'ok', ATRASADA: 'danger' };
+      const num = t => (t === '' || t == null) ? null : Number(String(t).replace(',', '.'));
+      const tam = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+      const idUrl = Number(new URLSearchParams(location.search).get('id'));
+      const raiz = $('#conteudo');
+      let bairros = [];
+      try { bairros = await api('/bairros'); } catch (e) { bairros = []; }
+      const opBairros = [{ v: '', t: 'Não informar' }].concat(bairros.filter(b => b.ativo !== false).map(b => ({ v: String(b.id), t: b.nome })));
+      const consBadge = i => i.conservacao ? '<span class="status ' + CLASSE[i.conservacao] + '">' + esc(i.conservacaoRotulo) + '</span>' : '<span class="status mute">Não avaliada</span>';
+      const sitBadge = i => i.ativo ? '<span class="status ok">Ativa</span>' : '<span class="status warn">Desativada</span>';
+
+      // formulario de cadastro/edicao (i = item existente ou null)
+      async function formInfra(i) {
+        const nova = !i;
+        const campos = [
+          { id: 'tipo', label: 'Tipo', tipo: 'select', valor: i ? i.tipo : 'POSTE_ILUMINACAO', opcoes: TIPOS.map(t => ({ v: t[0], t: t[1] })),
+            dica: nova ? 'O tipo não muda depois de cadastrado.' : 'O tipo não pode ser alterado.' }
+        ];
+        if (nova) campos.push({ id: 'codigo', label: 'Código', valor: '', ph: 'Deixe em branco para gerar (ex.: POSTE-0001)', dica: 'Letras, números e hífen. Não muda depois de criado.' });
+        campos.push(
+          { id: 'descricao', label: 'Descrição', tipo: 'textarea', valor: i ? i.descricao : '' },
+          { id: 'endereco', label: 'Endereço ou trecho', valor: i ? i.endereco : '' },
+          { id: 'bairroId', label: 'Bairro', tipo: 'select', valor: i && i.bairroId != null ? String(i.bairroId) : '', opcoes: opBairros },
+          { id: 'latitude', label: 'Latitude', valor: i && i.latitude != null ? i.latitude : '', ph: 'Ex.: -23.55' },
+          { id: 'longitude', label: 'Longitude', valor: i && i.longitude != null ? i.longitude : '', ph: 'Ex.: -46.63' },
+          { id: 'conservacao', label: 'Situação de conservação', tipo: 'select', valor: i && i.conservacao ? i.conservacao : '', opcoes: [{ v: '', t: 'Não avaliada' }].concat(CONSERV.map(c => ({ v: c[0], t: c[1] }))) });
+        const v = await formModal({ titulo: nova ? 'Nova infraestrutura' : 'Editar ' + i.codigo, campos: campos,
+          validar: function (v) {
+            if (v.codigo && !/^[A-Za-z0-9][A-Za-z0-9-]{2,29}$/.test(v.codigo)) return 'O código deve ter de 3 a 30 letras, números ou hífens.';
+            const la = num(v.latitude), lo = num(v.longitude);
+            if ((la === null) !== (lo === null)) return 'Informe latitude e longitude juntas, ou nenhuma das duas.';
+            if (la !== null && (isNaN(la) || la < -90 || la > 90)) return 'Latitude inválida (entre -90 e 90).';
+            if (lo !== null && (isNaN(lo) || lo < -180 || lo > 180)) return 'Longitude inválida (entre -180 e 180).';
+            return '';
+          } });
+        if (!v) return null;
+        const corpo = { tipo: v.tipo, descricao: v.descricao, endereco: v.endereco, bairroId: v.bairroId ? Number(v.bairroId) : null,
+          latitude: num(v.latitude), longitude: num(v.longitude), conservacao: v.conservacao || null };
+        if (nova && v.codigo) corpo.codigo = v.codigo;
+        return corpo;
+      }
+
+      // ---------------- lista ----------------
+      const f = { tipo: '', bairroId: '', conservacao: '', busca: '', todas: false, page: 0 };
+      function telaLista() {
+        document.title = 'Infraestrutura · Cidade Ativa';
+        raiz.innerHTML =
+          '<div class="page-head"><div><h1>Infraestrutura urbana</h1><p>Postes, bueiros, vias, calçadas e outros itens da cidade, cada um com código único, histórico de manutenção e ocorrências ligadas.</p></div>' +
+          '<button class="btn primary" id="novo">' + icon('plus', 18) + ' Nova infraestrutura</button></div>' +
+          '<div class="toolbar"><div class="input-wrap search grow"><input class="input" id="busca" type="search" placeholder="Buscar por código, endereço ou descrição" aria-label="Buscar"><span class="lupa">' + icon('search', 18) + '</span></div>' +
+          '<select class="select" id="f-tipo" aria-label="Tipo"><option value="">Todos os tipos</option>' + TIPOS.map(t => '<option value="' + t[0] + '">' + esc(t[1]) + '</option>').join('') + '</select>' +
+          '<select class="select" id="f-bairro" aria-label="Bairro"><option value="">Todos os bairros</option>' + bairros.map(b => '<option value="' + b.id + '">' + esc(b.nome) + '</option>').join('') + '</select>' +
+          '<select class="select" id="f-cons" aria-label="Conservação"><option value="">Qualquer conservação</option>' + CONSERV.map(c => '<option value="' + c[0] + '">' + esc(c[1]) + '</option>').join('') + '</select></div>' +
+          '<div class="row gap-8 mb-16"><label class="chip" id="chip-todas"><input type="checkbox" id="todas" class="sr-only"> Mostrar também as desativadas</label></div>' +
+          '<div class="table-wrap"><table class="table cards"><thead><tr><th>Código</th><th>Tipo</th><th>Local</th><th>Conservação</th><th>Situação</th><th></th></tr></thead>' +
+          '<tbody id="corpo"><tr><td colspan="6"><div class="skel"></div></td></tr></tbody></table></div><div class="pager" id="pager" hidden></div>';
+        $('#novo').addEventListener('click', async function () {
+          try { const corpo = await formInfra(null); if (!corpo) return; const i = await api('/infraestruturas', { method: 'POST', body: corpo }); location.href = 'infraestrutura.html?id=' + i.id; }
+          catch (e) { toast(erroTexto(e), 'erro'); }
+        });
+        const refiltrar = () => { f.page = 0; carregarLista(); };
+        let t; $('#busca').addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { f.busca = $('#busca').value.trim(); refiltrar(); }, 300); });
+        $('#f-tipo').addEventListener('change', function () { f.tipo = this.value; refiltrar(); });
+        $('#f-bairro').addEventListener('change', function () { f.bairroId = this.value; refiltrar(); });
+        $('#f-cons').addEventListener('change', function () { f.conservacao = this.value; refiltrar(); });
+        $('#todas').addEventListener('change', function () { f.todas = this.checked; $('#chip-todas').classList.toggle('on', this.checked); refiltrar(); });
+        $('#pager').addEventListener('click', function (ev) { const b = ev.target.closest('button'); if (!b) return; f.page += b.id === 'prox' ? 1 : -1; carregarLista(); });
+        carregarLista();
+      }
+      async function carregarLista() {
+        const q = new URLSearchParams({ page: f.page, size: 12 });
+        if (f.tipo) q.set('tipo', f.tipo); if (f.bairroId) q.set('bairroId', f.bairroId);
+        if (f.conservacao) q.set('conservacao', f.conservacao); if (f.busca) q.set('busca', f.busca); if (f.todas) q.set('todas', 'true');
+        try {
+          const p = await api('/infraestruturas?' + q.toString());
+          $('#corpo').innerHTML = p.itens.length ? p.itens.map(function (i) {
+            return '<tr class="click" data-id="' + i.id + '"><td class="t-main"><a class="t-title" href="infraestrutura.html?id=' + i.id + '">' + esc(i.codigo) + '</a></td>' +
+              '<td data-l="Tipo">' + esc(i.tipoRotulo) + '</td>' +
+              '<td data-l="Local">' + (esc([i.bairroNome, i.endereco].filter(Boolean).join(' · ')) || '<span class="muted">Não informado</span>') + '</td>' +
+              '<td data-l="Conservação">' + consBadge(i) + '</td><td data-l="Situação">' + sitBadge(i) + '</td>' +
+              '<td><div class="actions"><a class="btn sm" href="infraestrutura.html?id=' + i.id + '">Abrir ficha</a></div></td></tr>';
+          }).join('') : '<tr><td colspan="6"><div class="empty"><h3>Nenhuma infraestrutura encontrada</h3><p>' +
+            (f.tipo || f.bairroId || f.conservacao || f.busca ? 'Tente tirar algum filtro.' : 'Cadastre o primeiro item para começar o histórico de manutenção.') + '</p></div></td></tr>';
+          $('#pager').hidden = p.totalPaginas <= 1;
+          $('#pager').innerHTML = '<span>' + p.total + ' itens · página ' + (p.pagina + 1) + ' de ' + p.totalPaginas + '</span>' +
+            '<span class="row gap-8"><button class="btn sm" id="ant"' + (p.pagina === 0 ? ' disabled' : '') + '>Anterior</button><button class="btn sm" id="prox"' + (p.pagina + 1 >= p.totalPaginas ? ' disabled' : '') + '>Próxima</button></span>';
+        } catch (e) { $('#corpo').innerHTML = '<tr><td colspan="6"><div class="alert danger">' + esc(erroTexto(e)) + '</div></td></tr>'; }
+      }
+
+      // ---------------- ficha ----------------
+      let it;
+      async function carregarFicha() {
+        try { it = await api('/infraestruturas/' + idUrl); desenharFicha(); }
+        catch (e) { raiz.innerHTML = '<a class="crumb" href="infraestrutura.html">Infraestrutura</a><div class="alert danger">' + esc(erroTexto(e)) + '</div>'; }
+      }
+      function desenharFicha() {
+        document.title = it.codigo + ' · Cidade Ativa';
+        const fotos = (it.arquivos || []).filter(a => a.imagem), docs = (it.arquivos || []).filter(a => !a.imagem);
+        raiz.innerHTML =
+          '<a class="crumb" href="infraestrutura.html"><span class="ic-voltar">' + icon('chevright', 16).replace('class="ic"', 'class="ic flip"') + '</span>Infraestrutura urbana</a>' +
+          '<div class="page-head ai-start"><div><div class="row wrap gap-8 mb-8">' + sitBadge(it) + consBadge(it) + '</div><h1>' + esc(it.codigo) + '</h1>' +
+          '<div class="head-meta"><span class="row gap-8">' + icon('pin', 16) + esc([it.tipoRotulo, it.bairroNome, it.endereco].filter(Boolean).join(' · ')) + '</span></div></div>' +
+          '<div class="row wrap gap-8"><button class="btn" id="editar">Editar</button><button class="btn" id="situacao">' + (it.ativo ? 'Desativar' : 'Ativar') + '</button><button class="btn danger" id="excluir">Excluir</button></div></div>' +
+          '<div class="split"><div class="stack-lg">' +
+          '<div class="card panel"><h3>Sobre o item</h3>' + (it.descricao ? '<p class="pre-wrap">' + esc(it.descricao) + '</p>' : '<p class="muted">Sem descrição.</p>') + '</div>' +
+          '<div class="card panel"><div class="row between mb-12"><h3>Histórico de intervenções</h3><button class="btn sm primary" id="nova-int"' + (it.ativo ? '' : ' disabled') + '>' + icon('plus', 16) + ' Registrar</button></div>' +
+          (it.intervencoes.length ? '<ul class="lista-docs">' + it.intervencoes.map(function (v) {
+            return '<li><span class="status info">' + esc(v.tipoRotulo) + '</span> <b>' + dia(v.data) + '</b> <span>' + esc(v.descricao) + '</span>' +
+              '<span class="muted">' + esc([v.equipeNome, v.obraTitulo ? 'Obra: ' + v.obraTitulo : '', v.solicitacaoCodigo ? 'Ocorrência ' + v.solicitacaoCodigo : '', v.autor ? 'por ' + v.autor : ''].filter(Boolean).join(' · ')) + '</span>' +
+              '<span class="row gap-8"><button class="btn sm" data-ied="' + v.id + '">Editar</button><button class="btn sm danger" data-idel="' + v.id + '">Excluir</button></span></li>';
+          }).join('') + '</ul>' : '<p class="muted">Nenhuma intervenção registrada.</p>') + '</div>' +
+          '<div class="card panel"><div class="row between mb-12"><h3>Ocorrências ligadas</h3><button class="btn sm" id="vincular">Ligar ocorrência</button></div>' +
+          (it.ocorrencias.length ? '<ul class="lista-docs">' + it.ocorrencias.map(function (o) {
+            return '<li><a href="detalhe.html?id=' + o.id + '">' + esc(o.codigo) + '</a> <span class="status ' + CLASSE_OC[o.status] + '">' + esc(STATUS_OC[o.status]) + '</span> <span>' + esc(o.categoria) + ' · ' + esc(o.localizacao) + '</span>' +
+              '<span class="muted">Aberta em ' + dia(o.dataAbertura) + '</span><button class="btn sm" data-desv="' + o.id + '">Desligar</button></li>';
+          }).join('') + '</ul>' : '<p class="muted">Nenhuma ocorrência ligada a este item.</p>') + '</div>' +
+          '<div class="card panel"><h3>Fotos</h3>' + (fotos.length ? '<div class="gallery">' + fotos.map(a => '<figure class="gal"><a href="' + a.url + '" target="_blank" rel="noopener"><img src="' + a.url + '" alt="' + esc(a.titulo) + '" loading="lazy"></a>' +
+            '<figcaption>' + esc(a.categoriaRotulo) + '</figcaption><button class="btn sm danger" data-rm="' + a.id + '">Remover</button></figure>').join('') + '</div>' : '<p class="muted">Ainda não há fotos.</p>') + '</div>' +
+          '<div class="card panel"><h3>Documentos</h3>' + (docs.length ? '<ul class="lista-docs">' + docs.map(a => '<li><a href="' + a.url + '" target="_blank" rel="noopener">' + icon('clipboard', 14) + ' ' + esc(a.titulo) + '</a> <span class="muted">' + esc(a.categoriaRotulo) + ' · ' + tam(a.tamanho) + '</span>' +
+            '<button class="btn sm danger" data-rm="' + a.id + '">Remover</button></li>').join('') + '</ul>' : '<p class="muted">Nenhum documento anexado.</p>') + '</div>' +
+          '</div><div class="side-sticky"><div class="card panel"><h3>Resumo</h3><dl class="kv">' +
+          '<dt>Código</dt><dd>' + esc(it.codigo) + '</dd><dt>Tipo</dt><dd>' + esc(it.tipoRotulo) + '</dd><dt>Bairro</dt><dd>' + esc(it.bairroNome || '—') + '</dd>' +
+          '<dt>Endereço</dt><dd>' + esc(it.endereco || '—') + '</dd>' +
+          '<dt>Coordenadas</dt><dd>' + (it.latitude != null ? esc(it.latitude + ', ' + it.longitude) : '—') + '</dd>' +
+          '<dt>Cadastro</dt><dd>' + dia(it.criadaEm) + '</dd></dl></div>' +
+          '<div class="card panel"><h3>Enviar foto ou documento</h3><form id="f-arq">' +
+          '<label class="field"><span class="label">Tipo</span><select class="select" id="ar-cat">' + CAT_ARQ.map(c => '<option value="' + c[0] + '">' + esc(c[1]) + '</option>').join('') + '</select></label>' +
+          '<label class="field"><span class="label">Título <small>opcional</small></span><input class="input" id="ar-titulo" maxlength="150"></label>' +
+          '<label class="field"><span class="label">Arquivo</span><input class="input" id="ar-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><div class="hint">Fotos: JPG, PNG ou WEBP até 5 MB. Documentos: também PDF, até 10 MB. Arquivos de infraestrutura são só da equipe.</div></label>' +
+          '<div id="ar-erro" class="alert danger mt-12" role="alert" hidden></div><button class="btn block mt-16" type="submit">Enviar</button></form></div></div></div>';
+        ligarFicha();
+      }
+      const opcoesVazias = t => [{ v: '', t: t }];
+      async function formIntervencao(v) {
+        const [obras, equipes] = await Promise.all([api('/obras?todas=true&size=50').then(p => p.itens).catch(() => []), api('/equipes').catch(() => [])]);
+        const campos = [
+          { id: 'tipo', label: 'Tipo', tipo: 'select', valor: v ? v.tipo : 'MANUTENCAO', opcoes: TIPOS_INT.map(t => ({ v: t[0], t: t[1] })) },
+          { id: 'data', label: 'Data', tipo: 'date', valor: v ? v.data : new Date().toISOString().slice(0, 10), req: true },
+          { id: 'descricao', label: 'O que foi feito', tipo: 'textarea', valor: v ? v.descricao : '', req: true },
+          { id: 'equipeId', label: 'Equipe', tipo: 'select', valor: v && v.equipeId != null ? String(v.equipeId) : '', opcoes: opcoesVazias('Não informar').concat(equipes.filter(e => e.ativa !== false).map(e => ({ v: String(e.id), t: e.nome }))) },
+          { id: 'obraId', label: 'Obra relacionada', tipo: 'select', valor: v && v.obraId != null ? String(v.obraId) : '', opcoes: opcoesVazias('Nenhuma').concat(obras.map(o => ({ v: String(o.id), t: o.titulo }))) },
+          { id: 'solicitacaoId', label: 'Ocorrência relacionada', tipo: 'select', valor: v && v.solicitacaoId != null ? String(v.solicitacaoId) : '', opcoes: opcoesVazias('Nenhuma').concat(it.ocorrencias.map(o => ({ v: String(o.id), t: o.codigo + ' · ' + o.categoria }))),
+            dica: 'Só aparecem as ocorrências já ligadas a este item (use "Ligar ocorrência" antes).' }
+        ];
+        const r = await formModal({ titulo: v ? 'Editar intervenção' : 'Registrar intervenção em ' + it.codigo, campos: campos,
+          validar: x => x.descricao.length < 3 ? 'Descreva o que foi feito (pelo menos 3 caracteres).' : (x.data > new Date().toISOString().slice(0, 10) ? 'A data não pode estar no futuro.' : '') });
+        if (!r) return null;
+        return { tipo: r.tipo, data: r.data, descricao: r.descricao, equipeId: r.equipeId ? Number(r.equipeId) : null, obraId: r.obraId ? Number(r.obraId) : null, solicitacaoId: r.solicitacaoId ? Number(r.solicitacaoId) : null };
+      }
+      function ligarFicha() {
+        const acao = (sel, fn) => { const el = $(sel); if (el) el.addEventListener('click', async function () { try { await fn(); } catch (e) { toast(erroTexto(e), 'erro'); } }); };
+        acao('#editar', async function () { const c = await formInfra(it); if (!c) return; await api('/infraestruturas/' + idUrl, { method: 'PUT', body: c }); await carregarFicha(); toast('Item atualizado.', 'ok'); });
+        acao('#situacao', async function () { await api('/infraestruturas/' + idUrl + '/situacao', { method: 'PATCH', body: { ativo: !it.ativo } }); await carregarFicha(); toast(it.ativo ? 'Item ativado.' : 'Item desativado.', 'ok'); });
+        acao('#excluir', async function () {
+          if (!(await confirmar({ titulo: 'Excluir ' + it.codigo + '?', texto: 'Só itens sem intervenções nem ocorrências podem ser excluídos; nos demais, desative. Fotos e documentos são apagados junto.', ok: 'Excluir', perigo: true }))) return;
+          await api('/infraestruturas/' + idUrl, { method: 'DELETE' }); location.href = 'infraestrutura.html';
+        });
+        acao('#nova-int', async function () { const c = await formIntervencao(null); if (!c) return; await api('/infraestruturas/' + idUrl + '/intervencoes', { method: 'POST', body: c }); await carregarFicha(); toast('Intervenção registrada.', 'ok'); });
+        acao('#vincular', async function () {
+          const r = await formModal({ titulo: 'Ligar ocorrência', texto: 'Informe o número da ocorrência (ex.: 42 ou #URB-0042).', campos: [{ id: 'n', label: 'Número da ocorrência', req: true }],
+            validar: x => /^\D*\d{1,10}$/.test(x.n) ? '' : 'Informe só o número da ocorrência.' });
+          if (!r) return;
+          await api('/solicitacoes/' + Number(r.n.replace(/\D/g, '')) + '/infraestrutura', { method: 'PATCH', body: { infraestruturaId: idUrl } });
+          await carregarFicha(); toast('Ocorrência ligada.', 'ok');
+        });
+        raiz.querySelectorAll('[data-ied]').forEach(function (b) { b.addEventListener('click', async function () {
+          try { const v = it.intervencoes.find(x => x.id === Number(b.dataset.ied)); const c = await formIntervencao(v); if (!c) return;
+            await api('/intervencoes/' + v.id, { method: 'PUT', body: c }); await carregarFicha(); toast('Intervenção atualizada.', 'ok'); } catch (e) { toast(erroTexto(e), 'erro'); } }); });
+        raiz.querySelectorAll('[data-idel]').forEach(function (b) { b.addEventListener('click', async function () {
+          try { if (!(await confirmar({ titulo: 'Excluir esta intervenção?', texto: 'Intervenções com materiais lançados não podem ser excluídas.', ok: 'Excluir', perigo: true }))) return;
+            await api('/intervencoes/' + b.dataset.idel, { method: 'DELETE' }); await carregarFicha(); toast('Intervenção excluída.', 'ok'); } catch (e) { toast(erroTexto(e), 'erro'); } }); });
+        raiz.querySelectorAll('[data-desv]').forEach(function (b) { b.addEventListener('click', async function () {
+          try { await api('/solicitacoes/' + b.dataset.desv + '/infraestrutura', { method: 'PATCH', body: { infraestruturaId: null } }); await carregarFicha(); toast('Ocorrência desligada.', 'ok'); } catch (e) { toast(erroTexto(e), 'erro'); } }); });
+        raiz.querySelectorAll('[data-rm]').forEach(function (b) { b.addEventListener('click', async function () {
+          try { await api('/arquivos/' + b.dataset.rm, { method: 'DELETE' }); await carregarFicha(); toast('Arquivo removido.', 'ok'); } catch (e) { toast(erroTexto(e), 'erro'); } }); });
+        const fr = $('#f-arq');
+        if (fr) fr.addEventListener('submit', async function (ev) {
+          ev.preventDefault(); const er = $('#ar-erro'); er.hidden = true;
+          const arq = $('#ar-file').files[0];
+          if (!arq) { er.textContent = 'Escolha um arquivo.'; er.hidden = false; return; }
+          const fd = new FormData(); fd.append('arquivo', arq); fd.append('categoria', $('#ar-cat').value); fd.append('titulo', $('#ar-titulo').value.trim()); fd.append('publico', 'false');
+          try { await api('/infraestruturas/' + idUrl + '/arquivos', { method: 'POST', form: fd }); await carregarFicha(); toast('Arquivo enviado.', 'ok'); }
+          catch (e) { er.textContent = erroTexto(e); er.hidden = false; }
+        });
+      }
+
+      if (idUrl) await carregarFicha(); else telaLista();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Meu bairro · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="layout">
+    <aside id="sidebar"></aside>
+    <div class="staff-main">
+      <div id="shell-top"></div>
+      <main class="container page ">
+        <div class="page-head"><div><h1>Meu bairro</h1><p>O que está acontecendo no bairro: ocorrências, serviços programados, obras, avisos e equipamentos.</p></div>
+          <a class="btn primary" href="registro.html" id="registrar"></a></div>
+        <div class="toolbar"><label class="field grow"><span class="label">Bairro</span><select class="select" id="f-bairro"></select></label></div>
+        <div id="conteudo" aria-live="polite"></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+      const { $, esc, icon, api, init, erroTexto, dia } = CA;
+      await init({ auth: 'user', shell: 'auto', active: 'meubairro', activeStaff: 'meubairro' });
+      $('#registrar').innerHTML = icon('plus', 18) + ' Registrar ocorrência';
+      const raiz = $('#conteudo');
+      let bairros = [], nomes = {};
+      try { bairros = await api('/bairros'); } catch (e) { bairros = []; }
+      try { (await api('/categorias')).forEach(c => { nomes[c.codigo] = c.nome; }); } catch (e) { nomes = {}; }
+      const cat = c => nomes[c] || c;
+      const sel = $('#f-bairro');
+      sel.innerHTML = '<option value="">Escolha um bairro</option>' + bairros.filter(b => b.ativo !== false).map(b => '<option value="' + b.id + '">' + esc(b.nome) + '</option>').join('');
+      const me = CA.state.me || {};
+      const idInicial = new URLSearchParams(location.search).get('bairro') || (me.bairroId != null ? String(me.bairroId) : '');
+      const STATUS = { ABERTA: 'Aberta', EM_ANDAMENTO: 'Em andamento', ENCERRADA: 'Encerrada', ATRASADA: 'Atrasada' };
+      const CLASSE = { ABERTA: 'info', EM_ANDAMENTO: 'warn', ENCERRADA: 'ok', ATRASADA: 'danger' };
+      const bloco = (titulo, corpo, largo, link) => '<div class="card panel' + (largo ? ' wide' : '') + '"><div class="row between mb-12"><h3>' + esc(titulo) + '</h3>' + (link || '') + '</div>' + corpo + '</div>';
+      const vazio = t => '<p class="muted">' + esc(t) + '</p>';
+      const lista = itens => '<ul class="lista-docs">' + itens.join('') + '</ul>';
+
+      function desenhar(d) {
+        const b = d.bairro;
+        const ocor = o => '<li><span class="status ' + CLASSE[o.status] + '">' + esc(STATUS[o.status]) + '</span> <b>' + esc(cat(o.categoria)) + '</b> <span>' + esc(o.localizacao) + '</span><span class="muted">' + (o.concluidoEm ? 'Resolvida em ' + dia(o.concluidoEm) : 'Aberta em ' + dia(o.dataAbertura)) + '</span></li>';
+        raiz.innerHTML =
+          '<div class="mb-kpis"><div class="card mb-kpi"><b>' + d.ocorrenciasAbertas + '</b><span>ocorrências em aberto</span></div>' +
+          '<div class="card mb-kpi"><b>' + d.ocorrenciasResolvidasRecentes + '</b><span>resolvidas nos últimos ' + d.diasRecentes + ' dias</span></div>' +
+          '<div class="card mb-kpi"><b>' + d.obrasEmAndamento.length + '</b><span>obras em andamento</span></div>' +
+          '<div class="card mb-kpi"><b>' + d.totalEquipamentos + '</b><span>equipamentos públicos</span></div></div>' +
+          '<div class="mb-grid">' +
+          bloco('Sobre ' + b.nome, (b.regiao ? '<p class="muted">Região: ' + esc(b.regiao) + '</p>' : '') + (b.descricao ? '<p class="pre-wrap">' + esc(b.descricao) + '</p>' : '') +
+            (b.referencia ? '<p class="muted">Referência: ' + esc(b.referencia) + '</p>' : '') + (b.informacoes ? '<p class="pre-wrap">' + esc(b.informacoes) + '</p>' : '') +
+            (!b.descricao && !b.informacoes && !b.referencia && !b.regiao ? vazio('Ainda não há informações cadastradas sobre este bairro.') : ''), true) +
+          bloco('Avisos ativos', d.avisos.length ? lista(d.avisos.map(a => '<li><span class="status ' + (a.categoria === 'EMERGENCIA' ? 'danger' : 'info') + '">' + esc(a.categoriaRotulo) + '</span> <b>' + esc(a.titulo) + '</b><span class="muted">' + (a.fim ? 'Até ' + dia(a.fim) : 'Sem data final') + (a.todaCidade ? ' · cidade toda' : '') + '</span></li>')) : vazio('Nenhum aviso vigente para este bairro.'), false, '<a class="btn sm" href="avisos.html">Todos</a>') +
+          bloco('Serviços programados (próximos 30 dias)', d.servicosProgramados.length ? lista(d.servicosProgramados.map(a => '<li><span class="status info">' + esc(a.tipoRotulo) + '</span> <b>' + esc(a.titulo) + '</b><span class="muted">' + dia(a.dataPrevista) + (a.local ? ' · ' + esc(a.local) : '') + (a.atrasada ? ' · atrasada' : '') + '</span></li>')) : vazio('Nada programado para os próximos dias.'), false, '<a class="btn sm" href="programacao.html">Programação</a>') +
+          bloco('Obras em andamento', d.obrasEmAndamento.length ? lista(d.obrasEmAndamento.map(o => '<li><a href="obra.html?id=' + o.id + '">' + esc(o.titulo) + '</a>' + (o.previsaoConclusao ? '<span class="muted">Previsão: ' + dia(o.previsaoConclusao) + '</span>' : '') + '</li>')) : vazio('Nenhuma obra em andamento no bairro.'), false, '<a class="btn sm" href="obras.html">Obras</a>') +
+          bloco('Equipamentos públicos', d.equipamentos.length ? lista(d.equipamentos.map(e => '<li><b>' + esc(e.nome) + '</b><span class="muted">' + esc(e.categoriaRotulo || '') + (e.endereco ? ' · ' + esc(e.endereco) : '') + '</span></li>')) + (d.totalEquipamentos > d.equipamentos.length ? '<p class="muted">E mais ' + (d.totalEquipamentos - d.equipamentos.length) + '.</p>' : '') : vazio('Nenhum equipamento cadastrado neste bairro.'), false, '<a class="btn sm" href="equipamentos.html">Equipamentos</a>') +
+          bloco('Ocorrências em aberto', d.abertasRecentes.length ? lista(d.abertasRecentes.map(ocor)) : vazio('Nenhuma ocorrência em aberto neste bairro.'), false, '<a class="btn sm" href="comunidade.html">Comunidade</a>') +
+          bloco('Resolvidas recentemente', d.resolvidasRecentes.length ? lista(d.resolvidasRecentes.map(ocor)) : vazio('Nenhuma ocorrência resolvida nos últimos ' + d.diasRecentes + ' dias.')) +
+          bloco('Problemas que se repetem (últimos ' + d.diasRecorrencia + ' dias)', d.problemasRecorrentes.length ? lista(d.problemasRecorrentes.map(r => '<li><b>' + esc(cat(r.categoria)) + '</b><span class="muted">' + r.quantidade + ' ocorrências</span></li>')) : vazio('Nenhuma categoria com 2 ou mais ocorrências no período.'), true) +
+          '</div>';
+      }
+      async function carregar() {
+        const id = sel.value;
+        if (!id) { raiz.innerHTML = '<div class="empty"><h3>Escolha um bairro</h3><p>Escolha acima o bairro que você quer acompanhar. Dica: informe o seu bairro no perfil para ele abrir sozinho aqui.</p></div>'; return; }
+        raiz.innerHTML = '<div class="skel"></div><div class="skel mt-16"></div>';
+        try { desenhar(await api('/meu-bairro?bairroId=' + encodeURIComponent(id))); }
+        catch (e) { raiz.innerHTML = '<div class="alert danger">' + esc(erroTexto(e)) + '</div>'; }
+      }
+      sel.value = idInicial;
+      if (sel.value !== idInicial) sel.value = '';
+      sel.addEventListener('change', function () { history.replaceState(null, '', this.value ? 'meu-bairro.html?bairro=' + this.value : 'meu-bairro.html'); carregar(); });
+      await carregar();
+    })();
+  </script>
+</body>
+</html>

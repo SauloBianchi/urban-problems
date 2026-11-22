@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Obras e melhorias · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="layout">
+    <aside id="sidebar"></aside>
+    <div class="staff-main">
+      <div id="shell-top"></div>
+      <main class="container page ">
+
+        <div class="page-head">
+          <div>
+            <h1>Obras e melhorias</h1>
+            <p>Acompanhe as intervenções urbanas: o que está planejado, em andamento e concluído.</p>
+          </div>
+          <button class="btn primary" id="novo" hidden></button>
+        </div>
+        <div class="toolbar">
+          <div class="input-wrap search grow"><input class="input" id="busca" type="search" placeholder="Buscar pelo título da obra" aria-label="Buscar"><span class="lupa" id="lupa"></span></div>
+          <select class="select" id="f-status" aria-label="Situação"></select>
+          <select class="select" id="f-bairro" aria-label="Bairro"></select>
+          <select class="select" id="f-sec" aria-label="Secretaria"></select>
+        </div>
+        <div class="row gap-8 mb-16" id="extra" hidden><label class="chip" id="chip-todas"><input type="checkbox" id="todas" class="sr-only"> Mostrar também as obras não públicas</label></div>
+        <div class="ob-grid" id="grade" aria-live="polite"><div class="skel"></div><div class="skel"></div></div>
+        <div class="pager" id="pager" hidden></div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script src="obras-form.js"></script>
+  <script>
+    (async function () {
+      const { $, esc, icon, api, init, erroTexto, toast, dia, state } = CA;
+      await init({ auth: 'user', shell: 'auto', active: 'obras', activeStaff: 'obras' });
+      const admin = !!(state.me && state.me.admin);
+      const STATUS = [['PLANEJADA', 'Planejada'], ['EM_ANDAMENTO', 'Em andamento'], ['CONCLUIDA', 'Concluída'], ['SUSPENSA', 'Suspensa'], ['CANCELADA', 'Cancelada']];
+      const CLASSE = { PLANEJADA: 'info', EM_ANDAMENTO: 'warn', CONCLUIDA: 'ok', SUSPENSA: 'danger', CANCELADA: 'mute' };
+      const f = { status: '', bairroId: '', secretariaId: '', busca: '', todas: false, page: 0 };
+
+      $('#lupa').innerHTML = icon('search', 18);
+      $('#f-status').innerHTML = '<option value="">Todas as situações</option>' + STATUS.map(s => '<option value="' + s[0] + '">' + esc(s[1]) + '</option>').join('');
+      try {
+        const bairros = await api('/bairros'), secs = await api('/secretarias');
+        $('#f-bairro').innerHTML = '<option value="">Todos os bairros</option>' + bairros.map(b => '<option value="' + b.id + '">' + esc(b.nome) + '</option>').join('');
+        $('#f-sec').innerHTML = '<option value="">Todas as secretarias</option>' + secs.map(s => '<option value="' + s.id + '">' + esc(s.nome) + '</option>').join('');
+      } catch (e) { $('#f-bairro').innerHTML = '<option value="">Todos os bairros</option>'; $('#f-sec').innerHTML = '<option value="">Todas as secretarias</option>'; }
+      if (admin) { $('#novo').hidden = false; $('#novo').innerHTML = icon('plus', 18) + ' Nova obra'; $('#extra').hidden = false; }
+
+      function cartao(o) {
+        const datas = o.dataConclusao ? 'Concluída em ' + dia(o.dataConclusao)
+          : (o.dataInicio ? 'Início ' + dia(o.dataInicio) : 'Início a definir') + (o.previsaoConclusao ? ' · previsão ' + dia(o.previsaoConclusao) : '');
+        return '<a class="ob-card" href="obra.html?id=' + o.id + '" data-st="' + o.status + '">' +
+          '<div class="row between"><span class="status ' + CLASSE[o.status] + '">' + esc(o.statusRotulo) + '</span>' +
+          '<span class="row gap-8">' + (o.atrasada ? '<span class="status danger">Prazo vencido</span>' : '') + (!o.publica ? '<span class="status mute">Não pública</span>' : '') + '</span></div>' +
+          '<h3>' + esc(o.titulo) + '</h3>' +
+          '<div class="eq-meta">' + icon('pin', 14) + '<span>' + esc([o.bairroNome, o.endereco].filter(Boolean).join(' · ') || 'Local não informado') + '</span></div>' +
+          '<div class="eq-meta">' + icon('clock', 14) + '<span>' + esc(datas) + '</span></div>' +
+          (o.secretariaNome ? '<div class="eq-meta">' + icon('building', 14) + '<span>' + esc(o.secretariaNome) + '</span></div>' : '') + '</a>';
+      }
+      async function carregar() {
+        const q = new URLSearchParams({ page: f.page, size: 12 });
+        if (f.status) q.set('status', f.status); if (f.bairroId) q.set('bairroId', f.bairroId);
+        if (f.secretariaId) q.set('secretariaId', f.secretariaId); if (f.busca) q.set('busca', f.busca);
+        if (admin && f.todas) q.set('todas', 'true');
+        try {
+          const p = await api('/obras?' + q.toString());
+          $('#grade').innerHTML = p.itens.length ? p.itens.map(cartao).join('') :
+            '<div class="empty" style="grid-column:1/-1">' + icon('wrench', 40) + '<h3>Nenhuma obra encontrada</h3><p>' +
+            (f.status || f.bairroId || f.secretariaId || f.busca ? 'Tente tirar algum filtro.' : 'Ainda não há obras cadastradas.') + '</p></div>';
+          $('#pager').hidden = p.totalPaginas <= 1;
+          $('#pager').innerHTML = '<span>' + p.total + ' obras · página ' + (p.pagina + 1) + ' de ' + p.totalPaginas + '</span>' +
+            '<span class="row gap-8"><button class="btn sm" id="ant"' + (p.pagina === 0 ? ' disabled' : '') + '>Anterior</button><button class="btn sm" id="prox"' + (p.pagina + 1 >= p.totalPaginas ? ' disabled' : '') + '>Próxima</button></span>';
+        } catch (e) { $('#grade').innerHTML = '<div class="alert danger" style="grid-column:1/-1">' + esc(erroTexto(e)) + '</div>'; }
+      }
+      const refiltrar = () => { f.page = 0; carregar(); };
+      let t; $('#busca').addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { f.busca = $('#busca').value.trim(); refiltrar(); }, 300); });
+      $('#f-status').addEventListener('change', function () { f.status = this.value; refiltrar(); });
+      $('#f-bairro').addEventListener('change', function () { f.bairroId = this.value; refiltrar(); });
+      $('#f-sec').addEventListener('change', function () { f.secretariaId = this.value; refiltrar(); });
+      $('#todas').addEventListener('change', function () { f.todas = this.checked; $('#chip-todas').classList.toggle('on', this.checked); refiltrar(); });
+      $('#pager').addEventListener('click', function (ev) { const b = ev.target.closest('button'); if (!b) return; f.page += b.id === 'prox' ? 1 : -1; carregar(); });
+      $('#novo').addEventListener('click', async function () {
+        try {
+          const corpo = await ObrasUI.formObra(null); if (!corpo) return;
+          const o = await api('/obras', { method: 'POST', body: corpo });
+          location.href = 'obra.html?id=' + o.id;
+        } catch (e) { toast(erroTexto(e), 'erro'); }
+      });
+      await carregar();
+    })();
+  </script>
+</body>
+</html>

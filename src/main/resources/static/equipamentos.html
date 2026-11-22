@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Equipamentos públicos · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="layout">
+    <aside id="sidebar"></aside>
+    <div class="staff-main">
+      <div id="shell-top"></div>
+      <main class="container page ">
+
+        <div class="page-head">
+          <div>
+            <h1>Equipamentos públicos</h1>
+            <p>Praças, escolas, unidades de saúde e outras estruturas da cidade, com a situação de conservação de cada uma.</p>
+          </div>
+          <button class="btn primary" id="novo" hidden></button>
+        </div>
+        <div class="toolbar">
+          <div class="input-wrap search grow"><input class="input" id="busca" type="search" placeholder="Buscar por nome ou endereço" aria-label="Buscar"><span class="lupa" id="lupa"></span></div>
+          <select class="select" id="f-cat" aria-label="Categoria"></select>
+          <select class="select" id="f-bairro" aria-label="Bairro"></select>
+          <select class="select" id="f-cons" aria-label="Conservação"></select>
+        </div>
+        <div class="row gap-8 mb-16" id="extra" hidden><label class="chip" id="chip-todos"><input type="checkbox" id="todos" class="sr-only"> Mostrar também os desativados</label></div>
+        <div class="eq-grid" id="grade" aria-live="polite"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+        <div class="pager" id="pager" hidden></div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+      const { $, esc, icon, api, init, erroTexto, toast, confirmar, formModal, catIcon, state } = CA;
+      await init({ auth: 'user', shell: 'auto', active: 'equipamentos', activeStaff: 'equipamentos' });
+      const admin = !!(state.me && state.me.admin);
+      const CATEGORIAS = [['PRACA', 'Praça'], ['PARQUE', 'Parque'], ['ESCOLA', 'Escola'], ['UNIDADE_SAUDE', 'Unidade de saúde'], ['PONTO_ONIBUS', 'Ponto de ônibus'],
+        ['QUADRA_ESPORTIVA', 'Quadra esportiva'], ['ACADEMIA_AR_LIVRE', 'Academia ao ar livre'], ['PREDIO_PUBLICO', 'Prédio público'], ['AREA_LAZER', 'Área de lazer'], ['OUTRO', 'Outro equipamento municipal']];
+      const CONSERV = [['OTIMO', 'Ótimo'], ['BOM', 'Bom'], ['REGULAR', 'Regular'], ['RUIM', 'Ruim'], ['CRITICO', 'Crítico']];
+      const CLASSE = { OTIMO: 'ok', BOM: 'info', REGULAR: 'warn', RUIM: 'danger', CRITICO: 'danger' };
+      const ICONE = { PRACA: 'tree', PARQUE: 'tree', ESCOLA: 'building', UNIDADE_SAUDE: 'shield', PONTO_ONIBUS: 'traffic', QUADRA_ESPORTIVA: 'target', ACADEMIA_AR_LIVRE: 'users', PREDIO_PUBLICO: 'building', AREA_LAZER: 'tree', OUTRO: 'pin' };
+      const num = t => (t === '' || t == null) ? null : Number(String(t).replace(',', '.'));
+      const f = { categoria: '', bairroId: '', conservacao: '', busca: '', todos: false, page: 0 };
+      let bairros = [], secretarias = [];
+
+      $('#lupa').innerHTML = icon('search', 18);
+      $('#f-cat').innerHTML = '<option value="">Todas as categorias</option>' + CATEGORIAS.map(c => '<option value="' + c[0] + '">' + esc(c[1]) + '</option>').join('');
+      $('#f-cons').innerHTML = '<option value="">Qualquer conservação</option>' + CONSERV.map(c => '<option value="' + c[0] + '">' + esc(c[1]) + '</option>').join('');
+      try {
+        bairros = await api('/bairros'); secretarias = await api('/secretarias');
+        $('#f-bairro').innerHTML = '<option value="">Todos os bairros</option>' + bairros.map(b => '<option value="' + b.id + '">' + esc(b.nome) + '</option>').join('');
+      } catch (e) { $('#f-bairro').innerHTML = '<option value="">Todos os bairros</option>'; }
+      if (admin) { $('#novo').hidden = false; $('#novo').innerHTML = icon('plus', 18) + ' Novo equipamento'; $('#extra').hidden = false; }
+
+      function cartao(e) {
+        return '<article class="eq-card" tabindex="0" role="button" data-id="' + e.id + '" aria-label="' + esc(e.nome) + '">' +
+          '<div class="eq-top"><span class="ci">' + icon(ICONE[e.categoria] || 'pin', 18) + '</span><span class="eq-cat">' + esc(e.categoriaRotulo) + '</span>' +
+          (e.conservacao ? '<span class="status ' + CLASSE[e.conservacao] + '">' + esc(e.conservacaoRotulo) + '</span>' : '') + '</div>' +
+          '<h3>' + esc(e.nome) + '</h3>' +
+          '<div class="eq-meta">' + icon('pin', 14) + '<span>' + esc([e.bairroNome, e.endereco].filter(Boolean).join(' · ') || 'Local não informado') + '</span></div>' +
+          (e.horarioFuncionamento ? '<div class="eq-meta">' + icon('clock', 14) + '<span>' + esc(e.horarioFuncionamento) + '</span></div>' : '') +
+          (!e.ativo ? '<div class="mt-8"><span class="status mute">Desativado</span></div>' : '') + '</article>';
+      }
+
+      async function carregar() {
+        const q = new URLSearchParams({ page: f.page, size: 12 });
+        if (f.categoria) q.set('categoria', f.categoria);
+        if (f.bairroId) q.set('bairroId', f.bairroId);
+        if (f.conservacao) q.set('conservacao', f.conservacao);
+        if (f.busca) q.set('busca', f.busca);
+        if (admin && f.todos) q.set('todos', 'true');
+        try {
+          const p = await api('/equipamentos?' + q.toString());
+          $('#grade').innerHTML = p.itens.length ? p.itens.map(cartao).join('') :
+            '<div class="empty" style="grid-column:1/-1">' + icon('building', 40) + '<h3>Nenhum equipamento encontrado</h3><p>' +
+            (f.categoria || f.bairroId || f.conservacao || f.busca ? 'Tente tirar algum filtro.' : 'Ainda não há equipamentos cadastrados.') + '</p></div>';
+          $('#pager').hidden = p.totalPaginas <= 1;
+          $('#pager').innerHTML = '<span>' + p.total + ' equipamentos · página ' + (p.pagina + 1) + ' de ' + p.totalPaginas + '</span>' +
+            '<span class="row gap-8"><button class="btn sm" id="ant"' + (p.pagina === 0 ? ' disabled' : '') + '>Anterior</button><button class="btn sm" id="prox"' + (p.pagina + 1 >= p.totalPaginas ? ' disabled' : '') + '>Próxima</button></span>';
+        } catch (e) { $('#grade').innerHTML = '<div class="alert danger" style="grid-column:1/-1">' + esc(erroTexto(e)) + '</div>'; }
+      }
+      const refiltrar = () => { f.page = 0; carregar(); };
+      let t; $('#busca').addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { f.busca = $('#busca').value.trim(); refiltrar(); }, 300); });
+      $('#f-cat').addEventListener('change', function () { f.categoria = this.value; refiltrar(); });
+      $('#f-bairro').addEventListener('change', function () { f.bairroId = this.value; refiltrar(); });
+      $('#f-cons').addEventListener('change', function () { f.conservacao = this.value; refiltrar(); });
+      $('#todos').addEventListener('change', function () { f.todos = this.checked; $('#chip-todos').classList.toggle('on', this.checked); refiltrar(); });
+      $('#pager').addEventListener('click', function (ev) { const b = ev.target.closest('button'); if (!b) return; f.page += b.id === 'prox' ? 1 : -1; carregar(); });
+      $('#grade').addEventListener('click', function (ev) { const c = ev.target.closest('.eq-card'); if (c) detalhe(Number(c.dataset.id)); });
+      $('#grade').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { const c = ev.target.closest('.eq-card'); if (c) detalhe(Number(c.dataset.id)); } });
+
+      // ---------- formulario (administracao) ----------
+      async function formulario(e) {
+        const opc = (lista, vazio) => [{ v: '', t: vazio }].concat(lista.map(x => ({ v: String(x.id), t: x.nome })));
+        const v = await formModal({ titulo: e ? 'Editar equipamento' : 'Novo equipamento',
+          campos: [
+            { id: 'nome', label: 'Nome', valor: e ? e.nome : '', req: true, ph: 'Ex.: Praça da Matriz' },
+            { id: 'categoria', label: 'Categoria', tipo: 'select', valor: e ? e.categoria : 'PRACA', opcoes: CATEGORIAS.map(c => ({ v: c[0], t: c[1] })) },
+            { id: 'conservacao', label: 'Situação de conservação', tipo: 'select', valor: e && e.conservacao ? e.conservacao : '', opcoes: [{ v: '', t: 'Não avaliada' }].concat(CONSERV.map(c => ({ v: c[0], t: c[1] }))) },
+            { id: 'bairroId', label: 'Bairro', tipo: 'select', valor: e && e.bairroId != null ? String(e.bairroId) : '', opcoes: opc(bairros, 'Não informar') },
+            { id: 'endereco', label: 'Endereço', valor: e ? e.endereco : '' },
+            { id: 'latitude', label: 'Latitude', valor: e && e.latitude != null ? e.latitude : '', ph: 'Ex.: -23.55' },
+            { id: 'longitude', label: 'Longitude', valor: e && e.longitude != null ? e.longitude : '', ph: 'Ex.: -46.63' },
+            { id: 'horario', label: 'Horário de funcionamento', valor: e ? e.horarioFuncionamento : '', ph: 'Ex.: Todos os dias, das 6h às 22h' },
+            { id: 'secretariaId', label: 'Secretaria responsável', tipo: 'select', valor: e && e.secretariaId != null ? String(e.secretariaId) : '', opcoes: opc(secretarias, 'Não informar') },
+            { id: 'descricao', label: 'Descrição', tipo: 'textarea', valor: e ? e.descricao : '' },
+            { id: 'informacoes', label: 'Informações adicionais', tipo: 'textarea', valor: e ? e.informacoes : '' }],
+          validar: function (v) {
+            if (v.nome.length < 3 || v.nome.length > 120) return 'O nome deve ter entre 3 e 120 caracteres.';
+            const la = num(v.latitude), lo = num(v.longitude);
+            if ((la === null) !== (lo === null)) return 'Informe latitude e longitude juntas, ou nenhuma das duas.';
+            if (la !== null && (isNaN(la) || la < -90 || la > 90)) return 'Latitude inválida (entre -90 e 90).';
+            if (lo !== null && (isNaN(lo) || lo < -180 || lo > 180)) return 'Longitude inválida (entre -180 e 180).';
+            return '';
+          } });
+        if (!v) return null;
+        const corpo = { nome: v.nome, categoria: v.categoria, descricao: v.descricao, endereco: v.endereco, bairroId: v.bairroId ? Number(v.bairroId) : null,
+          latitude: num(v.latitude), longitude: num(v.longitude), conservacao: v.conservacao || null, horarioFuncionamento: v.horario,
+          informacoes: v.informacoes, secretariaId: v.secretariaId ? Number(v.secretariaId) : null };
+        return e ? api('/equipamentos/' + e.id, { method: 'PUT', body: corpo }) : api('/equipamentos', { method: 'POST', body: corpo });
+      }
+      $('#novo').addEventListener('click', async function () {
+        try { if (await formulario(null)) { await carregar(); toast('Equipamento cadastrado.', 'ok'); } } catch (e) { toast(erroTexto(e), 'erro'); }
+      });
+
+      // ---------- detalhe ----------
+      async function detalhe(id) {
+        let e;
+        try { e = await api('/equipamentos/' + id); } catch (er) { toast(erroTexto(er), 'erro'); return; }
+        const back = document.createElement('div'); back.className = 'modal-back';
+        const fotos = (e.arquivos || []).filter(a => a.imagem), docs = (e.arquivos || []).filter(a => !a.imagem);
+        const mapa = e.latitude != null ? 'https://www.openstreetmap.org/?mlat=' + e.latitude + '&mlon=' + e.longitude + '#map=18/' + e.latitude + '/' + e.longitude : '';
+        back.innerHTML = '<div class="modal wide" role="dialog" aria-modal="true" aria-label="' + esc(e.nome) + '">' +
+          '<div class="row between ai-start"><div><div class="eq-cat">' + esc(e.categoriaRotulo) + '</div><h3>' + esc(e.nome) + '</h3></div>' +
+          '<button class="icon-btn" data-fechar aria-label="Fechar">' + icon('x', 18) + '</button></div>' +
+          '<div class="row wrap gap-8 mt-12">' + (e.conservacao ? '<span class="status ' + CLASSE[e.conservacao] + '">Conservação: ' + esc(e.conservacaoRotulo) + '</span>' : '<span class="status mute">Conservação não avaliada</span>') +
+          (!e.ativo ? '<span class="status mute">Desativado</span>' : '') + '</div>' +
+          '<dl class="kv mt-16">' +
+          '<dt>Endereço</dt><dd>' + esc(e.endereco || '—') + '</dd><dt>Bairro</dt><dd>' + esc(e.bairroNome || '—') + '</dd>' +
+          '<dt>Horário</dt><dd>' + esc(e.horarioFuncionamento || '—') + '</dd><dt>Secretaria</dt><dd>' + esc(e.secretariaNome || '—') + '</dd>' +
+          (mapa ? '<dt>Local</dt><dd><a href="' + mapa + '" target="_blank" rel="noopener">Ver no mapa ' + icon('external', 14) + '</a></dd>' : '') + '</dl>' +
+          (e.descricao ? '<p class="mt-16 pre-wrap">' + esc(e.descricao) + '</p>' : '') +
+          (e.informacoes ? '<p class="mt-12 muted pre-wrap">' + esc(e.informacoes) + '</p>' : '') +
+          '<h4 class="mt-20 mb-12">Fotos</h4>' +
+          (fotos.length ? '<div class="gallery">' + fotos.map(a => '<figure class="gal"><a href="' + a.url + '" target="_blank" rel="noopener"><img src="' + a.url + '" alt="' + esc(a.titulo) + '" loading="lazy"></a>' +
+            (admin ? '<button class="btn sm danger" data-rm="' + a.id + '">Remover</button>' : '') + '</figure>').join('') + '</div>' : '<p class="muted">Ainda não há fotos.</p>') +
+          (docs.length ? '<h4 class="mt-16 mb-12">Documentos</h4><ul class="lista-docs">' + docs.map(a => '<li><a href="' + a.url + '" target="_blank" rel="noopener">' + icon('clipboard', 14) + ' ' + esc(a.titulo) + '</a> <span class="muted">' + esc(a.categoriaRotulo) + '</span></li>').join('') + '</ul>' : '') +
+          (admin ? '<div class="row wrap gap-8 mt-20"><button class="btn" data-ed>Editar</button><button class="btn" data-at>' + (e.ativo ? 'Desativar' : 'Ativar') + '</button><button class="btn danger" data-del>Excluir</button>' +
+            '<label class="btn">' + icon('camera', 16) + ' Adicionar foto<input type="file" id="foto" accept="image/jpeg,image/png,image/webp" hidden></label></div>' : '') + '</div>';
+        const fechar = function () { back.remove(); document.removeEventListener('keydown', tecla); };
+        const tecla = function (ev) { if (ev.key === 'Escape') fechar(); };
+        const recarregar = async function () { fechar(); await carregar(); };
+        back.addEventListener('click', async function (ev) {
+          if (ev.target === back || ev.target.closest('[data-fechar]')) return fechar();
+          try {
+            if (ev.target.closest('[data-ed]')) { fechar(); if (await formulario(e)) { await carregar(); toast('Equipamento atualizado.', 'ok'); } }
+            else if (ev.target.closest('[data-at]')) { await api('/equipamentos/' + id + '/situacao', { method: 'PATCH', body: { ativo: !e.ativo } }); toast(e.ativo ? 'Equipamento desativado.' : 'Equipamento ativado.', 'ok'); await recarregar(); }
+            else if (ev.target.closest('[data-del]')) {
+              fechar();
+              if (await confirmar({ titulo: 'Excluir "' + e.nome + '"?', texto: 'As fotos e documentos dele também serão apagados. Para apenas tirar do catálogo, desative.', ok: 'Excluir', perigo: true })) {
+                await api('/equipamentos/' + id, { method: 'DELETE' }); toast('Equipamento excluído.', 'ok'); await carregar();
+              }
+            } else if (ev.target.closest('[data-rm]')) { await api('/arquivos/' + ev.target.closest('[data-rm]').dataset.rm, { method: 'DELETE' }); toast('Foto removida.', 'ok'); fechar(); detalhe(id); }
+          } catch (er) { toast(erroTexto(er), 'erro'); }
+        });
+        const inp = back.querySelector('#foto');
+        if (inp) inp.addEventListener('change', async function () {
+          if (!inp.files[0]) return;
+          const fd = new FormData(); fd.append('arquivo', inp.files[0]); fd.append('categoria', 'FOTO');
+          try { await api('/equipamentos/' + id + '/arquivos', { method: 'POST', form: fd }); toast('Foto adicionada.', 'ok'); fechar(); detalhe(id); }
+          catch (er) { toast(erroTexto(er), 'erro'); }
+        });
+        document.addEventListener('keydown', tecla);
+        document.body.appendChild(back);
+      }
+
+      await carregar();
+    })();
+  </script>
+</body>
+</html>

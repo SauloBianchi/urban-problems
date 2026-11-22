@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Relatórios · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+
+  <style>
+    .rel-meta { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: -6px 0 20px; color: var(--text-2); font-size: 13px; }
+    .rel-meta b { color: var(--text); font-weight: 600; }
+    .rel-datas { display: flex; gap: 8px; align-items: center; }
+    .rel-datas .input { width: 150px; }
+    .rel-resumo { margin-bottom: 24px; padding: 18px 22px; }
+    .rel-resumo h3 { margin: 0 0 8px; font-size: 15px; }
+    .rel-resumo p { margin: 0; line-height: 1.65; color: var(--text-2); }
+    .rel-resumo b { color: var(--text); }
+    .kpi small.sub { display: block; margin-top: 6px; font-size: 12px; color: var(--text-2); min-height: 16px; }
+    .kpi small.sub.up { color: var(--danger); } .kpi small.sub.down { color: var(--ok); } .kpi small.sub.flat { color: var(--text-2); }
+    .rel-panel h3 small { margin-left: 8px; font-weight: 400; color: var(--text-2); font-size: 12px; }
+    .rel-panel .bar-row { grid-template-columns: minmax(90px, 160px) 1fr 70px; }
+    .rel-panel .bar-row .n small { color: var(--text-2); font-weight: 500; }
+    .rel-mes { display: flex; gap: 10px; align-items: flex-end; height: 190px; padding-top: 8px; }
+    .rel-mes .m { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; font: 500 11px var(--font-mono); color: var(--text-2); }
+    .rel-mes .par { display: flex; gap: 4px; align-items: flex-end; }
+    .rel-mes .par i { display: block; width: 14px; border-radius: 3px 3px 0 0; min-height: 2px; }
+    .rel-mes .par i.a { background: var(--info); } .rel-mes .par i.e { background: var(--ok); }
+    .rel-mes .nums { display: flex; gap: 6px; font-size: 11px; }
+    .legenda { display: flex; gap: 16px; margin-top: 10px; font-size: 12px; color: var(--text-2); }
+    .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+    .mini { display: inline-block; width: 70px; height: 6px; border-radius: 3px; background: var(--surface-3); vertical-align: middle; margin-right: 8px; overflow: hidden; }
+    .mini i { display: block; height: 100%; background: var(--ok); }
+    .rel-atencao { margin-top: 24px; }
+    .rel-atencao .rodape { padding: 12px 16px; font-size: 12px; color: var(--text-2); }
+    .rel-fonte { margin: 24px 0 8px; color: var(--text-2); font-size: 12px; }
+    .txt-atraso { color: var(--danger); font-weight: 600; }
+    @media (max-width: 760px) { .rel-datas { flex: 1 1 100%; } .rel-datas .input { flex: 1; width: auto; } .rel-mes .par i { width: 9px; } }
+    @media print {
+      :root { --text: #111; --text-2: #444; --line: #bbb; --glass: #fff; --surface-3: #e5e7eb; --info: #0284c7; --ok: #059669; --danger: #dc2626; --warn: #d97706; }
+      html, body, #layout, .staff-main { background: #fff !important; color: #111 !important; }
+      #layout.staff { display: block !important; }
+      .sidebar, .staff-top, .toolbar, .rel-acoes, .scrim, #toasts, .nav-toggle { display: none !important; }
+      .card, .table-wrap { background: #fff !important; border: 1px solid #bbb !important; box-shadow: none !important; break-inside: avoid; }
+      .kpi::before, .kpi::after { display: none; }
+      .container { max-width: none; padding: 0; }
+      .split.even { grid-template-columns: 1fr 1fr; }
+      .rel-atencao { break-before: page; }
+    }
+  </style>
+
+</head>
+<body>
+  <div id="layout" class="staff">
+    <aside id="sidebar"></aside>
+    <div class="staff-main">
+      <div id="shell-top"></div>
+      <main class="container page" id="relatorio">
+
+        <div class="page-head">
+          <div><h1>Relatórios</h1><p>Indicadores e andamento das ocorrências, com os mesmos filtros nas telas, no PDF e no Excel.</p></div>
+          <div class="row gap-8 rel-acoes">
+            <button class="btn primary" id="exportar-excel" type="button" aria-label="Exportar relatório para Excel">Exportar Excel</button>
+            <button class="btn primary" id="exportar-pdf" type="button" aria-label="Exportar relatório para PDF">Exportar PDF</button>
+            <button class="btn" id="imprimir" type="button" aria-label="Imprimir relatório">Imprimir</button>
+          </div>
+        </div>
+
+        <div class="toolbar" role="group" aria-label="Filtros do relatório">
+          <select class="select" id="f-periodo" aria-label="Período">
+            <option value="30">Últimos 30 dias</option>
+            <option value="90">Últimos 90 dias</option>
+            <option value="180">Últimos 6 meses</option>
+            <option value="365">Últimos 12 meses</option>
+            <option value="0">Todo o período</option>
+            <option value="custom">Personalizado</option>
+          </select>
+          <div class="rel-datas">
+            <input class="input" type="date" id="f-de" aria-label="Data inicial">
+            <span class="muted">até</span>
+            <input class="input" type="date" id="f-ate" aria-label="Data final">
+          </div>
+          <select class="select" id="f-bairro" aria-label="Bairro"><option value="">Todos os bairros</option></select>
+          <select class="select" id="f-categoria" aria-label="Categoria"><option value="">Todas as categorias</option></select>
+          <select class="select" id="f-equipe" aria-label="Equipe"><option value="">Todas as equipes</option></select>
+          <button class="btn text sm" id="limpar" type="button">Limpar filtros</button>
+        </div>
+
+        <div id="estado" role="status" aria-live="polite"></div>
+
+        <div id="conteudo" hidden>
+          <div class="rel-meta" id="meta"></div>
+
+          <section class="card rel-resumo" aria-labelledby="t-resumo">
+            <h3 id="t-resumo">Resumo do período</h3>
+            <p id="resumo-texto"></p>
+          </section>
+
+          <div class="kpis" id="kpis"></div>
+
+          <div class="split even">
+            <section class="card panel rel-panel"><h3>Por status</h3><div id="g-status"></div></section>
+            <section class="card panel rel-panel"><h3>Por prioridade</h3><div id="g-prio"></div></section>
+            <section class="card panel rel-panel"><h3>Por categoria <small>mais frequentes</small></h3><div id="g-cat"></div></section>
+            <section class="card panel rel-panel"><h3>Por bairro <small>mais frequentes</small></h3><div id="g-bairro"></div></section>
+            <section class="card panel rel-panel">
+              <h3>Por equipe</h3>
+              <div class="table-wrap"><table class="table">
+                <caption class="sr-only" style="position:absolute;left:-9999px">Ocorrências por equipe</caption>
+                <thead><tr><th>Equipe</th><th>Total</th><th>Encerradas</th><th>Resolução</th></tr></thead>
+                <tbody id="g-equipe"></tbody>
+              </table></div>
+            </section>
+            <section class="card panel rel-panel">
+              <h3>Registradas e encerradas por mês <small>últimos 6 meses</small></h3>
+              <div class="rel-mes" id="g-mes"></div>
+              <div class="legenda"><span><i style="background:var(--info)"></i>Registradas</span><span><i style="background:var(--ok)"></i>Encerradas</span></div>
+            </section>
+          </div>
+
+          <section class="rel-atencao" aria-labelledby="t-atencao">
+            <h3 id="t-atencao" style="margin:0 0 12px">Ocorrências que exigem atenção <small class="muted" style="font-weight:400">atrasadas e de prioridade alta ainda em aberto</small></h3>
+            <div class="table-wrap">
+              <table class="table cards">
+                <thead><tr><th>Protocolo</th><th>Categoria</th><th>Bairro</th><th>Prioridade</th><th>Status</th><th>Prazo</th><th>Equipe</th></tr></thead>
+                <tbody id="g-atencao"></tbody>
+              </table>
+              <div class="rodape" id="atencao-rodape"></div>
+            </div>
+          </section>
+
+          <p class="rel-fonte" id="fonte"></p>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+
+      const { $, esc, api, init, erroTexto, toast, carregarCategorias, catNome, proto, dia, statusHtml, prioHtml, prazoInfo } = CA;
+      await init({ auth: 'admin', shell: 'staff', active: 'relatorios' });
+
+      const fmtInt = n => new Intl.NumberFormat('pt-BR').format(n == null ? 0 : n);
+      const fmtDec = n => (n == null ? '—' : Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+      // datas em horario LOCAL (toISOString usaria UTC e poderia trocar o dia)
+      const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const somarDias = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; };
+      const doIso = s => new Date(s + 'T00:00:00');
+      const el = id => document.getElementById(id);
+
+      let seq = 0, solicitacoes = null, ultimo = null;
+      const ORDEM_PRIO = ['ALTA', 'MEDIA', 'BAIXA'];
+      const PRIO_TXT = { ALTA: 'Alta', MEDIA: 'Média', BAIXA: 'Baixa' };
+      const COR_STATUS = { ABERTA: 'info', EM_ANDAMENTO: 'warn', ATRASADA: 'danger', ENCERRADA: 'ok' };
+
+      // ---------------------------------------------------------------- filtros
+      function aplicarPeriodo(v) {
+        if (v === 'custom') return;
+        const n = Number(v);
+        if (!n) { el('f-de').value = ''; el('f-ate').value = ''; return; }
+        const hoje = new Date();
+        el('f-ate').value = iso(hoje);
+        el('f-de').value = iso(somarDias(hoje, -n));
+      }
+      function lerFiltros() {
+        return {
+          de: el('f-de').value, ate: el('f-ate').value, bairroId: el('f-bairro').value,
+          categoria: el('f-categoria').value, equipeId: el('f-equipe').value
+        };
+      }
+      function params(f, extra) {
+        const p = new URLSearchParams();
+        Object.keys(f).forEach(k => { if (f[k]) p.set(k, f[k]); });
+        Object.keys(extra || {}).forEach(k => p.set(k, extra[k]));
+        return p.toString();
+      }
+      function textoFiltros(f) {
+        const sel = (id) => { const s = el(id); return s.value ? s.options[s.selectedIndex].text : ''; };
+        const partes = [];
+        if (f.bairroId) partes.push('Bairro: ' + sel('f-bairro'));
+        if (f.categoria) partes.push('Categoria: ' + sel('f-categoria'));
+        if (f.equipeId) partes.push('Equipe: ' + sel('f-equipe'));
+        return partes;
+      }
+      function periodoTexto(f) {
+        if (f.de && f.ate) return dia(f.de) + ' a ' + dia(f.ate);
+        if (f.de) return 'a partir de ' + dia(f.de);
+        if (f.ate) return 'até ' + dia(f.ate);
+        return 'todo o período';
+      }
+      function filtroValido(f) {
+        if (f.de && f.ate && f.de > f.ate) { mostrarEstado('<div class="alert danger">A data inicial não pode ser depois da data final.</div>'); return false; }
+        return true;
+      }
+      function mostrarEstado(html) { el('estado').innerHTML = html; }
+
+      async function carregarListas() {
+        const [b, c, e] = await Promise.all([
+          api('/bairros').catch(() => []), api('/categorias').catch(() => []), api('/equipes').catch(() => [])
+        ]);
+        const preencher = (id, lista, valor, texto) => {
+          const s = el(id);
+          (lista || []).forEach(x => { const o = document.createElement('option'); o.value = x[valor]; o.textContent = x[texto]; s.appendChild(o); });
+        };
+        preencher('f-bairro', b, 'id', 'nome');
+        preencher('f-categoria', c, 'codigo', 'nome');
+        preencher('f-equipe', e, 'id', 'nome');
+      }
+
+      // ---------------------------------------------------------------- dados
+      async function resumo(f) { return api('/dashboard/resumo' + (params(f) ? '?' + params(f) : '')); }
+
+      // periodo imediatamente anterior, com a mesma duracao (so quando ha data inicial e final)
+      async function resumoAnterior(f) {
+        if (!f.de || !f.ate) return null;
+        const dias = Math.round((doIso(f.ate) - doIso(f.de)) / 864e5) + 1;
+        const fimAnt = somarDias(doIso(f.de), -1);
+        const iniAnt = somarDias(fimAnt, -(dias - 1));
+        try { return await resumo(Object.assign({}, f, { de: iso(iniAnt), ate: iso(fimAnt) })); } catch (e) { return null; }
+      }
+
+      async function listaSolicitacoes() {
+        if (solicitacoes) return solicitacoes;
+        try { solicitacoes = await api('/solicitacoes'); } catch (e) { solicitacoes = null; }
+        return solicitacoes;
+      }
+
+      function atencao(lista, f) {
+        if (!lista) return null;
+        const ini = f.de ? doIso(f.de) : null, fim = f.ate ? somarDias(doIso(f.ate), 1) : null;
+        return lista.filter(s => {
+          if (s.status === 'ENCERRADA') return false;
+          if (!(s.status === 'ATRASADA' || s.problemaPrioridade === 'ALTA')) return false;
+          const d = new Date(s.dataAbertura);
+          if (ini && d < ini) return false;
+          if (fim && d >= fim) return false;
+          if (f.bairroId && String(s.bairroId) !== String(f.bairroId)) return false;
+          if (f.categoria && s.problemaCategoria !== f.categoria) return false;
+          if (f.equipeId && String(s.equipeId) !== String(f.equipeId)) return false;
+          return true;
+        }).sort((a, b) => ((a.status === 'ATRASADA' ? 0 : 1) - (b.status === 'ATRASADA' ? 0 : 1)) || String(a.prazo).localeCompare(String(b.prazo)));
+      }
+
+      // ---------------------------------------------------------------- desenho
+      function delta(atual, anterior, rotulo, pontos) {
+        if (anterior == null) return { txt: '', cls: 'flat' };
+        if (pontos) {
+          const d = atual - anterior;
+          if (Math.abs(d) < 0.05) return { txt: 'Sem variação vs. período anterior', cls: 'flat' };
+          return { txt: (d > 0 ? '▲ +' : '▼ ') + fmtDec(d) + ' p.p. vs. período anterior', cls: d > 0 ? 'down' : 'up' };
+        }
+        if (anterior === 0) return { txt: atual === 0 ? 'Sem variação vs. período anterior' : 'Sem registros no período anterior', cls: 'flat' };
+        const p = (atual - anterior) / anterior * 100;
+        if (Math.abs(p) < 0.5) return { txt: 'Sem variação vs. período anterior', cls: 'flat' };
+        return { txt: (p > 0 ? '▲ +' : '▼ ') + fmtDec(p) + '% vs. período anterior', cls: rotulo === 'neutro' ? 'flat' : (p > 0 ? 'up' : 'down') };
+      }
+
+      function desenharKpis(r, ant) {
+        const t = r.totais, a = ant ? ant.totais : null;
+        const pct = (n) => (t.total ? Math.round(n / t.total * 100) : 0);
+        const dTotal = delta(t.total, a ? a.total : null, 'neutro');
+        const dAtr = delta(t.atrasadas, a ? a.atrasadas : null, 'ruim');
+        const dRes = delta(r.percentualResolvidas, ant ? ant.percentualResolvidas : null, 'bom', true);
+        const itens = [
+          { c: 'info', l: 'Registradas', v: fmtInt(t.total), s: dTotal, p: 100 },
+          { c: 'info', l: 'Abertas', v: fmtInt(t.abertas), s: { txt: pct(t.abertas) + '% do total', cls: 'flat' }, p: pct(t.abertas) },
+          { c: 'warn', l: 'Em andamento', v: fmtInt(t.emAndamento), s: { txt: pct(t.emAndamento) + '% do total', cls: 'flat' }, p: pct(t.emAndamento) },
+          { c: 'danger', l: 'Atrasadas', v: fmtInt(t.atrasadas), s: t.atrasadas && dAtr.txt ? dAtr : { txt: pct(t.atrasadas) + '% do total', cls: 'flat' }, p: pct(t.atrasadas) },
+          { c: 'ok', l: 'Encerradas', v: fmtInt(t.encerradas), s: { txt: pct(t.encerradas) + '% do total', cls: 'flat' }, p: pct(t.encerradas) },
+          { c: 'ok', l: 'Taxa de resolução', v: fmtDec(r.percentualResolvidas) + '%', s: dRes, p: Math.round(r.percentualResolvidas || 0) },
+          { c: 'info', l: 'Tempo médio de resolução', v: r.tempoMedioResolucaoDias == null ? '—' : fmtDec(r.tempoMedioResolucaoDias) + ' d', s: { txt: r.tempoMedioResolucaoDias == null ? 'Sem ocorrências encerradas' : 'Da abertura ao encerramento', cls: 'flat' }, p: 0 },
+          { c: 'warn', l: 'Avaliação média', v: r.avaliacaoMedia == null ? '—' : fmtDec(r.avaliacaoMedia) + ' / 5', s: { txt: fmtInt(r.totalAvaliacoes) + (r.totalAvaliacoes === 1 ? ' avaliação' : ' avaliações'), cls: 'flat' }, p: r.avaliacaoMedia == null ? 0 : Math.round(r.avaliacaoMedia / 5 * 100) }
+        ];
+        el('kpis').innerHTML = itens.map(k =>
+          '<div class="card kpi ' + k.c + '" style="--p:' + k.p + '%"><span>' + esc(k.l) + '</span><b>' + esc(k.v) + '</b><small class="sub ' + k.s.cls + '">' + esc(k.s.txt) + '</small></div>').join('');
+      }
+
+      function barras(alvo, itens, total, classe) {
+        const max = Math.max(1, ...itens.map(i => i.n));
+        el(alvo).innerHTML = itens.length ? itens.map(i =>
+          '<div class="bar-row"><span title="' + esc(i.t) + '">' + esc(i.t) + '</span><div class="bar"><i class="' + (classe ? classe(i) : '') + '" style="width:' + Math.round(i.n / max * 100) + '%"></i></div>' +
+          '<span class="n">' + fmtInt(i.n) + (total ? ' <small>' + Math.round(i.n / total * 100) + '%</small>' : '') + '</span></div>').join('')
+          : '<p class="muted">Sem ocorrências neste filtro.</p>';
+      }
+
+      function desenharPaineis(r) {
+        const t = r.totais;
+        barras('g-status', [
+          { t: 'Aberta', n: t.abertas, k: 'ABERTA' }, { t: 'Em andamento', n: t.emAndamento, k: 'EM_ANDAMENTO' },
+          { t: 'Atrasada', n: t.atrasadas, k: 'ATRASADA' }, { t: 'Encerrada', n: t.encerradas, k: 'ENCERRADA' }
+        ], t.total, i => COR_STATUS[i.k]);
+        const prio = r.porPrioridade || {};
+        barras('g-prio', ORDEM_PRIO.filter(k => prio[k] != null).map(k => ({ t: PRIO_TXT[k], n: prio[k], k })), t.total,
+          i => (i.k === 'ALTA' ? 'danger' : i.k === 'MEDIA' ? 'warn' : 'info'));
+        barras('g-cat', (r.porCategoria || []).map(c => ({ t: catNome(c.categoria), n: c.total })), t.total);
+        barras('g-bairro', (r.porBairro || []).map(b => ({ t: b.bairro, n: b.total })), t.total);
+
+        const eq = r.porEquipe || [];
+        el('g-equipe').innerHTML = eq.length ? eq.map(e => {
+          const taxa = e.total ? Math.round(e.encerradas / e.total * 100) : 0;
+          return '<tr><td data-l="Equipe">' + esc(e.equipe) + '</td><td data-l="Total">' + fmtInt(e.total) + '</td><td data-l="Encerradas">' + fmtInt(e.encerradas) +
+            '</td><td data-l="Resolução"><span class="mini"><i style="width:' + taxa + '%"></i></span>' + taxa + '%</td></tr>';
+        }).join('') : '<tr><td colspan="4" class="muted">Sem ocorrências neste filtro.</td></tr>';
+
+        const serie = r.serieMensal || [];
+        const max = Math.max(1, ...serie.map(m => Math.max(m.abertas, m.encerradas)));
+        el('g-mes').innerHTML = serie.map(m => {
+          const [ano, mes] = m.mes.split('-').map(Number);
+          const nome = new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '') + '/' + String(ano).slice(2);
+          return '<div class="m"><div class="nums"><span style="color:var(--info)">' + m.abertas + '</span><span style="color:var(--ok)">' + m.encerradas + '</span></div>' +
+            '<div class="par"><i class="a" style="height:' + Math.max(2, Math.round(m.abertas / max * 120)) + 'px"></i><i class="e" style="height:' + Math.max(2, Math.round(m.encerradas / max * 120)) + 'px"></i></div>' +
+            '<span>' + esc(nome) + '</span></div>';
+        }).join('');
+      }
+
+      function desenharAtencao(lista) {
+        const corpo = el('g-atencao'), rodape = el('atencao-rodape');
+        if (lista === null) {
+          corpo.innerHTML = '<tr><td colspan="7" class="muted">Não foi possível carregar a lista de ocorrências.</td></tr>'; rodape.textContent = ''; return;
+        }
+        if (!lista.length) {
+          corpo.innerHTML = '<tr><td colspan="7" class="muted">Nenhuma ocorrência atrasada ou de prioridade alta em aberto neste filtro.</td></tr>'; rodape.textContent = ''; return;
+        }
+        corpo.innerHTML = lista.slice(0, 10).map(s => {
+          const p = prazoInfo(s);
+          return '<tr data-st="' + esc(s.status) + '"><td class="mono proto" data-l="Protocolo"><a href="detalhe.html?id=' + encodeURIComponent(s.id) + '">' + esc(proto(s.id)) + '</a></td>' +
+            '<td data-l="Categoria">' + esc(catNome(s.problemaCategoria)) + '</td><td data-l="Bairro">' + esc(s.bairro || '—') + '</td>' +
+            '<td data-l="Prioridade">' + prioHtml(s.problemaPrioridade).replace('Prioridade ', '') + '</td><td data-l="Status">' + statusHtml(s.status) + '</td>' +
+            '<td data-l="Prazo"><span class="' + (p.atraso ? 'txt-atraso' : '') + '">' + esc(p.txt) + '</span></td><td data-l="Equipe">' + esc(s.equipeNome || '—') + '</td></tr>';
+        }).join('');
+        rodape.textContent = lista.length > 10 ? 'Mostrando 10 de ' + lista.length + ' ocorrências. Veja todas em Ocorrências.' : lista.length + (lista.length === 1 ? ' ocorrência.' : ' ocorrências.');
+      }
+
+      function resumoTexto(r, f) {
+        const t = r.totais;
+        if (!t.total) return 'Nenhuma ocorrência foi registrada com os filtros escolhidos.';
+        const p = [];
+        p.push('Foram registradas <b>' + fmtInt(t.total) + '</b> ocorrências (' + esc(periodoTexto(f)) + ').');
+        p.push('<b>' + fmtDec(r.percentualResolvidas) + '%</b> já foram encerradas' +
+          (r.tempoMedioResolucaoDias != null ? ', em média, em <b>' + fmtDec(r.tempoMedioResolucaoDias) + ' dias</b>' : '') + '.');
+        if (t.atrasadas) p.push('<b>' + fmtInt(t.atrasadas) + '</b> ' + (t.atrasadas === 1 ? 'está atrasada' : 'estão atrasadas') + ' (' + fmtDec(r.percentualAtrasadas) + '% do total).');
+        else p.push('Nenhuma ocorrência está atrasada.');
+        const topCat = (r.porCategoria || [])[0];
+        if (topCat) p.push('A categoria mais frequente é <b>' + esc(catNome(topCat.categoria)) + '</b> (' + fmtInt(topCat.total) + ').');
+        const topBairro = (r.porBairro || []).find(b => b.bairro !== 'Sem bairro');
+        if (topBairro) p.push('O bairro com mais registros é <b>' + esc(topBairro.bairro) + '</b> (' + fmtInt(topBairro.total) + ').');
+        const melhor = (r.porEquipe || []).filter(e => e.equipe !== 'Sem equipe').sort((a, b) => b.encerradas - a.encerradas)[0];
+        if (melhor && melhor.encerradas) p.push('A equipe com mais ocorrências encerradas é <b>' + esc(melhor.equipe) + '</b> (' + fmtInt(melhor.encerradas) + ').');
+        if (r.avaliacaoMedia != null) p.push('A avaliação média dos moradores é <b>' + fmtDec(r.avaliacaoMedia) + ' de 5</b>.');
+        return p.join(' ');
+      }
+
+      function desenhar(r, ant, lista, f) {
+        const agora = new Date();
+        const filtros = textoFiltros(f);
+        el('meta').innerHTML = '<span><b>Período:</b> ' + esc(periodoTexto(f)) + '</span>' +
+          '<span><b>Filtros:</b> ' + (filtros.length ? esc(filtros.join(' · ')) : 'nenhum') + '</span>' +
+          '<span><b>Gerado em:</b> ' + esc(agora.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })) + '</span>';
+        el('resumo-texto').innerHTML = resumoTexto(r, f);
+        desenharKpis(r, ant);
+        desenharPaineis(r);
+        desenharAtencao(atencao(lista, f));
+        el('fonte').textContent = 'Fonte: sistema Cidade Ativa. Os números desta tela, do PDF e do Excel usam os mesmos filtros.';
+        el('conteudo').hidden = false;
+        mostrarEstado('');
+        ultimo = r;
+      }
+
+      async function carregar() {
+        const f = lerFiltros();
+        if (!filtroValido(f)) return;
+        const meu = ++seq;
+        mostrarEstado('<p class="muted">Carregando…</p>');
+        try {
+          const [r, ant, lista] = await Promise.all([resumo(f), resumoAnterior(f), listaSolicitacoes()]);
+          if (meu !== seq) return;
+          desenhar(r, ant, lista, f);
+        } catch (e) {
+          if (meu !== seq) return;
+          el('conteudo').hidden = true;
+          mostrarEstado('<div class="alert danger">' + esc(erroTexto(e)) + '</div>');
+        }
+      }
+
+      let adiar = null;
+      function aoMudarFiltro() { clearTimeout(adiar); adiar = setTimeout(carregar, 250); }
+
+      // ---------------------------------------------------------------- exportar / imprimir
+      function baixar(blob, nome) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = nome;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }
+
+      async function exportar(formato) {
+        const f = lerFiltros();
+        if (!filtroValido(f)) return;
+        const btn = el(formato === 'excel' ? 'exportar-excel' : 'exportar-pdf');
+        const rotulo = btn.textContent;
+        btn.disabled = true; btn.textContent = 'Gerando…';
+        try {
+          const resp = await fetch('/relatorios/exportar?' + params(f, { formato }), { credentials: 'same-origin' });
+          if (resp.status === 401) { location.href = 'login.html'; return; }
+          if (!resp.ok) {
+            let msg = resp.status === 403 ? 'Você não tem permissão para exportar.' : 'Erro ' + resp.status + ' ao gerar o arquivo.';
+            try { const j = await resp.json(); if (j && j.mensagem) msg = j.mensagem; } catch (_) { /* corpo sem JSON */ }
+            throw new Error(msg);
+          }
+          const blob = await resp.blob();
+          const m = /filename="?([^";]+)"?/i.exec(resp.headers.get('content-disposition') || '');
+          baixar(blob, m ? m[1] : 'relatorio-' + iso(new Date()) + (formato === 'excel' ? '.xlsx' : '.pdf'));
+          toast('Relatório exportado.', 'ok');
+        } catch (e) {
+          toast('Não foi possível exportar: ' + (e && e.message ? e.message : e), 'erro');
+        } finally {
+          btn.disabled = false; btn.textContent = rotulo;
+        }
+      }
+
+      // ---------------------------------------------------------------- inicio
+      el('exportar-excel').addEventListener('click', () => exportar('excel'));
+      el('exportar-pdf').addEventListener('click', () => exportar('pdf'));
+      el('imprimir').addEventListener('click', () => { if (!ultimo) { toast('Aguarde o relatório carregar.', 'erro'); return; } window.print(); });
+      el('f-periodo').addEventListener('change', () => { aplicarPeriodo(el('f-periodo').value); aoMudarFiltro(); });
+      ['f-de', 'f-ate'].forEach(id => el(id).addEventListener('change', () => { el('f-periodo').value = 'custom'; aoMudarFiltro(); }));
+      ['f-bairro', 'f-categoria', 'f-equipe'].forEach(id => el(id).addEventListener('change', aoMudarFiltro));
+      el('limpar').addEventListener('click', () => {
+        el('f-periodo').value = '30'; aplicarPeriodo('30');
+        ['f-bairro', 'f-categoria', 'f-equipe'].forEach(id => { el(id).value = ''; });
+        carregar();
+      });
+
+      try { await carregarCategorias(); } catch (e) { /* os nomes das categorias caem para o codigo */ }
+      await carregarListas();
+      aplicarPeriodo('30');
+      carregar();
+
+    })();
+  </script>
+</body>
+</html>

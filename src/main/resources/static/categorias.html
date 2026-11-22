@@ -1,212 +1,97 @@
-<!DOCTYPE html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Categorias · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="layout" class="staff">
+    <aside id="sidebar"></aside>
+    <div class="staff-main">
+      <div id="shell-top"></div>
+      <main class="container page ">
 
-<html class="dark" lang="pt-BR"><head><style>body{transition:opacity .2s ease}</style><style id="app-carregando">body{opacity:0}</style><script>setTimeout(function(){var e=document.getElementById("app-carregando");if(e)e.remove()},4000)</script><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
-    darkMode: "class",
-    theme: {
-      extend: {
-        "colors": {
-          "tertiary-fixed-dim": "#4edea3",
-          "on-primary": "#003640",
-          "tertiary-fixed": "#6ffbbe",
-          "secondary-fixed-dim": "#7bd0ff",
-          "surface-variant": "#30353e",
-          "tertiary": "#4edea3",
-          "on-primary-container": "#00424f",
-          "surface-dim": "#0e141c",
-          "on-primary-fixed-variant": "#004e5c",
-          "surface-container": "#1a2029",
-          "surface-container-lowest": "#090e17",
-          "on-tertiary": "#003824",
-          "surface-container-low": "#161c24",
-          "secondary-fixed": "#c4e7ff",
-          "on-secondary-fixed-variant": "#004c69",
-          "surface": "#0e141c",
-          "secondary": "#7bd0ff",
-          "primary": "#4cd7f6",
-          "secondary-container": "#00a6e0",
-          "on-secondary-fixed": "#001e2c",
-          "inverse-primary": "#00687a",
-          "surface-bright": "#343943",
-          "on-error-container": "#ffdad6",
-          "tertiary-container": "#1bbd85",
-          "on-error": "#690005",
-          "surface-container-high": "#252a33",
-          "on-secondary": "#00354a",
-          "on-secondary-container": "#00374d",
-          "surface-container-highest": "#30353e",
-          "on-surface": "#dee2ef",
-          "on-background": "#dee2ef",
-          "on-primary-fixed": "#001f26",
-          "on-tertiary-container": "#00452e",
-          "on-surface-variant": "#bcc9cd",
-          "error": "#ffb4ab",
-          "primary-container": "#06b6d4",
-          "on-tertiary-fixed": "#002113",
-          "outline-variant": "#3d494c",
-          "primary-fixed": "#acedff",
-          "background": "#0e141c",
-          "primary-fixed-dim": "#4cd7f6",
-          "inverse-on-surface": "#2b313a",
-          "surface-tint": "#4cd7f6",
-          "error-container": "#93000a",
-          "inverse-surface": "#dee2ef",
-          "on-tertiary-fixed-variant": "#005236",
-          "outline": "#869397"
-        },
-        "borderRadius": {
-          "DEFAULT": "0.125rem",
-          "lg": "0.25rem",
-          "xl": "0.5rem",
-          "full": "0.75rem"
-        },
-        "spacing": {
-          "space-lg": "1rem",
-          "space-xl": "1.5rem",
-          "space-md": "0.75rem",
-          "space-sm": "0.5rem",
-          "margin": "1rem",
-          "space-xs": "0.25rem",
-          "gutter": "0.75rem"
-        },
-        "fontFamily": {
-          "headline-lg": [
-            "Space Grotesk"
-          ],
-          "headline-lg-mobile": [
-            "Space Grotesk"
-          ],
-          "body-lg": [
-            "Inter"
-          ],
-          "headline-sm": [
-            "Space Grotesk"
-          ],
-          "body-sm": [
-            "Inter"
-          ],
-          "display-stat": [
-            "JetBrains Mono"
-          ],
-          "body-md": [
-            "Inter"
-          ],
-          "label-md": [
-            "JetBrains Mono"
-          ],
-          "headline-md": [
-            "Space Grotesk"
-          ],
-          "label-lg": [
-            "JetBrains Mono"
-          ],
-          "label-sm": [
-            "JetBrains Mono"
-          ]
-        },
-        "fontSize": {
-          "headline-lg": [
-            "32px",
-            {
-              "lineHeight": "38px",
-              "letterSpacing": "-0.02em",
-              "fontWeight": "700"
-            }
-          ],
-          "headline-lg-mobile": [
-            "24px",
-            {
-              "lineHeight": "30px",
-              "letterSpacing": "-0.01em",
-              "fontWeight": "700"
-            }
-          ],
-          "body-lg": [
-            "14px",
-            {
-              "lineHeight": "20px",
-              "fontWeight": "400"
-            }
-          ],
-          "headline-sm": [
-            "16px",
-            {
-              "lineHeight": "22px",
-              "letterSpacing": "0em",
-              "fontWeight": "600"
-            }
-          ],
-          "body-sm": [
-            "11px",
-            {
-              "lineHeight": "15px",
-              "fontWeight": "400"
-            }
-          ],
-          "display-stat": [
-            "28px",
-            {
-              "lineHeight": "32px",
-              "letterSpacing": "-0.03em",
-              "fontWeight": "700"
-            }
-          ],
-          "body-md": [
-            "13px",
-            {
-              "lineHeight": "18px",
-              "fontWeight": "400"
-            }
-          ],
-          "label-md": [
-            "11px",
-            {
-              "lineHeight": "14px",
-              "letterSpacing": "0.06em",
-              "fontWeight": "500"
-            }
-          ],
-          "headline-md": [
-            "20px",
-            {
-              "lineHeight": "26px",
-              "letterSpacing": "-0.01em",
-              "fontWeight": "600"
-            }
-          ],
-          "label-lg": [
-            "13px",
-            {
-              "lineHeight": "18px",
-              "letterSpacing": "0.04em",
-              "fontWeight": "500"
-            }
-          ],
-          "label-sm": [
-            "9px",
-            {
-              "lineHeight": "12px",
-              "letterSpacing": "0.08em",
-              "fontWeight": "600"
-            }
-          ]
-        }
+        <div class="page-head">
+          <div><h1>Categorias</h1><p>Tipos de problema que os moradores podem registrar.</p></div>
+          <button class="btn primary" id="nova"></button>
+        </div>
+        <div class="table-wrap">
+          <table class="table cards">
+            <thead><tr><th></th><th>Nome</th><th>Situação</th><th>Ocorrências</th><th></th></tr></thead>
+            <tbody id="corpo"><tr><td colspan="5"><div class="skel"></div></td></tr></tbody>
+          </table>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+
+      const { $, esc, icon, catIcon, api, init, erroTexto, toast, confirmar, formModal } = CA;
+      await init({ auth: 'admin', shell: 'staff', active: 'categorias' });
+      $('#nova').innerHTML = icon('plus', 18) + ' Nova categoria';
+
+      // o servidor guarda o nome do icone; estes sao os que o site sabe desenhar
+      const ICONES = [
+        { v: 'construction', t: 'Obra, asfalto ou buraco' }, { v: 'lightbulb', t: 'Iluminação' }, { v: 'traffic', t: 'Semáforo ou sinalização' },
+        { v: 'delete', t: 'Lixo ou descarte' }, { v: 'park', t: 'Árvores e praças' }, { v: 'water_drop', t: 'Água, esgoto ou alagamento' },
+        { v: 'alert', t: 'Alerta ou risco' }, { v: 'shield', t: 'Segurança e patrimônio' }, { v: 'building', t: 'Prédios e equipamentos' }, { v: 'users', t: 'Acessibilidade' }, { v: 'category', t: 'Outro' }
+      ];
+      let cats = [];
+      async function carregar() {
+        cats = (await api('/categorias')).sort((a, b) => (a.grupo || '~').localeCompare(b.grupo || '~', 'pt-BR') || a.nome.localeCompare(b.nome, 'pt-BR'));
+        $('#corpo').innerHTML = cats.length ? cats.map(function (c) {
+          return '<tr><td class="ico-td"><div class="ico-cell">' + catIcon(c.icone, 20) + '</div></td>' +
+            '<td class="t-main"><b class="t-title">' + esc(c.nome) + '</b><span class="sub mono">' + esc(c.codigo) + (c.grupo ? ' · ' + esc(c.grupo) : '') + '</span></td>' +
+            '<td data-l="Situação">' + (c.ativa ? '<span class="status ok">Ativa</span>' : '<span class="status warn">Inativa</span>') + '</td>' +
+            '<td class="num" data-l="Ocorrências">' + c.ocorrencias + '</td>' +
+            '<td><div class="actions"><button class="btn sm" data-ed="' + c.id + '">Editar</button>' +
+            '<button class="btn sm" data-at="' + c.id + '">' + (c.ativa ? 'Desativar' : 'Ativar') + '</button>' +
+            '<button class="btn sm danger" data-del="' + c.id + '">Excluir</button></div></td></tr>';
+        }).join('') : '<tr><td colspan="5"><div class="empty"><h3>Nenhuma categoria</h3><p>Crie a primeira para os moradores poderem registrar ocorrências.</p></div></td></tr>';
       }
-    }
-  }</script></head><body data-page="categorias" class="bg-surface-container-lowest font-body-md text-on-surface antialiased min-h-screen"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between"><div class="flex flex-col"><div class="h-16 px-space-md flex items-center gap-space-sm bg-surface-container-lowest/80 backdrop-blur-xl"><div class="flex items-center gap-space-xs"><img alt="Brand logo. - Primary color: #06b6d4
-- Font: spaceGrotesk
-- Mode: dark
-- Roundness: rounded-sm
-" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1UtOQkKTa1M2Dr1OLCytQ1GeWSsSe4JX_lbQJwBive4JVn_GXso-iGabPRWFFKKhujZqyprJUSuISCnrfhB4ttQ1Jem8iUdjn0BKBJb-NwKPUjpkCkwKLhxN3OVU936G-KbzKyA-9im-fpLAOCnsGjqPeuHKoCOqBibPUSlf7dl7BlWk_oM6mQPWyw77EwPj7Hci_nqHT4GOuEAuscxtgZTLsA7M_TuX4f_IVWteBe_SRQwV4smTfC4yPdr"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm uppercase tracking-wider text-primary">Cidade Ativa</span><span class="font-label-sm text-label-sm uppercase tracking-widest text-on-surface-variant">C2 WAR ROOM · CCO</span></div></div></div><div class="px-space-md py-space-sm"><div class="font-label-sm text-label-sm uppercase tracking-widest text-outline mb-space-xs px-space-xs">Módulos Operacionais</div><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-bold shadow-[0_0_12px_rgba(6,182,212,0.35)]"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="ocorrencia-ativa" href="#"><span class="material-symbols-outlined text-error group-hover:scale-110 transition-transform">fmd_bad</span><span class="font-label-md text-label-md uppercase tracking-wider">Nova Ocorrência</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="triagem-e-gestao" href="#"><span class="material-symbols-outlined text-tertiary group-hover:scale-110 transition-transform">rule</span><span class="font-label-md text-label-md uppercase tracking-wider">Triagem &amp; Gestão</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all group" data-path="minhas-solicitacoes" href="#"><span class="material-symbols-outlined text-on-surface-variant group-hover:scale-110 transition-transform">assignment</span><span class="font-label-md text-label-md uppercase tracking-wider">Minhas Solicitações</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-md py-space-sm rounded transition-all group bg-primary-container text-on-primary-container font-bold shadow-[0_0_12px_rgba(6,182,212,0.35)]" data-path="meu-perfil" href="#"><span class="material-symbols-outlined text-on-surface-variant group-hover:scale-110 transition-transform">badge</span><span class="font-label-md text-label-md uppercase tracking-wider">Meu Perfil</span></a></nav><div class="font-label-sm text-label-sm uppercase tracking-widest text-outline mt-space-md mb-space-xs px-space-xs">Governança &amp; Administração</div><nav class="flex flex-col gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container font-bold"></nav></div></div><div class="p-space-md bg-surface-container-lowest/60 flex flex-col gap-space-sm"><div class="bg-surface-container-high p-space-sm rounded flex flex-col gap-space-xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-tertiary font-bold flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-tertiary animate-ping"></span>E2EE V4 ACTIVE</span><span class="material-symbols-outlined text-xs text-tertiary">lock</span></div><div class="font-label-sm text-label-sm text-on-surface-variant truncate">CANAL SEGURO · TRANSMISSÃO ESTÁVEL</div><div class="w-full bg-surface-container h-1 rounded-full overflow-hidden"><div class="bg-tertiary h-full w-4/5"></div></div></div><a class="w-full py-space-xs px-space-sm bg-surface-container text-primary hover:bg-primary hover:text-on-primary font-label-md text-label-md uppercase tracking-wider text-center rounded transition-colors flex items-center justify-center gap-space-xs" data-path="portal-publico" href="#"><span class="material-symbols-outlined text-sm">public</span>Portal Público</a></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-md"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-error-container/40 px-space-sm py-space-xs rounded animate-pulse"><span class="w-2 h-2 rounded-full bg-error"></span><span class="font-label-sm text-label-sm font-bold text-error uppercase">LIVE CCO</span></div><div class="hidden xl:flex items-center gap-space-md text-on-surface-variant"><div class="flex items-center gap-space-xs bg-surface-container px-space-sm py-space-xs rounded"><span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-on-surface">ONLINE 99.98%</span></div><div class="font-label-sm text-label-sm bg-surface-container px-space-sm py-space-xs rounded text-secondary">LAT: 12ms</div><div class="flex items-center gap-space-xs bg-surface-container px-space-sm py-space-xs rounded"><span class="material-symbols-outlined text-sm text-secondary-fixed-dim">rainy</span><span class="font-label-sm text-label-sm text-on-surface">24°C CHUVA MODERADA</span></div><div class="flex items-center gap-space-xs bg-error-container px-space-sm py-space-xs rounded text-on-error-container"><span class="material-symbols-outlined text-sm text-error">warning</span><span class="font-label-sm text-label-sm font-bold uppercase tracking-wider">DEFESA CIVIL ALERTA #03</span></div></div></div><div class="flex items-center gap-space-md"><div class="relative hidden md:block w-72 lg:w-96"><span class="material-symbols-outlined absolute left-space-sm top-1/2 -translate-y-1/2 text-outline text-sm">search</span><input class="w-full bg-surface-container-high text-on-surface font-label-sm text-label-sm pl-8 pr-space-sm py-space-xs rounded outline-none placeholder:text-outline focus:ring-1 focus:ring-primary" placeholder="BUSCA LOGRADOURO / PROTOCOLO... [Ctrl+K]" type="text"/></div><div class="relative flex items-center justify-center p-space-xs rounded hover:bg-surface-container cursor-pointer"><span class="material-symbols-outlined text-on-surface">notifications</span><span class="absolute top-1 right-1 w-2.5 h-2.5 bg-error rounded-full animate-ping"></span><span class="absolute top-1 right-1 w-2.5 h-2.5 bg-error rounded-full"></span></div><div class="flex items-center gap-space-sm pl-space-sm bg-surface-container-low/70 py-space-xs px-space-sm rounded"><div class="flex flex-col text-right"><span class="font-label-sm text-label-sm font-bold text-on-surface tracking-wider">CMTE. VASCONCELOS</span><span class="font-label-sm text-label-sm text-primary tracking-widest text-[9px]">DESPACHANTE CHEFE</span></div><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-primary" src="https://lh3.googleusercontent.com/aida/AEtjO1WolsnG1whDP-F8EgsjbL-r5inecqsZF0d7da_E5A73896vrKM4H3iV995eZbsTWxpD9fC12-rUux7KTK-55tnSXCvOFtEj2LAXfkHwV9wRaa8khBsLcrcHuSIQWVf1nDqG4GiDtzOREARcDKeyEQdbr1bxSDAd0Xt96vK2hq2JpUJ6e6D9WOLTTHR44rQgW77G5S9GIa830Gc92uKV0L0sNQNIUOElUh_UzswCjzCjRVuG_wUiRSWx_BA2"/></div></div></header><main class="w-full pt-16 min-h-screen bg-surface-container-lowest p-space-md"><div class="flex flex-col w-full gap-space-md max-w-6xl">
-<div><h1 class="font-headline-md text-headline-md text-on-surface">Gerenciar Categorias</h1><p class="font-body-sm text-body-sm text-on-surface-variant">Os tipos de problema que os munícipes podem registrar. Desativar uma categoria a esconde do registro, mas as ocorrências antigas continuam. Só dá para excluir categorias sem ocorrências.</p></div>
-<section class="rounded-xl bg-surface-container p-space-md lg:p-space-lg shadow-lg flex flex-col gap-space-md"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary"><span class="material-symbols-outlined text-lg">add_circle</span></div><h2 class="font-headline-md text-headline-md text-on-surface uppercase tracking-wide">Nova categoria</h2></div>
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-space-sm items-end">
-    <label class="flex flex-col gap-1 sm:col-span-1"><span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Nome</span><input id="ct-nome" maxlength="60" placeholder="Ex.: Poluição sonora" class="bg-surface-container-lowest text-on-surface font-label-md text-label-md px-space-sm py-space-xs rounded focus:outline-none focus:ring-1 focus:ring-primary"></label>
-    <label class="flex flex-col gap-1"><span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Ícone</span><select id="ct-icone" class="bg-surface-container-lowest text-on-surface font-label-md text-label-md px-space-sm py-space-xs rounded focus:outline-none focus:ring-1 focus:ring-primary"></select></label>
-    <button id="ct-criar" class="flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded bg-primary text-on-primary font-label-md text-label-md font-bold uppercase tracking-wider shadow-lg hover:bg-primary-fixed-dim transition-all active:scale-95"><span class="material-symbols-outlined text-sm">add</span>Criar</button></div></section>
-<section class="rounded-xl bg-surface-container p-space-md lg:p-space-lg shadow-lg flex flex-col gap-space-md"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary"><span class="material-symbols-outlined text-lg">category</span></div><h2 class="font-headline-md text-headline-md text-on-surface uppercase tracking-wide">Categorias</h2></div>
-  <div class="overflow-x-auto"><table id="cat-table" class="w-full text-left font-body-sm text-body-sm">
-    <thead><tr class="text-outline font-label-sm text-label-sm uppercase tracking-wider"><th class="py-2 px-3">Categoria</th><th class="py-2 px-3">Código</th><th class="py-2 px-3">Ocorrências</th><th class="py-2 px-3">Situação</th><th class="py-2 px-3 text-right">Ações</th></tr></thead>
-    <tbody class="divide-y divide-surface-container-high"></tbody></table></div></section></div>
-</main></div><script src="app.js"></script>
-</body></html>
+      async function salvar(c, titulo) {
+        const v = await formModal({ titulo: titulo,
+          campos: [{ id: 'nome', label: 'Nome da categoria', valor: c ? c.nome : '', req: true, ph: 'Ex.: Calçada danificada' },
+                   { id: 'grupo', label: 'Grupo (opcional)', valor: c && c.grupo ? c.grupo : '', ph: 'Ex.: Vias públicas' },
+                   { id: 'icone', label: 'Ícone', tipo: 'select', valor: c ? c.icone : 'category', opcoes: ICONES.concat(c && !ICONES.some(i => i.v === c.icone) ? [{ v: c.icone, t: 'Atual (' + c.icone + ')' }] : []) }],
+          validar: v => (v.nome.length < 2 || v.nome.length > 60) ? 'O nome deve ter entre 2 e 60 caracteres.' : (v.grupo.length > 60 ? 'O grupo deve ter no máximo 60 caracteres.' : '') });
+        if (!v) return;
+        try {
+          if (c) await api('/categorias/' + c.id, { method: 'PUT', body: { nome: v.nome, icone: v.icone, grupo: v.grupo, ativa: c.ativa } });
+          else await api('/categorias', { method: 'POST', body: { nome: v.nome, icone: v.icone, grupo: v.grupo } });
+          await carregar(); toast(c ? 'Categoria atualizada.' : 'Categoria criada.', 'ok');
+        } catch (e) { toast(erroTexto(e), 'erro'); }
+      }
+      $('#nova').addEventListener('click', () => salvar(null, 'Nova categoria'));
+      $('#corpo').addEventListener('click', async function (ev) {
+        const b = ev.target.closest('button'); if (!b) return;
+        const id = Number(b.dataset.ed || b.dataset.at || b.dataset.del);
+        const c = cats.find(x => x.id === id);
+        if (b.dataset.ed) salvar(c, 'Editar categoria');
+        else if (b.dataset.at) {
+          try { await api('/categorias/' + id, { method: 'PUT', body: { nome: c.nome, icone: c.icone, ativa: !c.ativa } }); await carregar(); toast(c.ativa ? 'Categoria desativada.' : 'Categoria ativada.', 'ok'); }
+          catch (e) { toast(erroTexto(e), 'erro'); }
+        } else if (b.dataset.del) {
+          const ok = await confirmar({ titulo: 'Excluir "' + c.nome + '"?', texto: 'Categorias com ocorrências registradas não podem ser excluídas; nesse caso, desative.', ok: 'Excluir', perigo: true });
+          if (!ok) return;
+          try { await api('/categorias/' + id, { method: 'DELETE' }); await carregar(); toast('Categoria excluída.', 'ok'); }
+          catch (e) { toast(erroTexto(e), 'erro'); }
+        }
+      });
+      try { await carregar(); } catch (e) { $('#corpo').innerHTML = '<tr><td colspan="5"><div class="alert danger">' + esc(erroTexto(e)) + '</div></td></tr>'; }
+
+    })();
+  </script>
+</body>
+</html>

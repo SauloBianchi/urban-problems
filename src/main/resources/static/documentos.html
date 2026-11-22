@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Documentos e laudos · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="layout" class="staff">
+    <aside id="sidebar"></aside>
+    <div class="staff-main">
+      <div id="shell-top"></div>
+      <main class="container page">
+        <div class="page-head"><div><h1>Documentos e laudos</h1><p>Todos os documentos anexados a equipamentos, obras, infraestruturas e vistorias, num só lugar. Anexe um novo a qualquer um deles.</p></div>
+          <button class="btn primary" id="novo"></button></div>
+        <div class="card panel mb-16" id="painel-anexo" hidden>
+          <h3>Anexar documento</h3>
+          <form id="f-anexo">
+            <label class="field"><span class="label">Anexar a</span><select class="select" id="an-tipo"></select></label>
+            <label class="field"><span class="label">Item</span><select class="select" id="an-ent" disabled><option value="">Escolha primeiro o tipo</option></select><div class="hint" id="an-dica"></div></label>
+            <label class="field"><span class="label">Tipo de documento</span><select class="select" id="an-cat"></select></label>
+            <label class="field"><span class="label">Título <small>opcional</small></span><input class="input" id="an-titulo" maxlength="150"></label>
+            <label class="field"><span class="label">Arquivo</span><input class="input" id="an-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><div class="hint">Fotos até 5 MB; documentos também em PDF, até 10 MB.</div></label>
+            <label class="chip" id="chip-publico"><input type="checkbox" id="an-publico" class="sr-only"> Visível ao público (só vale para equipamentos e obras públicos)</label>
+            <div id="an-erro" class="alert danger mt-12" role="alert" hidden></div>
+            <div class="row gap-8 mt-16"><button class="btn primary" type="submit">Enviar</button><button class="btn" type="button" id="an-cancelar">Cancelar</button></div>
+          </form>
+        </div>
+        <div class="toolbar">
+          <div class="input-wrap search grow"><input class="input" id="busca" type="search" placeholder="Buscar pelo título" aria-label="Buscar"><span class="lupa" id="lupa"></span></div>
+          <select class="select" id="f-cat" aria-label="Tipo de documento"></select>
+          <select class="select" id="f-tipo" aria-label="Anexado a"></select>
+          <input class="input" id="f-autor" type="search" placeholder="Enviado por" aria-label="Enviado por">
+        </div>
+        <div class="toolbar">
+          <div class="row wrap gap-8"><span class="muted">Período</span><input class="input" id="f-de" type="date" aria-label="Data inicial"><span class="muted">até</span><input class="input" id="f-ate" type="date" aria-label="Data final"></div>
+          <label class="chip" id="chip-fotos"><input type="checkbox" id="fotos" class="sr-only"> Incluir fotos</label>
+        </div>
+        <div class="table-wrap"><table class="table cards"><thead><tr><th>Documento</th><th>Tipo</th><th>Anexado a</th><th>Enviado por</th><th>Data</th><th></th></tr></thead>
+          <tbody id="corpo"><tr><td colspan="6"><div class="skel"></div></td></tr></tbody></table></div>
+        <div class="pager" id="pager" hidden></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+      const { $, esc, icon, api, init, erroTexto, toast, confirmar, dia } = CA;
+      await init({ auth: 'admin', shell: 'staff', active: 'documentos' });
+      $('#lupa').innerHTML = icon('search', 18); $('#novo').innerHTML = icon('plus', 18) + ' Anexar documento';
+      const ENT = [['EQUIPAMENTO', 'Equipamento'], ['OBRA', 'Obra'], ['INFRAESTRUTURA', 'Infraestrutura'], ['FISCALIZACAO', 'Fiscalização']];
+      const CATS = [['LAUDO_TECNICO', 'Laudo técnico'], ['RELATORIO_VISTORIA', 'Relatório de vistoria'], ['AUTORIZACAO', 'Autorização'], ['DOCUMENTO_OBRA', 'Documento de obra'],
+        ['REGISTRO_MANUTENCAO', 'Registro de manutenção'], ['COMPROVANTE', 'Comprovante'], ['OUTRO', 'Outro documento'], ['FOTO', 'Foto'], ['FOTO_ANTES', 'Foto – antes'], ['FOTO_DEPOIS', 'Foto – depois']];
+      const LINK = { EQUIPAMENTO: () => 'equipamentos.html', OBRA: id => 'obra.html?id=' + id, INFRAESTRUTURA: id => 'infraestrutura.html?id=' + id, FISCALIZACAO: id => 'fiscalizacoes.html?id=' + id };
+      const opt = (v, t) => '<option value="' + esc(v) + '">' + esc(t) + '</option>';
+      const tam = n => n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+      $('#f-cat').innerHTML = opt('', 'Todos os tipos') + CATS.map(c => opt(c[0], c[1])).join('');
+      $('#f-tipo').innerHTML = opt('', 'Qualquer item') + ENT.map(c => opt(c[0], c[1])).join('');
+      $('#an-tipo').innerHTML = opt('', 'Escolha o tipo') + ENT.map(c => opt(c[0], c[1])).join('');
+      $('#an-cat').innerHTML = CATS.map(c => opt(c[0], c[1])).join('');
+      const f = { categoria: '', tipoEntidade: '', autor: '', busca: '', de: '', ate: '', fotos: false, page: 0 };
+      let lista = [];
+
+      async function carregar() {
+        if (f.de && f.ate && f.ate < f.de) { $('#corpo').innerHTML = '<tr><td colspan="6"><div class="alert danger">A data final não pode ser anterior à inicial.</div></td></tr>'; return; }
+        const q = new URLSearchParams({ page: f.page, size: 12 });
+        ['categoria', 'tipoEntidade', 'autor', 'busca', 'de', 'ate'].forEach(k => { if (f[k]) q.set(k, f[k]); });
+        if (f.fotos) q.set('incluirFotos', 'true');
+        try {
+          const p = await api('/documentos?' + q.toString()); lista = p.itens;
+          $('#corpo').innerHTML = lista.length ? lista.map(function (d) {
+            return '<tr><td class="t-main"><a class="t-title" href="' + d.url + '" target="_blank" rel="noopener">' + esc(d.titulo) + '</a><span class="sub">' + esc(d.nomeOriginal) + ' · ' + tam(d.tamanho) + (d.publico ? ' · público' : ' · interno') + '</span></td>' +
+              '<td data-l="Tipo">' + esc(d.categoriaRotulo) + '</td>' +
+              '<td data-l="Anexado a">' + (d.entidadeTipo ? '<a href="' + LINK[d.entidadeTipo](d.entidadeId) + '">' + esc(d.entidadeTipoRotulo + ': ' + d.entidadeNome) + '</a>' : '—') + '</td>' +
+              '<td data-l="Enviado por">' + esc(d.enviadoPor || '—') + '</td><td data-l="Data">' + dia(d.data) + '</td>' +
+              '<td><div class="actions"><a class="btn sm" href="' + d.url + '" target="_blank" rel="noopener">Abrir</a><button class="btn sm danger" data-del="' + d.id + '">Remover</button></div></td></tr>';
+          }).join('') : '<tr><td colspan="6"><div class="empty"><h3>Nenhum documento encontrado</h3><p>' + (Object.keys(f).some(k => k !== 'page' && f[k]) ? 'Tente tirar algum filtro.' : 'Anexe laudos, autorizações e relatórios aos itens da cidade.') + '</p></div></td></tr>';
+          $('#pager').hidden = p.totalPaginas <= 1;
+          $('#pager').innerHTML = '<span>' + p.total + ' documentos · página ' + (p.pagina + 1) + ' de ' + p.totalPaginas + '</span>' +
+            '<span class="row gap-8"><button class="btn sm" id="ant"' + (p.pagina === 0 ? ' disabled' : '') + '>Anterior</button><button class="btn sm" id="prox"' + (p.pagina + 1 >= p.totalPaginas ? ' disabled' : '') + '>Próxima</button></span>';
+        } catch (e) { $('#corpo').innerHTML = '<tr><td colspan="6"><div class="alert danger">' + esc(erroTexto(e)) + '</div></td></tr>'; }
+      }
+
+      // itens para anexar: as 50 mais recentes de cada tipo (para outros, anexe pela ficha do item)
+      async function carregarItens(tipo) {
+        const sel = $('#an-ent'); sel.disabled = true; sel.innerHTML = opt('', 'Carregando...'); $('#an-dica').textContent = '';
+        if (!tipo) { sel.innerHTML = opt('', 'Escolha primeiro o tipo'); return; }
+        try {
+          let itens = [];
+          if (tipo === 'EQUIPAMENTO') itens = (await api('/equipamentos?todos=true&size=50')).itens.map(e => [e.id, e.nome]);
+          else if (tipo === 'OBRA') itens = (await api('/obras?todas=true&size=50')).itens.map(o => [o.id, o.titulo]);
+          else if (tipo === 'INFRAESTRUTURA') itens = (await api('/infraestruturas?todas=true&size=50')).itens.map(i => [i.id, i.codigo + (i.endereco ? ' · ' + i.endereco : '')]);
+          else itens = (await api('/fiscalizacoes?size=50')).itens.map(x => [x.id, '#' + x.id + ' · ' + x.local]);
+          sel.innerHTML = opt('', itens.length ? 'Escolha o item' : 'Nenhum item cadastrado') + itens.map(i => opt(i[0], i[1])).join('');
+          sel.disabled = !itens.length;
+          if (itens.length >= 50) $('#an-dica').textContent = 'Mostrando os 50 primeiros. Para outro item, anexe pela página dele.';
+        } catch (e) { sel.innerHTML = opt('', 'Não foi possível carregar'); $('#an-dica').textContent = erroTexto(e); }
+      }
+
+      const refiltrar = () => { f.page = 0; carregar(); };
+      let t; $('#busca').addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { f.busca = $('#busca').value.trim(); refiltrar(); }, 300); });
+      $('#f-autor').addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { f.autor = $('#f-autor').value.trim(); refiltrar(); }, 300); });
+      [['f-cat', 'categoria'], ['f-tipo', 'tipoEntidade'], ['f-de', 'de'], ['f-ate', 'ate']].forEach(function (p) { $('#' + p[0]).addEventListener('change', function () { f[p[1]] = this.value; refiltrar(); }); });
+      $('#fotos').addEventListener('change', function () { f.fotos = this.checked; $('#chip-fotos').classList.toggle('on', this.checked); refiltrar(); });
+      $('#pager').addEventListener('click', function (ev) { const b = ev.target.closest('button'); if (!b) return; f.page += b.id === 'prox' ? 1 : -1; carregar(); });
+      $('#novo').addEventListener('click', function () { $('#painel-anexo').hidden = false; $('#an-tipo').focus(); });
+      $('#an-cancelar').addEventListener('click', function () { $('#painel-anexo').hidden = true; });
+      $('#an-tipo').addEventListener('change', function () { carregarItens(this.value); });
+      $('#an-publico').addEventListener('change', function () { $('#chip-publico').classList.toggle('on', this.checked); });
+      $('#f-anexo').addEventListener('submit', async function (ev) {
+        ev.preventDefault(); const er = $('#an-erro'); er.hidden = true;
+        const tipo = $('#an-tipo').value, ent = $('#an-ent').value, arq = $('#an-file').files[0];
+        if (!tipo || !ent) { er.textContent = 'Escolha o tipo e o item ao qual o documento será anexado.'; er.hidden = false; return; }
+        if (!arq) { er.textContent = 'Escolha um arquivo.'; er.hidden = false; return; }
+        const fd = new FormData(); fd.append('arquivo', arq); fd.append('tipoEntidade', tipo); fd.append('entidadeId', ent); fd.append('categoria', $('#an-cat').value);
+        fd.append('titulo', $('#an-titulo').value.trim()); fd.append('publico', $('#an-publico').checked ? 'true' : 'false');
+        try { await api('/documentos', { method: 'POST', form: fd }); $('#f-anexo').reset(); $('#chip-publico').classList.remove('on'); $('#an-ent').disabled = true; $('#painel-anexo').hidden = true; await carregar(); toast('Documento anexado.', 'ok'); }
+        catch (e) { er.textContent = erroTexto(e); er.hidden = false; }
+      });
+      $('#corpo').addEventListener('click', async function (ev) {
+        const b = ev.target.closest('[data-del]'); if (!b) return;
+        const d = lista.find(x => x.id === Number(b.dataset.del));
+        try { if (!(await confirmar({ titulo: 'Remover este documento?', texto: d.titulo + ' · ' + d.entidadeTipoRotulo + ': ' + d.entidadeNome, ok: 'Remover', perigo: true }))) return;
+          await api('/arquivos/' + d.id, { method: 'DELETE' }); await carregar(); toast('Documento removido.', 'ok'); } catch (e) { toast(erroTexto(e), 'erro'); }
+      });
+      await carregar();
+    })();
+  </script>
+</body>
+</html>

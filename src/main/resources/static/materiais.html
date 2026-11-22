@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Materiais e recursos · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="layout" class="staff">
+    <aside id="sidebar"></aside>
+    <div class="staff-main">
+      <div id="shell-top"></div>
+      <main class="container page">
+        <div class="page-head"><div><h1>Materiais e recursos</h1><p>Materiais usados em obras e intervenções, com o custo calculado e o total de cada consulta.</p></div>
+          <button class="btn primary" id="novo"></button></div>
+        <div class="toolbar">
+          <div class="input-wrap search grow"><input class="input" id="busca" type="search" placeholder="Buscar pelo nome do material" aria-label="Buscar"><span class="lupa" id="lupa"></span></div>
+          <select class="select" id="f-obra" aria-label="Obra"></select>
+          <select class="select" id="f-bairro" aria-label="Bairro"></select>
+          <select class="select" id="f-equipe" aria-label="Equipe"></select>
+        </div>
+        <div class="toolbar">
+          <div class="row wrap gap-8"><span class="muted">Período</span><input class="input" id="f-de" type="date" aria-label="Data inicial"><span class="muted">até</span><input class="input" id="f-ate" type="date" aria-label="Data final"></div>
+        </div>
+        <div class="alert info mb-16" id="totais" aria-live="polite"></div>
+        <div class="table-wrap"><table class="table cards"><thead><tr><th>Material</th><th>Quantidade</th><th>Custo unitário</th><th>Custo total</th><th>Data</th><th>Vínculo</th><th></th></tr></thead>
+          <tbody id="corpo"><tr><td colspan="7"><div class="skel"></div></td></tr></tbody></table></div>
+        <div class="pager" id="pager" hidden></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+      const { $, esc, icon, api, init, erroTexto, toast, confirmar, formModal, dia } = CA;
+      await init({ auth: 'admin', shell: 'staff', active: 'materiais' });
+      $('#lupa').innerHTML = icon('search', 18);
+      $('#novo').innerHTML = icon('plus', 18) + ' Lançar material';
+      const brl = n => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      const qtd = n => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+      const hoje = () => new Date().toISOString().slice(0, 10);
+      let obras = [], bairros = [], equipes = [], lista = [];
+      try { obras = (await api('/obras?todas=true&size=50')).itens; } catch (e) { obras = []; }
+      try { bairros = await api('/bairros'); } catch (e) { bairros = []; }
+      try { equipes = await api('/equipes'); } catch (e) { equipes = []; }
+      const opt = (v, t) => '<option value="' + esc(v) + '">' + esc(t) + '</option>';
+      $('#f-obra').innerHTML = opt('', 'Todas as obras') + obras.map(o => opt(o.id, o.titulo)).join('');
+      $('#f-bairro').innerHTML = opt('', 'Todos os bairros') + bairros.map(b => opt(b.id, b.nome)).join('');
+      $('#f-equipe').innerHTML = opt('', 'Todas as equipes') + equipes.map(e => opt(e.id, e.nome)).join('');
+      const f = { obraId: '', bairroId: '', equipeId: '', de: '', ate: '', busca: '', page: 0 };
+
+      async function carregar() {
+        if (f.de && f.ate && f.ate < f.de) { $('#corpo').innerHTML = '<tr><td colspan="7"><div class="alert danger">A data final não pode ser anterior à inicial.</div></td></tr>'; return; }
+        const q = new URLSearchParams({ page: f.page, size: 12 });
+        ['obraId', 'bairroId', 'equipeId', 'de', 'ate', 'busca'].forEach(k => { if (f[k]) q.set(k, f[k]); });
+        try {
+          const r = await api('/materiais?' + q.toString()), p = r.pagina;
+          lista = p.itens;
+          $('#totais').innerHTML = '<b>' + r.lancamentos + '</b> lançamento' + (r.lancamentos === 1 ? '' : 's') + ' neste filtro · custo total <b>' + brl(r.custoTotal) + '</b>';
+          $('#corpo').innerHTML = lista.length ? lista.map(function (u) {
+            const vinc = [u.obraTitulo ? 'Obra: ' + u.obraTitulo : '', u.intervencaoResumo ? 'Intervenção: ' + u.intervencaoResumo : '', u.bairroNome ? 'Bairro: ' + u.bairroNome : '', u.equipeNome ? 'Equipe: ' + u.equipeNome : ''].filter(Boolean);
+            return '<tr><td class="t-main"><b class="t-title">' + esc(u.material) + '</b>' + (u.observacoes ? '<span class="sub">' + esc(u.observacoes) + '</span>' : '') + '</td>' +
+              '<td class="num" data-l="Quantidade">' + qtd(u.quantidade) + ' ' + esc(u.unidade) + '</td><td class="num" data-l="Custo unitário">' + brl(u.custoUnitario) + '</td>' +
+              '<td class="num" data-l="Custo total"><b>' + brl(u.custoTotal) + '</b></td><td data-l="Data">' + dia(u.dataUtilizacao) + '</td>' +
+              '<td data-l="Vínculo">' + esc(vinc.join(' · ')) + '</td>' +
+              '<td><div class="actions"><button class="btn sm" data-ed="' + u.id + '">Editar</button><button class="btn sm danger" data-del="' + u.id + '">Excluir</button></div></td></tr>';
+          }).join('') : '<tr><td colspan="7"><div class="empty"><h3>Nenhum lançamento encontrado</h3><p>' + (Object.keys(f).some(k => k !== 'page' && f[k]) ? 'Tente tirar algum filtro.' : 'Lance o primeiro material usado numa obra ou intervenção.') + '</p></div></td></tr>';
+          $('#pager').hidden = p.totalPaginas <= 1;
+          $('#pager').innerHTML = '<span>' + p.total + ' lançamentos · página ' + (p.pagina + 1) + ' de ' + p.totalPaginas + '</span>' +
+            '<span class="row gap-8"><button class="btn sm" id="ant"' + (p.pagina === 0 ? ' disabled' : '') + '>Anterior</button><button class="btn sm" id="prox"' + (p.pagina + 1 >= p.totalPaginas ? ' disabled' : '') + '>Próxima</button></span>';
+        } catch (e) { $('#corpo').innerHTML = '<tr><td colspan="7"><div class="alert danger">' + esc(erroTexto(e)) + '</div></td></tr>'; }
+      }
+
+      async function formulario(u) {
+        // intervencoes: so as das obras/infraestruturas ja conhecidas nao cabem numa lista unica; o campo aceita o numero da intervencao (ver ficha da infraestrutura)
+        const campos = [
+          { id: 'material', label: 'Material ou recurso', valor: u ? u.material : '', req: true, ph: 'Ex.: Asfalto CBUQ' },
+          { id: 'quantidade', label: 'Quantidade', valor: u ? u.quantidade : '', req: true, ph: 'Ex.: 2,5' },
+          { id: 'unidade', label: 'Unidade', valor: u ? u.unidade : '', req: true, ph: 'Ex.: m³, kg, un' },
+          { id: 'custoUnitario', label: 'Custo unitário (R$)', valor: u ? u.custoUnitario : '', req: true, ph: 'Ex.: 10,10' },
+          { id: 'dataUtilizacao', label: 'Data de utilização', tipo: 'date', valor: u ? u.dataUtilizacao : hoje(), req: true },
+          { id: 'obraId', label: 'Obra', tipo: 'select', valor: u && u.obraId != null ? String(u.obraId) : '', opcoes: [{ v: '', t: 'Nenhuma' }].concat(obras.map(o => ({ v: String(o.id), t: o.titulo }))) },
+          { id: 'intervencaoId', label: 'Número da intervenção', valor: u && u.intervencaoId != null ? u.intervencaoId : '', ph: 'Opcional', dica: 'Informe a obra e/ou a intervenção. O número da intervenção aparece na ficha da infraestrutura.' },
+          { id: 'equipeId', label: 'Equipe', tipo: 'select', valor: u && u.equipeId != null ? String(u.equipeId) : '', opcoes: [{ v: '', t: 'Não informar' }].concat(equipes.filter(e => e.ativa !== false).map(e => ({ v: String(e.id), t: e.nome }))) },
+          { id: 'observacoes', label: 'Observações', tipo: 'textarea', valor: u ? u.observacoes : '' }
+        ];
+        const n = t => Number(String(t).replace(',', '.'));
+        const v = await formModal({ titulo: u ? 'Editar lançamento' : 'Lançar material', campos: campos,
+          validar: function (v) {
+            if (v.material.length < 2) return 'Informe o material.';
+            if (isNaN(n(v.quantidade)) || n(v.quantidade) <= 0) return 'A quantidade deve ser maior que zero.';
+            if (isNaN(n(v.custoUnitario)) || n(v.custoUnitario) < 0) return 'O custo unitário não pode ser negativo.';
+            if (v.intervencaoId && !/^\d{1,10}$/.test(v.intervencaoId)) return 'O número da intervenção deve conter só dígitos.';
+            if (!v.obraId && !v.intervencaoId) return 'Informe a obra e/ou a intervenção em que o material foi usado.';
+            if (v.dataUtilizacao > hoje()) return 'A data não pode estar no futuro.';
+            return '';
+          } });
+        if (!v) return null;
+        return { material: v.material, quantidade: n(v.quantidade), unidade: v.unidade, custoUnitario: n(v.custoUnitario), dataUtilizacao: v.dataUtilizacao,
+          obraId: v.obraId ? Number(v.obraId) : null, intervencaoId: v.intervencaoId ? Number(v.intervencaoId) : null, equipeId: v.equipeId ? Number(v.equipeId) : null, observacoes: v.observacoes };
+      }
+
+      const refiltrar = () => { f.page = 0; carregar(); };
+      let t; $('#busca').addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { f.busca = $('#busca').value.trim(); refiltrar(); }, 300); });
+      [['f-obra', 'obraId'], ['f-bairro', 'bairroId'], ['f-equipe', 'equipeId'], ['f-de', 'de'], ['f-ate', 'ate']].forEach(function (p) {
+        $('#' + p[0]).addEventListener('change', function () { f[p[1]] = this.value; refiltrar(); });
+      });
+      $('#pager').addEventListener('click', function (ev) { const b = ev.target.closest('button'); if (!b) return; f.page += b.id === 'prox' ? 1 : -1; carregar(); });
+      $('#novo').addEventListener('click', async function () {
+        try { const c = await formulario(null); if (!c) return; await api('/materiais', { method: 'POST', body: c }); await carregar(); toast('Material lançado.', 'ok'); } catch (e) { toast(erroTexto(e), 'erro'); }
+      });
+      $('#corpo').addEventListener('click', async function (ev) {
+        const b = ev.target.closest('button'); if (!b) return;
+        const id = Number(b.dataset.ed || b.dataset.del), u = lista.find(x => x.id === id);
+        try {
+          if (b.dataset.ed) { const c = await formulario(u); if (!c) return; await api('/materiais/' + id, { method: 'PUT', body: c }); await carregar(); toast('Lançamento atualizado.', 'ok'); }
+          else if (b.dataset.del) { if (!(await confirmar({ titulo: 'Excluir este lançamento?', texto: u.material + ' · ' + brl(u.custoTotal), ok: 'Excluir', perigo: true }))) return;
+            await api('/materiais/' + id, { method: 'DELETE' }); await carregar(); toast('Lançamento excluído.', 'ok'); }
+        } catch (e) { toast(erroTexto(e), 'erro'); }
+      });
+      await carregar();
+    })();
+  </script>
+</body>
+</html>

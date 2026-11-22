@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Dashboard · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <script src="chart.umd.js"></script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+  <style>
+    .chart-box { position: relative; height: 280px; }
+    .chart-box.alto { height: 320px; }
+    #estado:empty { display: none; }
+    #estado { margin: 16px 0; }
+  </style>
+</head>
+<body>
+  <div id="layout" class="staff">
+    <aside id="sidebar"></aside>
+    <div class="staff-main">
+      <div id="shell-top"></div>
+      <main class="container page">
+
+        <div class="page-head">
+          <div><h1>Dashboard</h1><p>Visão consolidada das ocorrências com filtros e gráficos.</p></div>
+        </div>
+
+        <section class="card panel" aria-labelledby="filtros-title">
+          <h3 id="filtros-title">Filtros</h3>
+          <div class="toolbar wrap">
+            <label class="field input-wrap search" style="min-width:160px;">
+              <span class="label">Período (abertura)</span>
+              <div class="row gap-8" style="width:100%;">
+                <input class="input" type="date" id="f-de" aria-label="Data inicial">
+                <span class="muted" style="align-self:center;">a</span>
+                <input class="input" type="date" id="f-ate" aria-label="Data final">
+              </div>
+            </label>
+            <label class="field" style="min-width:180px;">
+              <span class="label">Bairro</span>
+              <select class="select" id="f-bairro" aria-label="Bairro"><option value="">Todos</option></select>
+            </label>
+            <label class="field" style="min-width:180px;">
+              <span class="label">Categoria</span>
+              <select class="select" id="f-categoria" aria-label="Categoria"><option value="">Todos</option></select>
+            </label>
+            <label class="field" style="min-width:180px;">
+              <span class="label">Equipe</span>
+              <select class="select" id="f-equipe" aria-label="Equipe"><option value="">Todos</option></select>
+            </label>
+            <div class="row gap-8" style="margin-top:auto;">
+              <button class="btn primary" id="btn-aplicar" type="button" aria-label="Aplicar filtros">Aplicar</button>
+              <button class="btn" id="btn-limpar" type="button" aria-label="Limpar filtros">Limpar</button>
+            </div>
+          </div>
+        </section>
+
+        <div id="estado" role="status" aria-live="polite"></div>
+
+        <div id="painel" hidden>
+          <div class="kpis" id="kpis-grid" role="region" aria-label="Indicadores principais"></div>
+
+          <div id="graficos">
+            <div class="split even">
+              <section class="card panel"><h3>Por status</h3><div class="chart-box"><canvas id="g-status" role="img" aria-label="Gráfico de rosca: ocorrências por status (Aberta, Em andamento, Atrasada, Encerrada)"></canvas></div></section>
+              <section class="card panel"><h3>Por prioridade</h3><div class="chart-box"><canvas id="g-prioridade" role="img" aria-label="Gráfico de barras: ocorrências por prioridade (Alta, Média, Baixa)"></canvas></div></section>
+            </div>
+            <div class="split even">
+              <section class="card panel"><h3>Por categoria</h3><div class="chart-box alto"><canvas id="g-categoria" role="img" aria-label="Gráfico de barras horizontais: ocorrências por categoria"></canvas></div></section>
+              <section class="card panel"><h3>Por bairro</h3><div class="chart-box alto"><canvas id="g-bairro" role="img" aria-label="Gráfico de barras horizontais: ocorrências por bairro"></canvas></div></section>
+            </div>
+            <div class="split even">
+              <section class="card panel"><h3>Por equipe</h3><div class="chart-box alto"><canvas id="g-equipe" role="img" aria-label="Gráfico de barras agrupadas: total e encerradas por equipe"></canvas></div></section>
+              <section class="card panel"><h3>Série mensal <small>últimos 6 meses</small></h3><div class="chart-box alto"><canvas id="g-mensal" role="img" aria-label="Gráfico de linhas: abertas e encerradas por mês"></canvas></div></section>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+      const { $, esc, api, init, erroTexto, carregarCategorias, catNome } = CA;
+      await init({ auth: 'admin', shell: 'staff', active: 'dashboard' });
+
+      const fDe = $('#f-de'), fAte = $('#f-ate'), fBairro = $('#f-bairro'), fCategoria = $('#f-categoria'), fEquipe = $('#f-equipe');
+      const painel = $('#painel'), graficos = $('#graficos'), kpisGrid = $('#kpis-grid'), estado = $('#estado');
+
+      let charts = {};
+      let seq = 0;
+
+      const getVar = nome => getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+      const cor = (nome, reserva) => getVar(nome) || reserva;
+      const COR = {
+        info: cor('--info', '#38bdf8'), warn: cor('--warn', '#fbbf24'), danger: cor('--danger', '#f87171'), ok: cor('--ok', '#34d399'),
+        primaria: cor('--cyan', '#06b6d4'), texto: cor('--text-2', '#9ca3af'), grade: cor('--line', 'rgba(255,255,255,.08)'), fundo: cor('--surface', '#0b1320')
+      };
+      // aceita #rrggbb; qualquer outro formato volta como veio
+      function alfa(c, a) {
+        const m = /^#([0-9a-f]{6})$/i.exec(c);
+        if (!m) return c;
+        const n = parseInt(m[1], 16);
+        return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+      }
+
+      const fmtInt = n => new Intl.NumberFormat('pt-BR').format(n == null ? 0 : n);
+      const fmtDec = n => (n == null ? '—' : Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+      const temChart = () => typeof Chart !== 'undefined';
+      const mostrar = html => { estado.innerHTML = html; };
+
+      async function carregarFiltros() {
+        const [bairros, categorias, equipes] = await Promise.all([
+          api('/bairros').catch(() => []), api('/categorias').catch(() => []), api('/equipes').catch(() => [])
+        ]);
+        const add = (sel, lista, valor) => (lista || []).forEach(x => {
+          const o = document.createElement('option'); o.value = x[valor]; o.textContent = x.nome; sel.appendChild(o);
+        });
+        add(fBairro, bairros, 'id'); add(fCategoria, categorias, 'codigo'); add(fEquipe, equipes, 'id');
+      }
+
+      function montarParams() {
+        const p = new URLSearchParams();
+        if (fDe.value) p.set('de', fDe.value);
+        if (fAte.value) p.set('ate', fAte.value);
+        if (fBairro.value) p.set('bairroId', fBairro.value);
+        if (fCategoria.value) p.set('categoria', fCategoria.value);
+        if (fEquipe.value) p.set('equipeId', fEquipe.value);
+        return p.toString();
+      }
+
+      function desenharKPIs(d) {
+        const t = d.totais;
+        const pct = n => (t.total ? Math.round(n / t.total * 100) : 0);
+        const itens = [
+          ['info', 'Registradas', fmtInt(t.total), 100],
+          ['info', 'Abertas', fmtInt(t.abertas), pct(t.abertas)],
+          ['warn', 'Em andamento', fmtInt(t.emAndamento), pct(t.emAndamento)],
+          ['danger', 'Atrasadas', fmtInt(t.atrasadas), pct(t.atrasadas)],
+          ['ok', 'Encerradas', fmtInt(t.encerradas), pct(t.encerradas)],
+          ['ok', 'Taxa de resolução', fmtDec(d.percentualResolvidas) + '%', Math.round(d.percentualResolvidas || 0)],
+          ['info', 'Tempo médio de resolução', d.tempoMedioResolucaoDias == null ? '—' : fmtDec(d.tempoMedioResolucaoDias) + ' d', 0],
+          ['warn', 'Avaliação média', d.avaliacaoMedia == null ? '—' : fmtDec(d.avaliacaoMedia) + ' / 5', d.avaliacaoMedia == null ? 0 : Math.round(d.avaliacaoMedia / 5 * 100)]
+        ];
+        kpisGrid.innerHTML = itens.map(k =>
+          '<div class="card kpi ' + k[0] + '" style="--p:' + k[3] + '%"><span>' + esc(k[1]) + '</span><b>' + esc(k[2]) + '</b></div>').join('');
+      }
+
+      // ------------------------------------------------------------ graficos
+      const legenda = (pos, ponto) => ({ display: true, position: pos, labels: { color: COR.texto, padding: 16, usePointStyle: true, pointStyle: ponto || 'circle' } });
+      const base = { responsive: true, maintainAspectRatio: false };
+
+      function criar(id, config) {
+        const canvas = document.getElementById(id);
+        if (!canvas) return;
+        if (charts[id]) { charts[id].destroy(); }
+        charts[id] = new Chart(canvas, config);
+      }
+      function destruir() {
+        Object.keys(charts).forEach(k => { try { charts[k].destroy(); } catch (e) { /* ja destruido */ } });
+        charts = {};
+      }
+
+      function barras(id, labels, series, horizontal) {
+        const unica = series.length === 1;
+        criar(id, {
+          type: 'bar',
+          data: { labels, datasets: series.map(s => ({ label: s.nome, data: s.dados, backgroundColor: s.cor, borderRadius: 4 })) },
+          options: Object.assign({}, base, {
+            indexAxis: horizontal ? 'y' : 'x',
+            plugins: { legend: unica ? { display: false } : legenda('bottom', 'rectRounded') },
+            scales: {
+              x: { beginAtZero: true, grid: { color: horizontal ? COR.grade : 'transparent' }, ticks: { color: COR.texto, precision: 0 } },
+              y: { beginAtZero: true, grid: { color: horizontal ? 'transparent' : COR.grade }, ticks: { color: COR.texto, precision: 0 } }
+            }
+          })
+        });
+      }
+
+      function desenharGraficos(d) {
+        const t = d.totais;
+        criar('g-status', {
+          type: 'doughnut',
+          data: { labels: ['Aberta', 'Em andamento', 'Atrasada', 'Encerrada'],
+                  datasets: [{ data: [t.abertas, t.emAndamento, t.atrasadas, t.encerradas],
+                               backgroundColor: [COR.info, COR.warn, COR.danger, COR.ok], borderWidth: 2, borderColor: COR.fundo }] },
+          options: Object.assign({}, base, { cutout: '62%', plugins: { legend: legenda('right'), tooltip: { callbacks: { label: c => {
+            const total = c.dataset.data.reduce((a, b) => a + b, 0);
+            return c.label + ': ' + c.formattedValue + ' (' + (total ? (c.raw / total * 100).toFixed(1) : '0.0') + '%)';
+          } } } } })
+        });
+
+        // a API devolve porPrioridade como objeto {ALTA: n, MEDIA: n, BAIXA: n}
+        const prio = Array.isArray(d.porPrioridade) ? Object.fromEntries(d.porPrioridade.map(x => [x.key, x.value])) : (d.porPrioridade || {});
+        barras('g-prioridade', ['Alta', 'Média', 'Baixa'],
+          [{ nome: 'Ocorrências', dados: [prio.ALTA || 0, prio.MEDIA || 0, prio.BAIXA || 0], cor: [COR.danger, COR.warn, COR.info] }], false);
+
+        const cats = (d.porCategoria || []).slice(0, 10);
+        barras('g-categoria', cats.map(c => catNome(c.categoria)), [{ nome: 'Ocorrências', dados: cats.map(c => c.total), cor: alfa(COR.primaria, 0.85) }], true);
+
+        const bairros = (d.porBairro || []).slice(0, 10);
+        barras('g-bairro', bairros.map(b => b.bairro), [{ nome: 'Ocorrências', dados: bairros.map(b => b.total), cor: alfa(COR.ok, 0.85) }], true);
+
+        const equipes = (d.porEquipe || []).slice(0, 10);
+        barras('g-equipe', equipes.map(e => e.equipe), [
+          { nome: 'Total', dados: equipes.map(e => e.total), cor: alfa(COR.primaria, 0.85) },
+          { nome: 'Encerradas', dados: equipes.map(e => e.encerradas), cor: alfa(COR.ok, 0.85) }], false);
+
+        // a API devolve a serie mensal como {mes: '2026-11', abertas, encerradas}
+        const meses = d.serieMensal || [];
+        criar('g-mensal', {
+          type: 'line',
+          data: { labels: meses.map(m => {
+                    const p = String(m.mes).split('-');
+                    return ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+p[1] - 1] + '/' + String(p[0]).slice(2);
+                  }),
+                  datasets: [
+                    { label: 'Abertas', data: meses.map(m => m.abertas), borderColor: COR.primaria, backgroundColor: alfa(COR.primaria, 0.15), fill: true, tension: 0.25 },
+                    { label: 'Encerradas', data: meses.map(m => m.encerradas), borderColor: COR.ok, backgroundColor: alfa(COR.ok, 0.15), fill: true, tension: 0.25 }] },
+          options: Object.assign({}, base, {
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: legenda('bottom') },
+            scales: { x: { grid: { display: false }, ticks: { color: COR.texto } }, y: { beginAtZero: true, grid: { color: COR.grade }, ticks: { color: COR.texto, precision: 0 } } }
+          })
+        });
+      }
+
+      // ------------------------------------------------------------ fluxo
+      async function carregar() {
+        if (fDe.value && fAte.value && fDe.value > fAte.value) {
+          mostrar('<div class="alert danger">A data inicial não pode ser depois da data final.</div>'); painel.hidden = true; return;
+        }
+        const meu = ++seq;
+        mostrar('<p class="muted">Carregando…</p>');
+        try {
+          const d = await api('/dashboard/resumo' + (montarParams() ? '?' + montarParams() : ''));
+          if (meu !== seq) return;
+          if (!d || !d.totais || d.totais.total === 0) {
+            destruir(); painel.hidden = true; mostrar('<div class="alert">Nenhuma ocorrência neste filtro.</div>'); return;
+          }
+          painel.hidden = false;
+          desenharKPIs(d);
+          if (!temChart()) {
+            graficos.hidden = true;
+            mostrar('<div class="alert warn">Os gráficos não carregaram (arquivo chart.umd.js ausente). Os indicadores continuam valendo.</div>');
+            return;
+          }
+          graficos.hidden = false;
+          mostrar('');
+          desenharGraficos(d);
+        } catch (e) {
+          if (meu !== seq) return;
+          destruir(); painel.hidden = true;
+          mostrar('<div class="alert danger">' + esc(erroTexto(e)) + '</div>');
+        }
+      }
+
+      let adiar = null;
+      const aoMudar = () => { clearTimeout(adiar); adiar = setTimeout(carregar, 250); };
+
+      $('#btn-aplicar').addEventListener('click', carregar);
+      $('#btn-limpar').addEventListener('click', () => {
+        fDe.value = ''; fAte.value = ''; fBairro.value = ''; fCategoria.value = ''; fEquipe.value = '';
+        carregar();
+      });
+      [fDe, fAte, fBairro, fCategoria, fEquipe].forEach(el => el.addEventListener('change', aoMudar));
+
+      if (temChart()) {
+        Chart.defaults.color = COR.texto;
+        Chart.defaults.font.family = "Inter, system-ui, sans-serif";
+      }
+
+      try { await carregarCategorias(); } catch (e) { /* os nomes caem para o codigo */ }
+      await carregarFiltros();
+      await carregar();
+
+    })();
+  </script>
+</body>
+</html>

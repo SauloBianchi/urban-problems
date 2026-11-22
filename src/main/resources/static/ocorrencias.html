@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Ocorrências · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="layout" class="staff">
+    <aside id="sidebar"></aside>
+    <div class="staff-main">
+      <div id="shell-top"></div>
+      <main class="container page ">
+
+        <div class="page-head">
+          <div><h1>Ocorrências</h1><p id="sub">Todas as ocorrências registradas na cidade.</p></div>
+        </div>
+        <div class="toolbar">
+          <div class="input-wrap search grow"><input class="input" id="busca" type="search" placeholder="Buscar por protocolo, endereço ou nome" aria-label="Buscar"><span class="lupa" id="lupa"></span></div>
+          <select class="select" id="f-status" aria-label="Status"><option value="">Todos os status</option><option value="ABERTA">Aberta</option><option value="EM_ANDAMENTO">Em andamento</option><option value="ATRASADA">Atrasada</option><option value="ENCERRADA">Encerrada</option></select>
+          <select class="select" id="f-cat" aria-label="Categoria"><option value="">Todas as categorias</option></select>
+          <select class="select" id="f-prio" aria-label="Prioridade"><option value="">Todas as prioridades</option><option value="ALTA">Alta</option><option value="MEDIA">Média</option><option value="BAIXA">Baixa</option></select>
+        </div>
+        <div id="filtro-pessoa" class="alert info between mb-16" hidden></div>
+        <div class="table-wrap">
+          <table class="table cards">
+            <thead><tr><th>Protocolo</th><th>Ocorrência</th><th>Prioridade</th><th>Status</th><th>Prazo</th><th>Responsável</th><th></th></tr></thead>
+            <tbody id="corpo"><tr><td colspan="7"><div class="skel"></div></td></tr></tbody>
+          </table>
+        </div>
+        <div class="pager"><span id="info"></span><span class="row gap-8"><button class="btn sm" id="ant">Anterior</button><button class="btn sm" id="prox">Próxima</button></span></div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+
+      const { $, esc, icon, api, init, erroTexto, toast, formModal, carregarCategorias, agruparCategorias, catNome, proto, dia, statusHtml, prioHtml, prazoInfo, PRIO, state } = CA;
+      await init({ auth: 'admin', shell: 'staff', active: 'ocorrencias' });
+      $('#lupa').innerHTML = icon('search', 18);
+
+      const POR_PAGINA = 15;
+      const params = new URLSearchParams(location.search);
+      let todas = [], pagina = 0, pessoaId = params.get('pessoa') ? Number(params.get('pessoa')) : null;
+      if (params.get('status')) $('#f-status').value = params.get('status');
+
+      try {
+        const cats = await carregarCategorias();
+        $('#f-cat').innerHTML += agruparCategorias(cats).map(g => '<optgroup label="' + esc(g.grupo) + '">' +
+          g.itens.map(c => '<option value="' + esc(c.codigo) + '">' + esc(c.nome) + '</option>').join('') + '</optgroup>').join('');
+        todas = await api('/solicitacoes');
+      } catch (e) { $('#corpo').innerHTML = '<tr><td colspan="7"><div class="alert danger">' + esc(erroTexto(e)) + '</div></td></tr>'; return; }
+      // mais urgentes primeiro: atrasadas, depois prioridade e prazo
+      const peso = { ATRASADA: 0, ABERTA: 1, EM_ANDAMENTO: 2, ENCERRADA: 3 };
+      const pPeso = { ALTA: 0, MEDIA: 1, BAIXA: 2 };
+      todas.sort((a, b) => (peso[a.status] - peso[b.status]) || (pPeso[a.problemaPrioridade] - pPeso[b.problemaPrioridade]) || String(a.prazo).localeCompare(String(b.prazo)));
+
+      function filtradas() {
+        const q = $('#busca').value.trim().toLowerCase(), st = $('#f-status').value, ct = $('#f-cat').value, pr = $('#f-prio').value;
+        return todas.filter(function (s) {
+          if (pessoaId && s.pessoaId !== pessoaId) return false;
+          if (st && s.status !== st) return false;
+          if (ct && s.problemaCategoria !== ct) return false;
+          if (pr && s.problemaPrioridade !== pr) return false;
+          return !q || (proto(s.id) + ' ' + s.problemaLocalizacao + ' ' + s.pessoaNome + ' ' + catNome(s.problemaCategoria)).toLowerCase().indexOf(q) >= 0;
+        });
+      }
+      function desenhar() {
+        const v = filtradas(), total = v.length, pags = Math.max(1, Math.ceil(total / POR_PAGINA));
+        if (pagina >= pags) pagina = pags - 1;
+        const fatia = v.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA);
+        $('#corpo').innerHTML = fatia.length ? fatia.map(function (s) {
+          const p = prazoInfo(s);
+          return '<tr class="click" data-id="' + s.id + '" data-st="' + s.status + '"><td class="mono proto" data-l="Protocolo">' + proto(s.id) + '</td>' +
+            '<td class="t-main"><b class="t-title">' + esc(catNome(s.problemaCategoria)) + '</b><span class="sub">' + esc(s.problemaLocalizacao) + ' · ' + esc(s.pessoaNome) + '</span></td>' +
+            '<td data-l="Prioridade">' + prioHtml(s.problemaPrioridade).replace('Prioridade ', '') + '</td><td data-l="Status">' + statusHtml(s.status) + '</td>' +
+            '<td data-l="Prazo"' + (p.atraso ? ' class="late"' : '') + '>' + esc(p.txt) + '</td>' +
+            '<td data-l="Responsável">' + (s.responsavel ? esc(s.responsavel) : '<span class="muted">—</span>') + '</td>' +
+            '<td><div class="actions">' + (s.status === 'ABERTA' || s.status === 'ATRASADA' ? '<button class="btn sm" data-iniciar="' + s.id + '">Iniciar atendimento</button>' : '') + '</div></td></tr>';
+        }).join('') : '<tr><td colspan="7"><div class="empty"><h3>Nenhuma ocorrência encontrada</h3><p>Tente outros filtros.</p></div></td></tr>';
+        $('#info').textContent = total ? 'Mostrando ' + (pagina * POR_PAGINA + 1) + ' a ' + Math.min(total, (pagina + 1) * POR_PAGINA) + ' de ' + total : '0 ocorrências';
+        $('#ant').disabled = pagina === 0; $('#prox').disabled = pagina >= pags - 1;
+        const fp = $('#filtro-pessoa');
+        if (pessoaId) {
+          const nome = (todas.find(s => s.pessoaId === pessoaId) || {}).pessoaNome || 'esta pessoa';
+          fp.innerHTML = '<span>Mostrando só as ocorrências de <b>' + esc(nome) + '</b>.</span><a href="ocorrencias.html" class="btn sm">Limpar filtro</a>'; fp.hidden = false;
+        } else fp.hidden = true;
+      }
+      ['busca', 'f-status', 'f-cat', 'f-prio'].forEach(id => $('#' + id).addEventListener('input', function () { pagina = 0; desenhar(); }));
+      $('#ant').addEventListener('click', function () { pagina--; desenhar(); });
+      $('#prox').addEventListener('click', function () { pagina++; desenhar(); });
+
+      $('#corpo').addEventListener('click', async function (ev) {
+        const ini = ev.target.closest('[data-iniciar]');
+        if (ini) {
+          ev.stopPropagation();
+          const s = todas.find(x => x.id === Number(ini.dataset.iniciar));
+          const v = await formModal({ titulo: 'Iniciar atendimento', texto: proto(s.id) + ' · ' + catNome(s.problemaCategoria),
+            campos: [{ id: 'resp', label: 'Responsável pelo atendimento', valor: s.responsavel || state.me.nome, req: true }], ok: 'Iniciar' });
+          if (!v) return;
+          try {
+            const novo = await api('/solicitacoes/' + s.id + '/status', { method: 'PATCH', body: { status: 'EM_ANDAMENTO', responsavel: v.resp } });
+            Object.assign(s, novo); desenhar(); toast('Atendimento iniciado.', 'ok');
+          } catch (e) { toast(erroTexto(e), 'erro'); }
+          return;
+        }
+        const tr = ev.target.closest('tr[data-id]'); if (tr) location.href = 'detalhe.html?id=' + tr.dataset.id;
+      });
+      desenhar();
+
+    })();
+  </script>
+</body>
+</html>

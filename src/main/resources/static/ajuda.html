@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060b13">
+  <title>Ajuda · Cidade Ativa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M16%202.2%2028%209.1v13.8L16%2029.8%204%2022.9V9.1z'%20fill='%230b1320'%20stroke='%2306b6d4'%20stroke-width='1.8'%20stroke-linejoin='round'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='6.2'%20fill='none'%20stroke='%2306b6d4'%20stroke-width='1.3'%20stroke-dasharray='2.2%202.2'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='2.6'%20fill='%234cd7f6'/%3E%3Ccircle%20cx='25'%20cy='6.6'%20r='2.6'%20fill='%23f87171'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="shell-top"></div>
+  <main class="container page ">
+
+    <div class="narrow auto-x">
+      <div class="page-head"><div><h1>Ajuda</h1><p>Respostas para as dúvidas mais comuns.</p></div></div>
+      <details class="faq"><summary>Como registro um problema?</summary><p>Entre na sua conta, clique em "Nova ocorrência", escolha a categoria, informe o endereço (ou marque o ponto no mapa), descreva o que está acontecendo e, se quiser, anexe até 3 fotos. Ao enviar, você recebe um número de protocolo.</p></details>
+      <details class="faq"><summary>Em quanto tempo o problema deve ser atendido?</summary><p>O prazo é definido automaticamente pela prioridade: 2 dias para prioridade alta, 5 dias para média e 10 dias para baixa. Ele aparece na sua ocorrência. Se o prazo vencer sem a ocorrência ser encerrada, ela passa a constar como atrasada.</p></details>
+      <details class="faq"><summary>O que significa cada status?</summary><p>Aberta: a prefeitura recebeu e ainda vai analisar. Em andamento: há um responsável atendendo. Atrasada: o prazo venceu. Encerrada: o problema foi resolvido e a equipe registrou o que foi feito.</p></details>
+      <details class="faq"><summary>Como acompanho minha ocorrência?</summary><p>Em "Minhas ocorrências" você vê todas as suas ocorrências. Ao abrir uma delas, a linha do tempo mostra cada mudança de status e os comentários. Você também recebe notificações pelo sino no topo da página.</p></details>
+      <details class="faq"><summary>Posso registrar o mesmo problema mais de uma vez?</summary><p>Existe um limite: são no máximo 3 ocorrências iguais (mesma categoria e mesmo endereço) suas em 24 horas. Se o problema já foi registrado por outra pessoa, você pode apoiá-lo na página Comunidade.</p></details>
+      <details class="faq"><summary>O que é "apoiar" uma ocorrência?</summary><p>Na página Comunidade você vê as ocorrências da cidade, sem os dados de quem registrou. Ao clicar em "Apoiar", você avisa que também enxerga aquele problema, o que ajuda a equipe a priorizar.</p></details>
+      <details class="faq"><summary>Como funciona a verificação em duas etapas?</summary><p>Quando está ativada, depois de informar a senha você digita um código de 6 dígitos enviado para o seu e-mail. Você liga ou desliga esse recurso em "Meu perfil", na seção Segurança.</p></details>
+      <details class="faq"><summary>Por que não consigo registrar novas ocorrências?</summary><p>A equipe pode bloquear temporariamente uma conta que esteja registrando ocorrências de forma abusiva. Durante o bloqueio você continua entrando e acompanhando suas ocorrências, mas não cria novas. A data final aparece na mensagem de erro.</p></details>
+      <details class="faq"><summary>Posso excluir minha conta?</summary><p>Sim, em "Meu perfil", desde que você não tenha registrado ocorrências. Quem já registrou não pode excluir a conta, porque o histórico da cidade é preservado.</p></details>
+      <div class="card panel mt-32">
+        <h3>Ainda com dúvida?</h3>
+        <p class="muted mb-16">Escreva um comentário na própria ocorrência: a equipe responde por lá.</p>
+        <a class="btn" href="minhas-solicitacoes.html">Ir para minhas ocorrências</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="core.js"></script>
+  <script>
+    (async function () {
+      await CA.init({ auth: 'none', shell: 'public', active: 'ajuda' });
+    })();
+  </script>
+</body>
+</html>
