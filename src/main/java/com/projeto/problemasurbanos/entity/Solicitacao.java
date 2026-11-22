@@ -20,7 +20,7 @@ public class Solicitacao {
     @JoinColumn(name = "pessoa_id", nullable = false)
     private Pessoa pessoa;
 
-    @Column(name = "data_abertura", nullable = false, updatable = false)
+    @Column(name = "data_abertura", nullable = false)
     private LocalDateTime dataAbertura;
 
     // Calculado automaticamente no service, conforme a prioridade do problema (RN3)
@@ -32,6 +32,37 @@ public class Solicitacao {
     private StatusSolicitacao status;
 
     private String responsavel;
+
+    // Controle de concorrencia otimista: duas edicoes ao mesmo tempo nao se sobrescrevem em silencio.
+    // O default 0 preenche as linhas que ja existem quando o Hibernate cria a coluna (ddl-auto=update).
+    @Version
+    @Column(name = "versao", nullable = false, columnDefinition = "bigint default 0 not null")
+    private Long versao;
+
+    // Equipe responsavel e acompanhamento do atendimento (opcionais; solicitacoes antigas ficam sem valor)
+    @ManyToOne
+    @JoinColumn(name = "equipe_id")
+    private Equipe equipe;
+
+    // Infraestrutura (poste, bueiro, trecho de via...) a que a ocorrencia se refere; vinculada so pela administracao
+    @ManyToOne
+    @JoinColumn(name = "infraestrutura_id")
+    private Infraestrutura infraestrutura;
+
+    private java.time.LocalDate previsaoAtendimento;
+    private java.time.LocalDateTime iniciadoEm;
+    private java.time.LocalDateTime concluidoEm;
+
+    public Equipe getEquipe() { return equipe; }
+    public void setEquipe(Equipe equipe) { this.equipe = equipe; }
+    public Infraestrutura getInfraestrutura() { return infraestrutura; }
+    public void setInfraestrutura(Infraestrutura infraestrutura) { this.infraestrutura = infraestrutura; }
+    public java.time.LocalDate getPrevisaoAtendimento() { return previsaoAtendimento; }
+    public void setPrevisaoAtendimento(java.time.LocalDate previsaoAtendimento) { this.previsaoAtendimento = previsaoAtendimento; }
+    public java.time.LocalDateTime getIniciadoEm() { return iniciadoEm; }
+    public void setIniciadoEm(java.time.LocalDateTime iniciadoEm) { this.iniciadoEm = iniciadoEm; }
+    public java.time.LocalDateTime getConcluidoEm() { return concluidoEm; }
+    public void setConcluidoEm(java.time.LocalDateTime concluidoEm) { this.concluidoEm = concluidoEm; }
 
     @Column(length = 1000)
     private String resolucao;

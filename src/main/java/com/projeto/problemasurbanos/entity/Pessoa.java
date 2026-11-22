@@ -32,6 +32,11 @@ public class Pessoa {
     @Column(name = "bloqueada_ate")
     private LocalDate bloqueadaAte;
 
+    // Bairro informado pela propria pessoa (opcional): alimenta a pagina "Meu bairro"
+    @ManyToOne
+    @JoinColumn(name = "bairro_id")
+    private Bairro bairro;
+
     // Hash BCrypt da senha (a senha em texto puro nunca e guardada)
     @Column(length = 100)
     private String senhaHash;
@@ -75,6 +80,8 @@ public class Pessoa {
     public boolean isDoisFatoresAtivo() { return doisFatoresAtivo; }
     public void setDoisFatoresAtivo(boolean doisFatoresAtivo) { this.doisFatoresAtivo = doisFatoresAtivo; }
 
+    public Bairro getBairro() { return bairro; }
+    public void setBairro(Bairro bairro) { this.bairro = bairro; }
     public LocalDate getBloqueadaAte() { return bloqueadaAte; }
     public void setBloqueadaAte(LocalDate bloqueadaAte) { this.bloqueadaAte = bloqueadaAte; }
 

@@ -13,6 +13,11 @@ public class Problema {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    // Codigo unico do problema (ex: "PRB-7K2M9Q"); a equipe pode informar o seu, senao o sistema gera.
+    // Fica anulavel no banco so para nao quebrar bases antigas; o Service sempre preenche.
+    @Column(unique = true, length = 30)
+    private String codigo;
+
     // Codigo da Categoria (ex: "BURACO"); a lista de categorias e editavel pela equipe
     @Column(nullable = false, length = 40)
     private String categoria;
@@ -26,6 +31,15 @@ public class Problema {
     // Coordenadas do mapa (mira cartografica do layout) - opcionais
     private Double latitude;
     private Double longitude;
+
+    // Bairro (opcional): usado nos indicadores por bairro. Vem do preenchimento do endereco, nunca e inventado.
+    @Column(length = 80)
+    private String bairro;
+
+    // Preenchido quando o bairro informado corresponde a um bairro cadastrado (o nome em "bairro" passa a ser o oficial)
+    @ManyToOne
+    @JoinColumn(name = "bairro_id")
+    private Bairro bairroOficial;
 
     @Column(nullable = false, length = 1000)
     private String descricao;
@@ -51,6 +65,8 @@ public class Problema {
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+    public String getCodigo() { return codigo; }
+    public void setCodigo(String codigo) { this.codigo = codigo; }
 
     public String getCategoria() { return categoria; }
     public void setCategoria(String categoria) { this.categoria = categoria; }
@@ -63,6 +79,10 @@ public class Problema {
 
     public Double getLatitude() { return latitude; }
     public void setLatitude(Double latitude) { this.latitude = latitude; }
+    public String getBairro() { return bairro; }
+    public void setBairro(String bairro) { this.bairro = bairro; }
+    public Bairro getBairroOficial() { return bairroOficial; }
+    public void setBairroOficial(Bairro bairroOficial) { this.bairroOficial = bairroOficial; }
 
     public Double getLongitude() { return longitude; }
     public void setLongitude(Double longitude) { this.longitude = longitude; }

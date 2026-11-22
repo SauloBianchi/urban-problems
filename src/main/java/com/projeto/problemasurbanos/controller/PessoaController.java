@@ -2,9 +2,10 @@ package com.projeto.problemasurbanos.controller;
 
 import com.projeto.problemasurbanos.dto.PessoaRequestDTO;
 import com.projeto.problemasurbanos.dto.PessoaResponseDTO;
+import com.projeto.problemasurbanos.dto.SolicitacaoResponseDTO;
 import com.projeto.problemasurbanos.entity.Pessoa;
 import com.projeto.problemasurbanos.service.PessoaService;
-import com.projeto.problemasurbanos.exception.BusinessException;
+import com.projeto.problemasurbanos.service.SolicitacaoService;
 import com.projeto.problemasurbanos.security.Papeis;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -25,9 +26,11 @@ import java.util.List;
 public class PessoaController {
 
     private final PessoaService pessoaService;
+    private final SolicitacaoService solicitacaoService;
 
-    public PessoaController(PessoaService pessoaService) {
+    public PessoaController(PessoaService pessoaService, SolicitacaoService solicitacaoService) {
         this.pessoaService = pessoaService;
+        this.solicitacaoService = solicitacaoService;
     }
 
     @PostMapping
@@ -64,6 +67,12 @@ public class PessoaController {
                 pessoaService.atualizarPerfil(authentication.getName(), req.nome(), req.telefone())));
     }
 
+    // Escolher (ou remover, com bairroId nulo) o proprio bairro
+    @PutMapping("/me/bairro")
+    public ResponseEntity<PessoaResponseDTO> definirBairro(@RequestBody com.projeto.problemasurbanos.dto.PessoaBairroDTO dto, Authentication authentication) {
+        return ResponseEntity.ok(new PessoaResponseDTO(pessoaService.definirBairro(authentication.getName(), dto.getBairroId())));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<PessoaResponseDTO> buscarPorId(@PathVariable Long id, Authentication authentication) {
         Pessoa pessoa = pessoaService.buscarPorId(id);
@@ -74,12 +83,15 @@ public class PessoaController {
     @PutMapping("/{id}")
     public ResponseEntity<PessoaResponseDTO> atualizar(@PathVariable Long id, @Valid @RequestBody PessoaRequestDTO dto,
                                                        Authentication authentication) {
-        Pessoa atual = pessoaService.buscarPorId(id);
-        exigirDonoOuAdmin(atual, authentication);
-        if (!atual.getEmail().equalsIgnoreCase(dto.getEmail())) {
-            throw new BusinessException("O e-mail da conta nao pode ser alterado.");
-        }
-        return ResponseEntity.ok(new PessoaResponseDTO(pessoaService.atualizar(id, dto)));
+        exigirDonoOuAdmin(pessoaService.buscarPorId(id), authentication);
+        return ResponseEntity.ok(new PessoaResponseDTO(pessoaService.atualizar(id, dto, authentication.getName())));
+    }
+
+    // Transacoes da Pessoa (entidade 2): a propria pessoa ou a equipe
+    @GetMapping("/{id}/solicitacoes")
+    public ResponseEntity<List<SolicitacaoResponseDTO>> solicitacoesDaPessoa(@PathVariable Long id, Authentication authentication) {
+        exigirDonoOuAdmin(pessoaService.buscarPorId(id), authentication);
+        return ResponseEntity.ok(solicitacaoService.listarPorPessoa(id).stream().map(SolicitacaoResponseDTO::new).toList());
     }
 
     @DeleteMapping("/{id}")

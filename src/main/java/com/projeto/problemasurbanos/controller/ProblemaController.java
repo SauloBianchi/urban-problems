@@ -2,9 +2,11 @@ package com.projeto.problemasurbanos.controller;
 
 import com.projeto.problemasurbanos.dto.ProblemaRequestDTO;
 import com.projeto.problemasurbanos.dto.ProblemaResponseDTO;
+import com.projeto.problemasurbanos.dto.SolicitacaoResponseDTO;
 import com.projeto.problemasurbanos.entity.Prioridade;
 import com.projeto.problemasurbanos.entity.Problema;
 import com.projeto.problemasurbanos.service.ProblemaService;
+import com.projeto.problemasurbanos.service.SolicitacaoService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,9 +19,18 @@ import java.util.List;
 public class ProblemaController {
 
     private final ProblemaService problemaService;
+    private final SolicitacaoService solicitacaoService;
 
-    public ProblemaController(ProblemaService problemaService) {
+    public ProblemaController(ProblemaService problemaService, SolicitacaoService solicitacaoService) {
         this.problemaService = problemaService;
+        this.solicitacaoService = solicitacaoService;
+    }
+
+    // Transacoes do Problema (entidade 1): so a equipe (regra no SecurityConfig, como em /solicitacoes/problema/{id})
+    @GetMapping("/{id}/solicitacoes")
+    public ResponseEntity<List<SolicitacaoResponseDTO>> solicitacoesDoProblema(@PathVariable Long id) {
+        problemaService.buscarPorId(id); // 404 se o problema nao existir
+        return ResponseEntity.ok(solicitacaoService.listarPorProblema(id).stream().map(SolicitacaoResponseDTO::new).toList());
     }
 
     @PostMapping

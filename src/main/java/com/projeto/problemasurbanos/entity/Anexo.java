@@ -27,6 +27,11 @@ public class Anexo {
 
     private long tamanho;
 
+    // "Antes" ou "depois" do atendimento: so a equipe marca (opcional)
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private MomentoFoto momento;
+
     @Column(nullable = false)
     private LocalDateTime data = LocalDateTime.now();
 
@@ -42,4 +47,7 @@ public class Anexo {
     public long getTamanho() { return tamanho; }
     public void setTamanho(long tamanho) { this.tamanho = tamanho; }
     public LocalDateTime getData() { return data; }
+
+    public MomentoFoto getMomento() { return momento; }
+    public void setMomento(MomentoFoto momento) { this.momento = momento; }
 }

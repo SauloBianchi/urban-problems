@@ -18,6 +18,8 @@ import java.util.List;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
         ErrorResponse erro = new ErrorResponse(
@@ -101,10 +103,30 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(erro);
     }
 
+    // Duas requisicoes iguais ao mesmo tempo (ex.: duplo clique em "apoiar") batem na restricao de unicidade do banco
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleConflito(org.springframework.dao.DataIntegrityViolationException ex) {
+        log.warn("Conflito de integridade no banco: {}", ex.getMostSpecificCause().getMessage());
+        ErrorResponse erro = new ErrorResponse(
+                HttpStatus.CONFLICT.value(), "Conflito", "A operacao ja foi registrada ou conflita com outro registro. Atualize a pagina e tente de novo.");
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
+    }
+
+    // Duas pessoas editaram o mesmo registro ao mesmo tempo (controle de concorrencia otimista)
+    @ExceptionHandler(org.springframework.dao.OptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> handleEdicaoConcorrente(org.springframework.dao.OptimisticLockingFailureException ex) {
+        log.warn("Edicao concorrente detectada: {}", ex.getMessage());
+        ErrorResponse erro = new ErrorResponse(
+                HttpStatus.CONFLICT.value(), "Conflito", "Este registro foi alterado por outra pessoa agora ha pouco. Recarregue a pagina e tente de novo.");
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
+    }
+
+    // O detalhe do erro vai so para o log do servidor; o cliente recebe uma mensagem generica (sem SQL, classes ou caminhos)
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneric(Exception ex) {
+        log.error("Erro nao tratado", ex);
         ErrorResponse erro = new ErrorResponse(
-                HttpStatus.INTERNAL_SERVER_ERROR.value(), "Erro interno", ex.getMessage());
+                HttpStatus.INTERNAL_SERVER_ERROR.value(), "Erro interno", "Ocorreu um erro inesperado. Tente novamente em instantes.");
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(erro);
     }
 }
