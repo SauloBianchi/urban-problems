@@ -41,8 +41,10 @@ public class ComunidadeService {
         Pessoa eu = pessoa(email);
         Set<Long> meusApoios = apoioRepository.findByPessoaId(eu.getId()).stream()
                 .map(a -> a.getSolicitacao().getId()).collect(Collectors.toSet());
-        Map<Long, Long> contagem = apoioRepository.findAll().stream()
-                .collect(Collectors.groupingBy(a -> a.getSolicitacao().getId(), Collectors.counting()));
+        Map<Long, Long> contagem = new java.util.HashMap<>();
+        for (Object[] linha : apoioRepository.contarPorSolicitacao()) {
+            contagem.put((Long) linha[0], (Long) linha[1]);
+        }
 
         return solicitacaoRepository.findAll().stream()
                 .filter(s -> s.getStatus() != StatusSolicitacao.ENCERRADA)

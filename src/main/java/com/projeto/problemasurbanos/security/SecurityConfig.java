@@ -54,10 +54,13 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http,
                                            ObjectProvider<ClientRegistrationRepository> clientes,
-                                           OAuth2LoginSuccessHandler oauthSuccessHandler) throws Exception {
+                                           OAuth2LoginSuccessHandler oauthSuccessHandler,
+                                           @Value("${app.origens-confiaveis:}") String origensConfiaveis) throws Exception {
         http
-            // API consumida pelo proprio front (mesma origem). Em producao, habilitar CSRF.
+            // API consumida pelo proprio front (mesma origem). O token CSRF fica desligado e a protecao vem de
+            // OrigemConfiavelFilter (so aceita escrita vinda do proprio site) + cookie de sessao SameSite.
             .csrf(csrf -> csrf.disable())
+            .addFilterBefore(new OrigemConfiavelFilter(origensConfiaveis), org.springframework.security.web.csrf.CsrfFilter.class)
             .headers(h -> h.frameOptions(f -> f.sameOrigin())) // console do H2 usa frames
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/", "/*.html", "/*.js", "/*.css", "/favicon.ico", "/error").permitAll()
@@ -70,11 +73,38 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/categorias").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/categorias/*").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/categorias/*").hasRole("ADMIN")
+                // consultas internas de "relacionados", historico de alteracoes e marca antes/depois: so a equipe
+                // (antes das regras gerais de /bairros, /obras e /secretarias, que sao abertas a leitura)
+                .requestMatchers(HttpMethod.GET, "/bairros/*/relacionados", "/obras/*/relacionados", "/secretarias/*/relacionados",
+                        "/solicitacoes/*/relacionados", "/solicitacoes/*/alteracoes").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/anexos/*/momento").hasRole("ADMIN")
                 // equipe da prefeitura (administradores)
-                .requestMatchers(HttpMethod.GET, "/solicitacoes", "/solicitacoes/status/*", "/solicitacoes/problema/*").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/solicitacoes", "/solicitacoes/status/*", "/solicitacoes/problema/*", "/problemas/*/solicitacoes").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/solicitacoes/*/status").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/pessoas").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PATCH, "/pessoas/*/bloqueio").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/bairros", "/bairros/**", "/secretarias", "/secretarias/**").authenticated()
+                .requestMatchers("/bairros", "/bairros/**", "/secretarias", "/secretarias/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/equipamentos", "/equipamentos/**", "/obras", "/obras/**", "/arquivos/*").authenticated()
+                .requestMatchers("/equipamentos", "/equipamentos/**", "/obras", "/obras/**").hasRole("ADMIN")
+                // avisos e catalogo de servicos: leitura para qualquer conta logada (o service filtra o que o morador pode ver); gestao so ADMIN
+                .requestMatchers(HttpMethod.GET, "/avisos", "/avisos/**", "/servicos-publicos", "/servicos-publicos/**").authenticated()
+                .requestMatchers("/avisos", "/avisos/**", "/servicos-publicos", "/servicos-publicos/**").hasRole("ADMIN")
+                // fiscalizacoes e documentos: modulos so da equipe (nenhum GET aberto a moradores)
+                .requestMatchers("/fiscalizacoes", "/fiscalizacoes/**", "/documentos", "/documentos/**").hasRole("ADMIN")
+                // programacao de servicos: leitura para conta logada (o service esconde o interno do morador); gestao so ADMIN
+                .requestMatchers(HttpMethod.GET, "/programacao", "/programacao/**").authenticated()
+                .requestMatchers("/programacao", "/programacao/**").hasRole("ADMIN")
+                // infraestrutura, intervencoes e materiais: modulos so da equipe (nenhum GET aberto a moradores)
+                .requestMatchers("/infraestruturas", "/infraestruturas/**", "/intervencoes/**", "/materiais", "/materiais/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/solicitacoes/*/infraestrutura").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/arquivos/*").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/equipes/minha/solicitacoes").hasRole("FUNCIONARIO")
+                .requestMatchers("/equipes", "/equipes/**").hasRole("ADMIN")
+                .requestMatchers("/funcionarios", "/funcionarios/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PATCH, "/solicitacoes/*/equipe").hasRole("ADMIN")
+                .requestMatchers("/avaliacoes/**").hasRole("ADMIN")
+                .requestMatchers("/dashboard/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.POST, "/problemas").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/problemas/*").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/problemas/*").hasRole("ADMIN")

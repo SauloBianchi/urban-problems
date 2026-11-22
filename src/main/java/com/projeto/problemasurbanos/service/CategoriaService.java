@@ -39,6 +39,7 @@ public class CategoriaService {
         c.setCodigo(gerarCodigo(nome));
         c.setNome(nome);
         c.setIcone(dto.getIcone());
+        c.setGrupo(grupoDe(dto));
         c.setAtiva(dto.getAtiva() == null || dto.getAtiva());
         return paraDto(categoriaRepository.save(c));
     }
@@ -53,6 +54,9 @@ public class CategoriaService {
         });
         c.setNome(nome);
         c.setIcone(dto.getIcone());
+        if (dto.getGrupo() != null) {
+            c.setGrupo(grupoDe(dto)); // ausente nao mexe: outras telas editam so nome, icone e situacao
+        }
         if (dto.getAtiva() != null) {
             c.setAtiva(dto.getAtiva());
         }
@@ -84,6 +88,41 @@ public class CategoriaService {
         return categoriaRepository.findByCodigo(codigo).map(Categoria::getNome).orElse(codigo);
     }
 
+    // Catalogo padrao: cria a categoria se o nome ainda nao existe. Se ja existe e esta sem grupo, so preenche o grupo.
+    // Nunca altera nome, icone, situacao nem codigo de uma categoria existente.
+    @Transactional
+    public boolean garantirNoCatalogo(String grupo, String nome, String icone) {
+        java.util.Optional<Categoria> existente = categoriaRepository.findByNomeIgnoreCase(nome);
+        if (existente.isPresent()) {
+            Categoria atual = existente.get();
+            if (atual.getGrupo() == null) {
+                atual.setGrupo(grupo);
+                categoriaRepository.save(atual);
+            }
+            return false;
+        }
+        Categoria c = new Categoria();
+        c.setCodigo(gerarCodigo(nome));
+        c.setNome(nome);
+        c.setIcone(icone);
+        c.setGrupo(grupo);
+        categoriaRepository.save(c);
+        return true;
+    }
+
+    // Categorias originais (codigo fixo): so recebem o grupo se ainda nao tiverem um
+    @Transactional
+    public void agruparSeVazio(String codigo, String grupo) {
+        categoriaRepository.findByCodigo(codigo).filter(c -> c.getGrupo() == null).ifPresent(c -> {
+            c.setGrupo(grupo);
+            categoriaRepository.save(c);
+        });
+    }
+
+    private String grupoDe(CategoriaRequestDTO dto) {
+        return dto.getGrupo() == null || dto.getGrupo().isBlank() ? null : dto.getGrupo().trim();
+    }
+
     private Categoria obter(Long id) {
         return categoriaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Categoria nao encontrada com id: " + id));
@@ -91,7 +130,7 @@ public class CategoriaService {
 
     private CategoriaResponseDTO paraDto(Categoria c) {
         return new CategoriaResponseDTO(c.getId(), c.getCodigo(), c.getNome(), c.getIcone(), c.isAtiva(),
-                problemaRepository.countByCategoria(c.getCodigo()));
+                problemaRepository.countByCategoria(c.getCodigo()), c.getGrupo());
     }
 
     // "Queda de Árvore" -> QUEDA_DE_ARVORE (com sufixo _2, _3... se ja existir)

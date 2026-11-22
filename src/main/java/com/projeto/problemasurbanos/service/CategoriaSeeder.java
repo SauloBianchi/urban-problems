@@ -4,10 +4,12 @@ import com.projeto.problemasurbanos.entity.Categoria;
 import com.projeto.problemasurbanos.repository.CategoriaRepository;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 /** Na primeira execucao (tabela vazia) cria as 6 categorias originais do sistema. */
 @Component
+@Order(1)
 public class CategoriaSeeder implements ApplicationRunner {
 
     private final CategoriaRepository categoriaRepository;

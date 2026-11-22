@@ -58,7 +58,7 @@ public class SolicitacaoService {
     public Solicitacao registrar(SolicitacaoRequestDTO dto, String emailAutenticado) {
         Problema problema = problemaRepository.findById(dto.getProblemaId())
                 .orElseThrow(() -> new ResourceNotFoundException("Problema nao encontrado com id: " + dto.getProblemaId()));
-        Pessoa pessoa = pessoaRepository.findById(dto.getPessoaId())
+        Pessoa pessoa = pessoaRepository.buscarComTrava(dto.getPessoaId())
                 .orElseThrow(() -> new ResourceNotFoundException("Pessoa nao encontrada com id: " + dto.getPessoaId()));
 
         // Ninguem abre solicitacao em nome de outra pessoa
@@ -88,6 +88,7 @@ public class SolicitacaoService {
                 "Solicitação aberta. Prazo de atendimento: " + salva.getPrazo().format(DIA) + ".", pessoa.getNome());
         notificacoes.notificarAdmins("Nova solicitação " + protocolo(salva) + ": " + categoriaService.nome(problema.getCategoria())
                 + " em " + problema.getLocalizacao(), salva.getId(), pessoa.getId());
+        notificacoes.notificarProximos(problema, pessoa.getId(), salva.getId(), protocolo(salva), categoriaService.nome(problema.getCategoria()));
         return salva;
     }
 
@@ -97,6 +98,7 @@ public class SolicitacaoService {
     public Solicitacao registrarCompleto(ProblemaRequestDTO dto, String emailAutenticado) {
         Pessoa pessoa = pessoaRepository.findByEmail(emailAutenticado)
                 .orElseThrow(() -> new ResourceNotFoundException("Pessoa nao encontrada."));
+        dto.setCodigo(null); // quem registra pela tela nao escolhe o codigo: o sistema gera um unico
         Problema problema = problemaService.cadastrar(dto);
         SolicitacaoRequestDTO req = new SolicitacaoRequestDTO();
         req.setProblemaId(problema.getId());
@@ -181,8 +183,15 @@ public class SolicitacaoService {
         String responsavelAnterior = solicitacao.getResponsavel();
         StatusSolicitacao novoStatus = dto.getStatus();
 
+        boolean statusMuda = !statusAnterior.equals(novoStatus);
+
+        // Validação de transição de estado SOMENTE quando o status muda
+        if (statusMuda && !statusAnterior.podeIrPara(novoStatus)) {
+            throw new BusinessException("Nao e possivel mudar de " + rotulo(statusAnterior) + " para " + rotulo(novoStatus));
+        }
+
         // RN1 - solicitacao encerrada so pode voltar para ABERTA, e somente com justificativa
-        if (statusAnterior == StatusSolicitacao.ENCERRADA && novoStatus != StatusSolicitacao.ENCERRADA) {
+        if (statusAnterior == StatusSolicitacao.ENCERRADA && statusMuda && novoStatus != StatusSolicitacao.ENCERRADA) {
             if (novoStatus != StatusSolicitacao.ABERTA) {
                 throw new BusinessException(
                         "Uma solicitacao encerrada so pode voltar para ABERTA, e somente com justificativa.");
@@ -192,11 +201,23 @@ public class SolicitacaoService {
                         "Uma solicitacao encerrada so pode ser reaberta com uma justificativa.");
             }
             solicitacao.setJustificativaReabertura(dto.getJustificativaReabertura());
+            // Limpa a data de conclusão ao reabrir
+            solicitacao.setConcluidoEm(null);
             // Novo prazo a partir da reabertura; senao ela voltaria ja vencida e viraria ATRASADA na hora (RN4)
             solicitacao.setPrazo(calcularPrazo(LocalDate.now(), solicitacao.getProblema().getPrioridade()));
         }
 
+        // RN4 - ao sair de ATRASADA para EM_ANDAMENTO, recalcula o prazo a partir de agora
+        if (statusAnterior == StatusSolicitacao.ATRASADA && novoStatus == StatusSolicitacao.EM_ANDAMENTO) {
+            solicitacao.setPrazo(calcularPrazo(LocalDate.now(), solicitacao.getProblema().getPrioridade()));
+        }
+
         solicitacao.setStatus(novoStatus);
+
+        // Define data de conclusão ao encerrar
+        if (novoStatus == StatusSolicitacao.ENCERRADA && statusAnterior != StatusSolicitacao.ENCERRADA) {
+            solicitacao.setConcluidoEm(LocalDateTime.now());
+        }
 
         if (dto.getResponsavel() != null) {
             solicitacao.setResponsavel(dto.getResponsavel());
@@ -224,7 +245,10 @@ public class SolicitacaoService {
         if (!partes.isEmpty()) {
             registrarAtualizacao(salva, TipoAtualizacao.STATUS, String.join(" · ", partes), nomeDe(emailAutor));
             if (!salva.getPessoa().getEmail().equalsIgnoreCase(emailAutor)) {
-                notificacoes.notificar(salva.getPessoa(), "Sua solicitação " + protocolo(salva) + " foi atualizada: "
+                // encerrar e um motivo proprio ("concluida"); as demais mudancas seguem a opcao "status atualizado"
+                TipoNotificacao motivo = (novoStatus == StatusSolicitacao.ENCERRADA && statusAnterior != StatusSolicitacao.ENCERRADA)
+                        ? TipoNotificacao.CONCLUIDA : TipoNotificacao.STATUS_ATUALIZADO;
+                notificacoes.notificar(salva.getPessoa(), motivo, "Sua solicitação " + protocolo(salva) + " foi atualizada: "
                         + String.join(" · ", partes), salva.getId());
             }
         }
@@ -239,12 +263,16 @@ public class SolicitacaoService {
 
         for (Solicitacao solicitacao : vencidas) {
             StatusSolicitacao anterior = solicitacao.getStatus();
+            // outra execucao (agendador ou outra consulta) pode ter marcado esta solicitacao agora mesmo
+            if (solicitacaoRepository.mudarStatusSe(solicitacao.getId(), anterior, StatusSolicitacao.ATRASADA) == 0) {
+                continue;
+            }
             solicitacao.setStatus(StatusSolicitacao.ATRASADA);
             registrarAtualizacao(solicitacao, TipoAtualizacao.STATUS,
                     "Prazo de " + solicitacao.getPrazo().format(DIA) + " vencido. Status: "
                             + rotulo(anterior) + " → " + rotulo(StatusSolicitacao.ATRASADA), "Sistema");
             String aviso = "A solicitação " + protocolo(solicitacao) + " passou do prazo e está atrasada.";
-            notificacoes.notificar(solicitacao.getPessoa(), aviso, solicitacao.getId());
+            notificacoes.notificar(solicitacao.getPessoa(), TipoNotificacao.ATRASO, aviso, solicitacao.getId());
             notificacoes.notificarAdmins(aviso, solicitacao.getId(), solicitacao.getPessoa().getId());
         }
         solicitacaoRepository.saveAll(vencidas);
@@ -266,7 +294,7 @@ public class SolicitacaoService {
         if (s.getPessoa().getEmail().equalsIgnoreCase(email)) {
             notificacoes.notificarAdmins(aviso, s.getId(), s.getPessoa().getId());
         } else {
-            notificacoes.notificar(s.getPessoa(), aviso, s.getId());
+            notificacoes.notificar(s.getPessoa(), TipoNotificacao.OBSERVACAO_PUBLICA, aviso, s.getId());
         }
         return a;
     }
@@ -304,9 +332,10 @@ public class SolicitacaoService {
 
     // ---- Estatisticas (portal publico e painel) ----
 
-    @Transactional
+    // Somente leitura: o endpoint e publico e nao pode gravar nada. O atraso (RN4) e aplicado pelo
+    // AtrasoScheduler e a cada consulta autenticada.
+    @Transactional(readOnly = true)
     public Map<String, Object> estatisticas() {
-        atualizarSolicitacoesAtrasadas();
         List<Solicitacao> todas = solicitacaoRepository.findAll();
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("total", todas.size());

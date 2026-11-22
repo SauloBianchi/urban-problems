@@ -5,11 +5,13 @@ import com.projeto.problemasurbanos.entity.Pessoa;
 import com.projeto.problemasurbanos.exception.BusinessException;
 import com.projeto.problemasurbanos.exception.ResourceNotFoundException;
 import com.projeto.problemasurbanos.repository.ApoioRepository;
+import com.projeto.problemasurbanos.repository.FuncionarioRepository;
 import com.projeto.problemasurbanos.repository.NotificacaoRepository;
 import com.projeto.problemasurbanos.repository.PessoaRepository;
+import com.projeto.problemasurbanos.repository.PreferenciaNotificacaoRepository;
 import com.projeto.problemasurbanos.repository.SolicitacaoRepository;
-import com.projeto.problemasurbanos.entity.StatusSolicitacao;
 import com.projeto.problemasurbanos.security.Papeis;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,10 +27,18 @@ public class PessoaService {
     private final Papeis papeis;
     private final ApoioRepository apoioRepository;
     private final NotificacaoRepository notificacaoRepository;
+    private final FuncionarioRepository funcionarioRepository;
+    private final PreferenciaNotificacaoRepository preferenciaRepository;
+    private final com.projeto.problemasurbanos.repository.BairroRepository bairroRepository;
 
     public PessoaService(PessoaRepository pessoaRepository, SolicitacaoRepository solicitacaoRepository,
                          PasswordEncoder passwordEncoder, Papeis papeis,
-                         ApoioRepository apoioRepository, NotificacaoRepository notificacaoRepository) {
+                         ApoioRepository apoioRepository, NotificacaoRepository notificacaoRepository,
+                         FuncionarioRepository funcionarioRepository, PreferenciaNotificacaoRepository preferenciaRepository,
+                         com.projeto.problemasurbanos.repository.BairroRepository bairroRepository) {
+        this.bairroRepository = bairroRepository;
+        this.funcionarioRepository = funcionarioRepository;
+        this.preferenciaRepository = preferenciaRepository;
         this.pessoaRepository = pessoaRepository;
         this.solicitacaoRepository = solicitacaoRepository;
         this.passwordEncoder = passwordEncoder;
@@ -81,6 +91,23 @@ public class PessoaService {
         return pessoaRepository.save(pessoa);
     }
 
+    // A propria pessoa escolhe (ou remove) o bairro dela; so bairros ativos
+    @Transactional
+    public Pessoa definirBairro(String email, Long bairroId) {
+        Pessoa pessoa = buscarPorEmail(email);
+        if (bairroId == null) {
+            pessoa.setBairro(null);
+        } else {
+            com.projeto.problemasurbanos.entity.Bairro bairro = bairroRepository.findById(bairroId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Bairro nao encontrado com id: " + bairroId));
+            if (!bairro.isAtivo()) {
+                throw new BusinessException("Este bairro esta desativado.");
+            }
+            pessoa.setBairro(bairro);
+        }
+        return pessoaRepository.save(pessoa);
+    }
+
     public Pessoa buscarPorEmail(String email) {
         return pessoaRepository.findByEmail(email.trim())
                 .orElseThrow(() -> new ResourceNotFoundException("Nenhuma pessoa cadastrada com este e-mail."));
@@ -105,6 +132,19 @@ public class PessoaService {
         return pessoaRepository.save(pessoa); // senhaHash fica nulo: o acesso e sempre pelo provedor
     }
 
+    // Atualizacao feita por uma pessoa logada: o e-mail identifica a conta e a senha so e trocada pela propria pessoa
+    @Transactional
+    public Pessoa atualizar(Long id, PessoaRequestDTO dto, String emailAutor) {
+        Pessoa atual = buscarPorId(id);
+        if (!atual.getEmail().equalsIgnoreCase(dto.getEmail())) {
+            throw new BusinessException("O e-mail da conta nao pode ser alterado.");
+        }
+        if (dto.getSenha() != null && !atual.getEmail().equalsIgnoreCase(emailAutor)) {
+            throw new AccessDeniedException("Somente a propria pessoa pode trocar a sua senha.");
+        }
+        return atualizar(id, dto);
+    }
+
     @Transactional
     public Pessoa atualizar(Long id, PessoaRequestDTO dto) {
         Pessoa pessoa = buscarPorId(id);
@@ -116,6 +156,11 @@ public class PessoaService {
             throw new BusinessException("Ja existe outra pessoa cadastrada com este CPF.");
         }
         if (dto.getSenha() != null) {
+            // Troca de senha e operacao sensivel: exige a senha atual (contas de login social nao tem senha para trocar)
+            if (pessoa.getSenhaHash() == null || dto.getSenhaAtual() == null
+                    || !passwordEncoder.matches(dto.getSenhaAtual(), pessoa.getSenhaHash())) {
+                throw new BusinessException("Para trocar a senha, informe a senha atual correta (contas de login social nao possuem senha).");
+            }
             pessoa.setSenhaHash(passwordEncoder.encode(dto.getSenha()));
         }
         pessoa.setNome(dto.getNome());
@@ -149,6 +194,8 @@ public class PessoaService {
         // Apoios dados e notificacoes recebidas pertencem so a essa conta: saem junto (senao a chave estrangeira impede)
         apoioRepository.deleteByPessoaId(id);
         notificacaoRepository.deleteByPessoaId(id);
+        funcionarioRepository.deleteByPessoaId(id);
+        preferenciaRepository.deleteByPessoaId(id);
         pessoaRepository.delete(pessoa);
     }
 }

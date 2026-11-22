@@ -1,6 +1,7 @@
 package com.projeto.problemasurbanos.service;
 
 import com.projeto.problemasurbanos.entity.Anexo;
+import com.projeto.problemasurbanos.entity.MomentoFoto;
 import com.projeto.problemasurbanos.entity.Atualizacao;
 import com.projeto.problemasurbanos.entity.Pessoa;
 import com.projeto.problemasurbanos.entity.Solicitacao;
@@ -47,6 +48,47 @@ public class AnexoService {
         this.anexoRepository = anexoRepository;
         this.atualizacaoRepository = atualizacaoRepository;
         this.pessoaRepository = pessoaRepository;
+    }
+
+    // app.uploads.limpeza=false desliga a remocao de arquivos sem registro (util com banco em memoria, que zera a cada execucao)
+    @Value("${app.uploads.limpeza:true}")
+    private boolean limpezaAtiva = true;
+
+    private static final org.slf4j.Logger logLimpeza = org.slf4j.LoggerFactory.getLogger(AnexoService.class);
+
+    /**
+     * Apaga do disco arquivos que nao tem registro no banco (sobras de um envio cuja transacao falhou depois de gravar o arquivo).
+     * So remove arquivos com mais de 24 horas, para nunca apagar um envio que ainda esta sendo concluido.
+     * @return quantos arquivos foram removidos
+     */
+    @org.springframework.scheduling.annotation.Scheduled(initialDelay = 3_600_000, fixedDelay = 86_400_000)
+    public int limparArquivosOrfaos() {
+        if (!limpezaAtiva) {
+            return 0;
+        }
+        java.util.Set<String> registrados = new java.util.HashSet<>(anexoRepository.nomesDeArquivos());
+        java.time.Instant limite = java.time.Instant.now().minus(java.time.Duration.ofHours(24));
+        int removidos = 0;
+        try (java.util.stream.Stream<Path> arquivos = Files.list(pasta)) {
+            for (Path arquivo : (Iterable<Path>) arquivos::iterator) {
+                try {
+                    if (Files.isRegularFile(arquivo)
+                            && !registrados.contains(arquivo.getFileName().toString())
+                            && Files.getLastModifiedTime(arquivo).toInstant().isBefore(limite)) {
+                        Files.delete(arquivo);
+                        removidos++;
+                    }
+                } catch (IOException e) {
+                    logLimpeza.warn("Nao foi possivel remover o arquivo orfao {}", arquivo.getFileName());
+                }
+            }
+        } catch (IOException e) {
+            logLimpeza.warn("Nao foi possivel listar a pasta de uploads para a limpeza: {}", e.getMessage());
+        }
+        if (removidos > 0) {
+            logLimpeza.info("Limpeza de uploads: {} arquivo(s) orfao(s) removido(s).", removidos);
+        }
+        return removidos;
     }
 
     private Solicitacao comAcesso(Long solicitacaoId, String email, boolean admin) {
@@ -106,6 +148,14 @@ public class AnexoService {
         return a;
     }
 
+    /** Marca a foto como "antes" ou "depois" do atendimento (nulo remove a marca). So a equipe chama (ver SecurityConfig). */
+    @Transactional
+    public Anexo marcarMomento(Long anexoId, MomentoFoto momento) {
+        Anexo a = anexoRepository.findById(anexoId).orElseThrow(() -> new ResourceNotFoundException("Foto nao encontrada."));
+        a.setMomento(momento);
+        return anexoRepository.save(a);
+    }
+
     @Transactional(readOnly = true)
     public List<Anexo> listar(Long solicitacaoId, String email, boolean admin) {
         comAcesso(solicitacaoId, email, admin);
@@ -125,7 +175,7 @@ public class AnexoService {
     }
 
     // {extensao, content-type} pelos primeiros bytes (JPEG, PNG ou WEBP)
-    private String[] detectarTipo(byte[] b) {
+    static String[] detectarTipo(byte[] b) {
         if (b.length > 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF) {
             return new String[]{"jpg", "image/jpeg"};
         }

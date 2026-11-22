@@ -17,18 +17,31 @@ public class ProblemaService {
     private final ProblemaRepository problemaRepository;
     private final CategoriaService categoriaService;
 
-    public ProblemaService(ProblemaRepository problemaRepository, CategoriaService categoriaService) {
+    private final BairroService bairroService;
+
+    public ProblemaService(ProblemaRepository problemaRepository, CategoriaService categoriaService, BairroService bairroService) {
         this.problemaRepository = problemaRepository;
         this.categoriaService = categoriaService;
+        this.bairroService = bairroService;
     }
 
     @Transactional
     public Problema cadastrar(ProblemaRequestDTO dto) {
         Problema problema = new Problema();
+        if (dto.getCodigo() != null) {
+            if (problemaRepository.existsByCodigo(dto.getCodigo())) {
+                throw new BusinessException("Ja existe um problema com o codigo " + dto.getCodigo() + ".");
+            }
+            problema.setCodigo(dto.getCodigo());
+        } else {
+            problema.setCodigo(gerarCodigoUnico());
+        }
         problema.setCategoria(categoriaService.exigirAtiva(dto.getCategoria()).getCodigo());
         problema.setLocalizacao(dto.getLocalizacao());
         problema.setComplemento(dto.getComplemento());
         problema.setLatitude(dto.getLatitude());
+        problema.setBairro(dto.getBairro());
+        vincularBairro(problema);
         problema.setLongitude(dto.getLongitude());
         problema.setDescricao(dto.getDescricao());
         problema.setPrioridade(dto.getPrioridade());
@@ -59,16 +72,39 @@ public class ProblemaService {
     @Transactional
     public Problema atualizar(Long id, ProblemaRequestDTO dto) {
         Problema problema = buscarPorId(id);
+        if (dto.getCodigo() != null && !dto.getCodigo().equals(problema.getCodigo())) {
+            if (problemaRepository.existsByCodigoAndIdNot(dto.getCodigo(), id)) {
+                throw new BusinessException("Ja existe outro problema com o codigo " + dto.getCodigo() + ".");
+            }
+            problema.setCodigo(dto.getCodigo());
+        }
         if (!dto.getCategoria().equals(problema.getCategoria())) { // so exige categoria ativa se ela mudou
             problema.setCategoria(categoriaService.exigirAtiva(dto.getCategoria()).getCodigo());
         }
         problema.setLocalizacao(dto.getLocalizacao());
         problema.setComplemento(dto.getComplemento());
         problema.setLatitude(dto.getLatitude());
+        problema.setBairro(dto.getBairro());
+        vincularBairro(problema);
         problema.setLongitude(dto.getLongitude());
         problema.setDescricao(dto.getDescricao());
         problema.setPrioridade(dto.getPrioridade());
         return problemaRepository.save(problema);
+    }
+
+    // Gera um codigo curto aleatorio ("PRB-" + 6 caracteres) e repete ate achar um que ainda nao exista
+    private String gerarCodigoUnico() {
+        final String alfabeto = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sem O/0/I/1 para nao confundir
+        java.security.SecureRandom sorteio = new java.security.SecureRandom();
+        String codigo;
+        do {
+            StringBuilder sb = new StringBuilder("PRB-");
+            for (int i = 0; i < 6; i++) {
+                sb.append(alfabeto.charAt(sorteio.nextInt(alfabeto.length())));
+            }
+            codigo = sb.toString();
+        } while (problemaRepository.existsByCodigo(codigo));
+        return codigo;
     }
 
     @Transactional
@@ -78,5 +114,15 @@ public class ProblemaService {
             throw new BusinessException("Nao e possivel excluir: problema esta vinculado a solicitacoes existentes.");
         }
         problemaRepository.delete(problema);
+    }
+
+    // Se o bairro informado e um bairro cadastrado (ignorando caixa e acentos), liga ao cadastro e usa o nome oficial;
+    // senao guarda so o texto informado (nunca inventa nem descarta o que o morador escreveu)
+    private void vincularBairro(Problema problema) {
+        problema.setBairroOficial(null);
+        bairroService.localizar(problema.getBairro()).ifPresent(b -> {
+            problema.setBairroOficial(b);
+            problema.setBairro(b.getNome());
+        });
     }
 }

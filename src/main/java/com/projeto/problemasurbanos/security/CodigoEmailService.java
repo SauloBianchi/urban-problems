@@ -33,6 +33,10 @@ public class CodigoEmailService {
     private final String remetente;
     private final SecureRandom random = new SecureRandom();
 
+    // Modo desenvolvimento (sem SMTP): escreve o codigo no console. Em producao use app.email.log-codigo=false.
+    @org.springframework.beans.factory.annotation.Value("${app.email.log-codigo:true}")
+    private boolean logCodigo = true;
+
     public CodigoEmailService(ObjectProvider<JavaMailSender> mailSender,
                               @Value("${app.mail.from:${spring.mail.username:}}") String remetente) {
         this.mailSender = mailSender;
@@ -63,6 +67,10 @@ public class CodigoEmailService {
     public boolean enviar(String destino, String nome, String codigo, String assunto) {
         JavaMailSender sender = mailSender.getIfAvailable();
         if (sender == null) {
+            if (!logCodigo) {
+                log.error("SMTP nao configurado e app.email.log-codigo=false: o codigo de 2FA de {} nao foi entregue.", destino);
+                return false;
+            }
             log.warn("\n===== 2FA (SMTP nao configurado: modo desenvolvimento) =====\n  Codigo para {}: {}\n=============================================================", destino, codigo);
             return false;
         }

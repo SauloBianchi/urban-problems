@@ -15,5 +15,10 @@ public interface ProblemaRepository extends JpaRepository<Problema, Long> {
 
     long countByCategoria(String categoria);
 
+    long countByBairroOficialId(Long bairroId);
+    // Campo unico: usado para validar duplicidade no cadastro
+    boolean existsByCodigo(String codigo);
+    boolean existsByCodigoAndIdNot(String codigo, Long id);
+
     List<Problema> findByPrioridade(Prioridade prioridade);
 }

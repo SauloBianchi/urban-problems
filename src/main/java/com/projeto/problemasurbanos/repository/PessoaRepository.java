@@ -7,7 +7,15 @@ import java.util.Optional;
 
 public interface PessoaRepository extends JpaRepository<Pessoa, Long> {
 
+    // Trava a linha da pessoa ate o fim da transacao: serializa os cadastros dela e torna a contagem da RN2 confiavel
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select p from Pessoa p where p.id = :id")
+    java.util.Optional<Pessoa> buscarComTrava(@org.springframework.data.repository.query.Param("id") Long id);
+
+
     Optional<Pessoa> findByEmail(String email);
+
+    long countByBairroId(Long bairroId);
 
     Optional<Pessoa> findByCpf(String cpf);
 
