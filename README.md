@@ -70,13 +70,47 @@ Erros de validação, enum inválido, JSON mal formado e regra de negócio viola
 
 ## Como rodar
 
-Você só precisa do **JDK 17 ou superior** (ex.: Temurin 21; funciona também com o JDK 25). **Não é preciso instalar Maven nem rodar scripts**: as IDEs já trazem o que é necessário.
+**O que é preciso ter:** o **Java (JDK) 17 ou mais novo** (o Temurin 21 serve) e internet na primeira execução, para baixar o Maven e as bibliotecas. **Não precisa instalar Maven nem banco de dados**: o projeto traz o Maven Wrapper (`mvnw`) e o banco H2 roda dentro da própria aplicação. Para conferir o Java, abra um terminal e rode `java -version`.
+
+### Passo a passo (terminal)
+
+1. **Baixe o projeto** (no GitHub: **Code → Download ZIP**) e extraia, de preferência numa pasta **sem espaços no caminho** (por exemplo `C:\projetos\urban-problems`).
+2. **Abra o terminal dentro da pasta que tem o `pom.xml`.** No Windows: abra a pasta no Explorador de Arquivos, clique na barra de endereço, digite `powershell` e aperte Enter.
+3. **Suba a aplicação:**
+
+   | Sistema | Comando |
+   |---|---|
+   | Windows (PowerShell) | `.\mvnw.cmd spring-boot:run` |
+   | Windows (CMD) | `mvnw.cmd spring-boot:run` |
+   | Linux / macOS | `./mvnw spring-boot:run` (se der *permission denied*: `sh mvnw spring-boot:run`) |
+
+   A primeira vez demora alguns minutos, porque baixa o Maven e as bibliotecas. As próximas são rápidas.
+4. **Espere aparecer** `Started ProblemasUrbanosApiApplication` e abra **http://localhost:8080/** no navegador.
+5. **Entre com uma conta de exemplo** (a senha de todas é `Demo@1234`): `admin@cidadeativa.com` (equipe da prefeitura) ou `maria@exemplo.com` (munícipe). A tabela completa das contas e um roteiro do que testar estão em *Dados de demonstração* e em *Como testar rapidamente*, mais abaixo.
+6. **Para parar**, volte ao terminal e aperte `Ctrl + C`.
+
+### Outros comandos úteis
+
+| O que fazer | Windows (PowerShell) | Linux / macOS |
+|---|---|---|
+| Rodar os testes automáticos (274, cerca de 1 minuto) | `.\mvnw.cmd clean test` | `./mvnw clean test` |
+| Gerar o `.jar` (roda os testes antes) | `.\mvnw.cmd clean package` | `./mvnw clean package` |
+| Rodar o `.jar` gerado | `java -jar target\problemas-urbanos-api-0.0.1-SNAPSHOT.jar` | `java -jar target/problemas-urbanos-api-0.0.1-SNAPSHOT.jar` |
+
+Quem já tem o Maven instalado pode trocar `mvnw` por `mvn` em qualquer um desses comandos.
+
+### Pela IDE (alternativa)
 
 - **VS Code** (com o *Extension Pack for Java*): abra a pasta do projeto (a que tem o `pom.xml`), espere o Java terminar de carregar, abra `ProblemasUrbanosApiApplication.java` e clique em **Run** acima do `main`.
 - **IntelliJ / Eclipse / STS:** importe como projeto Maven e rode `ProblemasUrbanosApiApplication`.
-- **Terminal (se tiver Maven):** `mvn spring-boot:run`.
 
-Quando o console mostrar `Started ProblemasUrbanosApiApplication`, abra http://localhost:8080/.
+### Problemas comuns
+
+- **`java não é reconhecido` ou erro de `JAVA_HOME`:** instale o JDK 17 ou mais novo (por exemplo, o Temurin, em adoptium.net), feche o terminal, abra outro e confira com `java -version`.
+- **`Port 8080 was already in use`:** já existe algo usando a porta 8080, geralmente outra execução do próprio projeto. Feche-a (ou aperte `Ctrl + C` no terminal dela) e rode de novo.
+- **No Windows, erro com o caminho da pasta** (por exemplo `'C:\Users\Nome' não é reconhecido...` ou `Cannot start maven from wrapper`): pode acontecer na primeira execução quando o nome da pasta do usuário ou do projeto tem espaço. Rode o comando de novo; se continuar, mova o projeto para uma pasta sem espaços (por exemplo `C:\projetos`) ou rode pela IDE.
+- **Primeira execução sem internet:** o Maven Wrapper precisa baixar o Maven e as bibliotecas, então conecte-se e tente de novo.
+- **Avisos no console como `Login social DESATIVADO` ou sobre o envio de e-mail:** são normais. O login com Google/GitHub e o e-mail são opcionais e só funcionam com os arquivos `oauth.properties` e `mail.properties`. Sem eles, o login por e-mail e senha funciona normalmente.
 
 ### Banco de dados (criado e preenchido sozinho)
 Não existe passo manual de banco: ao subir, o Hibernate cria as tabelas (`ddl-auto=update`) e o sistema carrega as categorias e os dados de demonstração.
@@ -114,7 +148,7 @@ Opções em `application.properties`: `app.seed.ativo=false` desliga o seed; `ap
 5. Para ver as tabelas, entre como administrador e abra `/h2-console`.
 
 ### No Postman/Insomnia
-**Collection pronta:** importe `postman/Cidade_Ativa.postman_collection.json` (Postman ou Insomnia). Ela tem 86 requisições em 12 pastas, na ordem de uso, com os casos de sucesso e de erro (400, 401, 404), as regras RN1 a RN4 e testes automáticos em cada pedido. Suba a aplicação (`mvn spring-boot:run`) e rode a pasta **00 · Autenticação** primeiro (a sessão fica no cookie); depois use **Run collection** para executar tudo. As variáveis (`baseUrl`, `adminEmail`, `senha`) ficam na própria collection.
+**Collection pronta:** importe `postman/Cidade_Ativa.postman_collection.json` (Postman ou Insomnia). Ela tem 86 requisições em 12 pastas, na ordem de uso, com os casos de sucesso e de erro (400, 401, 404), as regras RN1 a RN4 e testes automáticos em cada pedido. Suba a aplicação (`.\mvnw.cmd spring-boot:run` no Windows ou `./mvnw spring-boot:run` no Linux/macOS) e rode a pasta **00 · Autenticação** primeiro (a sessão fica no cookie); depois use **Run collection** para executar tudo. As variáveis (`baseUrl`, `adminEmail`, `senha`) ficam na própria collection.
 
 A API é protegida por sessão. Fluxo mínimo, passo a passo:
 
@@ -126,7 +160,7 @@ A API é protegida por sessão. Fluxo mínimo, passo a passo:
 
 ## Testes automatizados
 
-Na IDE: botão de testes do VS Code (*Testing*), ou clique direito na pasta `src/test/java` e **Run Tests** no IntelliJ/Eclipse. No terminal (com Maven): `mvn test`.
+Na IDE: botão de testes do VS Code (*Testing*), ou clique direito na pasta `src/test/java` e **Run Tests** no IntelliJ/Eclipse. No terminal: `mvnw.cmd test` (Windows) ou `./mvnw test` (Linux/Mac); com o Maven instalado, `mvn test`.
 
 Ficam em `src/test/java` e usam H2 em memória só para os testes (perfil `test`, administrador `admin@teste.com`) e **capturam o código do 2FA em vez de enviar e-mail**.
 
@@ -281,7 +315,7 @@ Nenhum segredo vai para o Git: `oauth.properties` e `mail.properties` estão no 
 
 **Produção:** rode com `--spring.profiles.active=prod` e defina `APP_ADMINS`. O perfil `prod` (`application-prod.properties`) desliga o seed, o console do H2 e o log do código de 2FA, exige cookie de sessão por HTTPS e esconde detalhes de erro. Coloque a aplicação atrás de HTTPS.
 
-Execução: `mvn clean test` (testes) e `mvn spring-boot:run` (desenvolvimento) ou `mvn spring-boot:run -Dspring-boot.run.profiles=prod`.
+Execução (use `mvnw.cmd` no Windows ou `./mvnw` no Linux/Mac no lugar de `mvn`, se não tiver o Maven instalado): `mvn clean test` (testes), `mvn clean package` (gera o `.jar` em `target/`) e `mvn spring-boot:run` (desenvolvimento) ou `mvn spring-boot:run -Dspring-boot.run.profiles=prod`.
 
 
 ## Equipes, funcionários, avaliações e preferências (Etapa 2)
