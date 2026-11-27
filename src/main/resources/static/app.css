@@ -548,6 +548,8 @@ img, svg { display: block; }
     linear-gradient(var(--cyan), var(--cyan)) right top / 14px 1.5px no-repeat, linear-gradient(var(--cyan), var(--cyan)) right top / 1.5px 14px no-repeat,
     linear-gradient(var(--cyan), var(--cyan)) left bottom / 14px 1.5px no-repeat, linear-gradient(var(--cyan), var(--cyan)) left bottom / 1.5px 14px no-repeat,
     linear-gradient(var(--cyan), var(--cyan)) right bottom / 14px 1.5px no-repeat, linear-gradient(var(--cyan), var(--cyan)) right bottom / 1.5px 14px no-repeat; }
+/* o Leaflet usa camadas internas com z-index de 400 a 1000; sem isolar o mapa, ele passa por cima do cabecalho (30) e do modal (90) */
+.map, .leaflet-container { z-index: 0; isolation: isolate; }
 .map.sm { height: 240px; }
 .map.tall { height: calc(100vh - 220px); min-height: 480px; }
 .map-off { height: 100%; display: grid; place-content: center; justify-items: center; gap: 8px; text-align: center; padding: 24px; color: var(--text-2); font-size: 14px; }

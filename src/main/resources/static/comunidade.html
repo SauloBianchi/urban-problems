@@ -63,6 +63,9 @@
           '<button class="chip' + (c === catFiltro ? ' on' : '') + '" data-c="' + esc(c) + '">' + (c === 'TODAS' ? 'Todas as categorias' : esc(c)) + '</button>').join('') +
           '<button class="chip' + (encerradas ? ' on' : '') + '" data-enc="1">' + (encerradas ? 'Ocultar encerradas' : 'Incluir encerradas') + '</button>';
       }
+      // o detalhe e privado: so a dona da ocorrencia e a equipe podem abri-lo. Para as demais, o cartao ja mostra os dados publicos.
+      const equipe = !!(state.me && state.me.admin);
+      const podeVer = o => o.minha || equipe;
       function card(o) {
         const apoiavel = !o.minha && o.status !== 'ENCERRADA';
         return '<article class="c-card' + (o.id === selecionada ? ' on' : '') + '" data-id="' + o.id + '" data-st="' + o.status + '">' +
@@ -73,7 +76,7 @@
           '<div class="foot"><span>' + dia(o.dataAbertura) + (o.minha ? ' · <b class="mine">Sua ocorrência</b>' : '') + '</span>' +
           '<span class="row gap-8"><span class="num"><span data-n>' + o.apoios + '</span> ' + (o.apoios === 1 ? 'apoio' : 'apoios') + '</span>' +
           (apoiavel ? '<button class="btn sm apoio-btn' + (o.apoiou ? ' on' : '') + '" data-apoio="' + o.id + '">' + icon('thumbs', 14) + (o.apoiou ? ' Apoiado' : ' Apoiar') + '</button>' : '') +
-          '<a class="btn text sm" href="detalhe.html?id=' + o.id + '" data-ver>Ver</a></span></div></article>';
+          (podeVer(o) ? '<a class="btn text sm" href="detalhe.html?id=' + o.id + '" data-ver>Ver</a>' : '') + '</span></div></article>';
       }
       function desenharLista() {
         const v = visiveis();
@@ -87,7 +90,7 @@
         visiveis().forEach(function (o) {
           if (o.latitude == null || o.longitude == null) return;
           const m = L.marker([o.latitude, o.longitude], { icon: pinIcon(L, STATUS_COR[o.status] || '#06b6d4') }).addTo(mp);
-          m.bindPopup('<b>' + esc(catNome(o.categoria)) + '</b><br>' + esc(o.localizacao) + '<br><a href="detalhe.html?id=' + o.id + '">Ver ocorrência</a>');
+          m.bindPopup('<b>' + esc(catNome(o.categoria)) + '</b><br>' + esc(o.localizacao) + (podeVer(o) ? '<br><a href="detalhe.html?id=' + o.id + '">Ver ocorrência</a>' : '<br><span class="muted">' + o.apoios + (o.apoios === 1 ? ' apoio' : ' apoios') + '</span>'));
           m.on('click', function () { selecionar(o.id, false); });
           marcadores[o.id] = m; pts.push([o.latitude, o.longitude]);
         });
