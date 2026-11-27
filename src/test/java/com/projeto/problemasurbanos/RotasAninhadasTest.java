@@ -6,6 +6,7 @@ import com.projeto.problemasurbanos.entity.Solicitacao;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -47,14 +48,18 @@ class RotasAninhadasTest extends TesteBase {
     @Test
     void atualizarPessoa_emailNaoMuda_eSenhaSoPelaPropria() throws Exception {
         Pessoa a = novaPessoa("aninhada-d");
+        // O DTO exige nome, cpf (com digitos verificadores validos) e telefone. O CPF do novaPessoa() e ficticio e seria
+        // recusado pela validacao (400) antes de a regra do Service rodar; por isso o teste envia um CPF valido.
+        String dados = "\"nome\":\"Nome Novo\",\"cpf\":\"52998224725\",\"telefone\":\"" + a.getTelefone() + "\"";
 
-        // trocar o e-mail da conta: regra do Service, 400
-        String trocaEmail = "{\"nome\":\"Nome Novo\",\"email\":\"outro-email@exemplo.com\"}";
+        // trocar o e-mail da conta: regra do Service, 400 com a mensagem da regra
+        String trocaEmail = "{" + dados + ",\"email\":\"outro-email@exemplo.com\"}";
         mvc.perform(put("/pessoas/{id}", a.getId()).with(como(a)).contentType(MediaType.APPLICATION_JSON).content(trocaEmail))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value(containsString("e-mail")));
 
         // a equipe nao pode trocar a senha de outra pessoa: 403
-        String trocaSenha = "{\"nome\":\"Nome Novo\",\"email\":\"" + a.getEmail() + "\",\"senha\":\"Senha#12345\"}";
+        String trocaSenha = "{" + dados + ",\"email\":\"" + a.getEmail() + "\",\"senha\":\"Senha#12345\"}";
         mvc.perform(put("/pessoas/{id}", a.getId()).with(admin()).contentType(MediaType.APPLICATION_JSON).content(trocaSenha))
                 .andExpect(status().isForbidden());
     }
